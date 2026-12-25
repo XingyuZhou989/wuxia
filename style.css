@@ -34,13 +34,22 @@ header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-betwe
 header>*{pointer-events:auto}
 #seals{display:flex;gap:6px;flex:none}
 #seals button{width:42px;height:44px;min-height:0;padding:0;font:400 25px/1 "Ma Shan Zheng","Kaiti SC",STKaiti,serif;border:2px solid var(--ink);color:var(--ink);background:#fbeecbcc;border-radius:5px}
+#seals [data-act]{position:relative}#seals small{position:absolute;right:3px;bottom:2px;font:800 11px/1 "Alegreya Sans",sans-serif;opacity:.9}
 #seals .done{background:var(--red);border-color:#7d2418;color:#fff}
 #seals .now{outline:3px solid var(--ink);outline-offset:2px}
 #seals .blank{border-style:dashed;background:#fbeecb80;opacity:1;color:#0b223099}
 #seals .txt{width:auto;padding:0 12px;font:700 15px/1 "Alegreya Sans",sans-serif;background:var(--ink);color:var(--pale);margin-left:4px}
 .dark #seals .now{outline-color:var(--pale)}
-#goal{position:absolute;top:72px;right:max(16px,2.2vw);max-width:min(60vw,420px);padding:5px 13px;border-radius:4px;background:var(--ink);color:var(--pale);font-weight:700;font-size:16px}
-#goal:empty{display:none}#goal[data-way=r]::after{content:" \2192"}#goal[data-way=l]::before{content:"\2190  "}
+#tip{position:absolute;top:72px;right:max(16px,2.2vw);max-width:min(60vw,420px);padding:5px 13px;border-radius:4px;background:var(--ink);color:var(--pale);font-weight:700;font-size:16px;z-index:4}
+#tip:empty{display:none}
+/* where to go: a single brushed arrow. No words, the people say where one has to go. The words are only read out to those who cannot see it */
+#goal{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#way{position:absolute;right:max(18px,2.4vw);top:54%;width:clamp(74px,8vw,118px);pointer-events:none;animation:way 1.05s infinite cubic-bezier(.45,0,.4,1)}#way svg{display:block;width:100%;height:auto;overflow:visible}
+#way[data-way=l]{right:auto;left:max(18px,2.4vw);scale:-1 1}#way:not([data-way]),#way[data-way=""],body:has(#talk:not([hidden])) #way,:is(.writing,.watching,.cover,.next,.telling) #way{display:none}
+/* the same arrow above whoever it is, as soon as he is in the picture */
+#over{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#over svg{position:absolute;width:clamp(58px,5.6vw,84px);height:auto;left:0;bottom:0;overflow:visible;transform-origin:0 100%;transform:rotate(90deg) translate(-100%,50%);animation:over 1.05s infinite cubic-bezier(.45,0,.4,1)}#over[hidden],body:has(#talk:not([hidden])) #over,:is(.writing,.watching,.cover,.next,.telling) #over{display:none}
+@keyframes over{0%{opacity:.35;translate:0 -14px}45%{opacity:1;translate:0 0}70%{opacity:1;translate:0 3px}100%{opacity:.35;translate:0 7px}}
+@keyframes way{0%{opacity:.4;translate:-14px 0}45%{opacity:1;translate:0 0}70%{opacity:1;translate:3px 0}100%{opacity:.4;translate:8px 0}}@media(prefers-reduced-motion:reduce){#way,#over svg{opacity:1}}
 
 /* the jars are the variables the student has declared */
 #jars{display:flex;flex-wrap:wrap;gap:8px 12px;pointer-events:none}
@@ -131,9 +140,10 @@ header>*{pointer-events:auto}
 @keyframes slip{from{transform:translateX(-22px);opacity:0}}
 #speech{position:absolute;left:0;top:0;max-width:min(330px,74vw);padding:10px 16px;border:2.5px solid var(--ink);border-radius:16px 16px 16px 4px;background:var(--paper);color:var(--ink);font-weight:700;font-size:19px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}
 #act{position:absolute;left:0;top:0;background:var(--red);border-color:var(--ink);border-width:2px;color:#fff;white-space:nowrap}
-#act:hover{background:#ee4a38}
+#act:not(.want){background:#0a2230e0;border-color:#fbeecb66}#act:not(.want):hover{background:#143a4e}#act.want:hover{background:#ee4a38}
+#act.want{animation:nod .8s infinite ease-in-out alternate}#act.want::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:inherit;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}@keyframes nod{to{translate:0 -6px}}
 #act small{font:700 13px/1 "JetBrains Mono",monospace;opacity:.85;margin-left:9px;border:1.5px solid #ffffff90;border-radius:4px;padding:2px 6px}
-.mark{animation:bob 1.1s infinite ease-in-out alternate}@keyframes bob{to{transform:translateY(-9px)}}
+
 
 /* talking */
 #talk{position:absolute;left:max(16px,2.2vw);bottom:16px;width:min(780px,100% - 32px);display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 16px;padding:14px 18px;background:var(--deeper);border:2px solid var(--silk);border-radius:8px;cursor:pointer}
@@ -150,11 +160,15 @@ header>*{pointer-events:auto}
 
 /* the book */
 #book{position:absolute;right:max(16px,2.2vw);top:126px;max-height:calc(100% - 142px);width:var(--bookw);overflow-y:auto;background:var(--paper);color:var(--ink);border:3px solid #a4231a;border-radius:6px 10px 10px 6px;padding:16px 20px 18px 24px;display:grid;align-content:start;gap:12px;box-shadow:inset 13px 0 0 -4px #ead9ac}
-body:has(#goal:empty) #book{top:72px;max-height:calc(100% - 88px)}
+body:has(#tip:empty) #book{top:72px;max-height:calc(100% - 88px)}
 #book h3{font-size:27px;flex:1;min-width:0}#book .top>span{flex:none;white-space:nowrap}
 #book .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
 #book .top [lang=zh]{color:#a4231a;font-size:23px;white-space:nowrap}
 #book .ask{font-size:19px;line-height:1.35;font-weight:500}
+/* what to write, and how one knows that it is right: the first thing one reads on the page */
+#book div.ask{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:baseline;font-size:20px;font-weight:700;border-left:5px solid var(--red);padding:2px 0 3px 13px;margin-left:-4px}#book div.ask p{margin:0}#book div.ask code{padding:0 4px}
+#book div.ask b{font-size:14.500px;font-weight:800;color:#b3271b;white-space:nowrap}#book div.ask p.ok{font-size:17px;font-weight:500;color:#26424f}#book div.ask b.ok{color:#1f6b57}
+@media(max-width:460px){#book div.ask{grid-template-columns:minmax(0,1fr);gap:1px;font-size:19px}#book div.ask p:not(.ok){margin-bottom:6px}#book div.ask p.ok{font-size:16.500px}}
 #book code{background:#0b223012;border-radius:4px;padding:1px 5px;font-size:.86em;font-weight:700}
 #book pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .wall{border-block:7px solid #a4231a;background:#f6e6bd;padding:9px 14px}
@@ -197,7 +211,7 @@ body:has(#goal:empty) #book{top:72px;max-height:calc(100% - 88px)}
 #cover,#end{position:absolute;inset:0;z-index:5;display:grid;align-content:safe center;justify-items:start;gap:14px;padding:24px max(22px,7vw);overflow-y:auto}
 #cover{background:linear-gradient(90deg,#071c33f5 0 34%,#071c3300 66%)}
 body:not(.cover) #cover{display:none}
-.cover :is(header,#goal,#ui,#act){visibility:hidden}
+.cover :is(header,#tip,#ui,#act){visibility:hidden}
 #cover h1,#end h1{font-size:clamp(38px,6vw,64px)}#cover h2{font-size:clamp(21px,2.7vw,30px)}#cover h2 span{color:#f3cf82;margin-left:6px;font-size:1.1em}
 #cover p,#end p{max-width:42ch;font-size:19px;font-weight:500}
 #cover .how{font-size:16px}
@@ -319,7 +333,7 @@ body:not([data-fig=b]) #hero .fb,body[data-fig=b] #hero .fa{display:none}
   #ui{display:grid;gap:12px;padding:12px 14px 28px}
   #talk,.writing #talk,#book{position:static;width:100%}
   #talk{grid-template-columns:64px minmax(0,1fr);padding:12px;gap:2px 12px}#talk svg{width:64px;height:64px}#talk .say{font-size:18px}
-  #book,body:has(#goal:empty) #book{max-height:none}#book{overflow:visible;padding:14px 14px 16px 20px}#book h3{font-size:24px}.desk{position:static;margin:0;padding:0;border:0}
+  #book,body:has(#tip:empty) #book{max-height:none}#book{overflow:visible;padding:14px 14px 16px 20px}#book h3{font-size:24px}.desk{position:static;margin:0;padding:0;border:0}
   #why .long{grid-template-columns:minmax(0,1fr);gap:2px}#why .long dd{margin-bottom:6px}
   header{padding:10px 12px;flex-wrap:wrap;gap:6px}#seals{order:-1;width:100%;justify-content:flex-end}#rooms{top:62px;width:54%;font-size:13px}body:has(#rooms:not([hidden])) #jars{opacity:0}.room{border-width:2px;padding:0 2px 2px 5px}.room p{min-height:22px;gap:5px}.room b{font-size:11px}.room em span{padding:0 4px}.room i{font-size:13px;padding:0 4px}#rooms .sum{font-size:15px;padding:5px 9px}
   body:has(#lineup:not([hidden])){--sh:56svh}body:has(#lineup:not([hidden])) #jars{opacity:0}#lineup .call{left:9px;top:8px;font-size:13px;max-width:70%}#lineup .beats{right:8px;top:3px;font-size:18px}#lineup .beats svg{width:25px;height:25px}#lineup .sums{left:9px;bottom:5px;font-size:15px}#lineup .tick text{font-size:12px}#lineup .place{font-size:9.500px}#lineup .row{font-size:13px}
@@ -331,7 +345,8 @@ body:not([data-fig=b]) #hero .fb,body[data-fig=b] #hero .fa{display:none}
   .jar.obj .tabs span{font-size:10.500px;padding:0 5px}.jar.obj .part{font-size:11px;gap:4px}.jar.obj .case{padding:3px 5px 4px}.unpack #jars .jar.obj{display:grid}
   body:has(#grove:not([hidden])){--sh:56svh}body:has(#grove:not([hidden])) #jars{opacity:0}#grove p{font-size:12.500px}#grove .call{left:9px;top:8px;max-width:56%}#grove .slip{right:8px;top:6px;padding:2px 7px;min-width:70px}#grove .sums{left:9px;bottom:4px;font-size:13.500px}#grove .way{stroke-width:6}
   #seals{gap:3px}#seals button{width:32px;height:40px;font-size:21px}#seals .txt{padding:0 7px;font-size:13.500px;margin-left:1px;white-space:nowrap;flex:none}#seals .blank{display:none}
-  #goal{top:auto;bottom:10px;right:12px;font-size:15px;max-width:80vw}
+  #tip{top:auto;bottom:10px;right:12px;font-size:15px;max-width:80vw}
+  #way{right:12px}#way[data-way=l]{left:12px}
   #air .read{font-size:15px;line-height:1.4;padding:7px 12px}#air .count{font-size:18px;padding:3px 10px}
   body:not(.writing) #jars{transform:scale(.78);transform-origin:0 0}#act{z-index:3}
   /* while one writes, the picture is small. What is not needed for writing makes room for the people in it */
@@ -612,12 +627,12 @@ body:is([data-pic=skylamps],[data-pic=sea],[data-pic=dawn]) #jars{opacity:0}
 /* ==== part c: chapters four and five, and the desk ==== */
 body[data-pic=bine] #jars{opacity:0;pointer-events:none}
 /* the desk: a little closer where everything then fits, and a tab where something goes on below the edge */
-#book.snug{gap:8px;padding-top:11px}#book.snug h3{font-size:23px;line-height:1.15}#book.snug .top [lang=zh]{font-size:20px}#book.snug .ask{font-size:17.500px;line-height:1.3}#book.snug .wall{border-block-width:5px;padding:6px 14px}#book.snug pre{line-height:1.42}
+#book.snug{gap:8px;padding-top:11px}#book.snug h3{font-size:23px;line-height:1.15}#book.snug .top [lang=zh]{font-size:20px}#book.snug .ask{font-size:17.500px;line-height:1.3}#book.snug div.ask{font-size:18px;gap:4px 11px}#book.snug div.ask p.ok{font-size:16px}#book.snug .wall{border-block-width:5px;padding:6px 14px}#book.snug pre{line-height:1.42}
 #book.snug .desk{gap:7px;padding:8px 20px 12px 9px}#book.snug .row button{min-height:38px;padding-block:5px}#book.snug .three{margin-bottom:3px}
 #book.snug .pen{background:repeating-linear-gradient(#fff 0 23px,#e9dcb8 23px 24px);background-position:0 7px}#book.snug .pen :is(textarea,pre#ghost,pre#lit,pre#three,pre#hang4){line-height:24px!important;padding-block:7px}#book.snug #lit i{margin-top:3px}#book.snug .pen textarea{min-height:38px}
 .on4c{position:sticky;bottom:calc(var(--desk,200px) + 1px);height:0;z-index:3;justify-self:end;margin-bottom:-12px}#book.snug .on4c{margin-bottom:-8px}.on4c.low{bottom:2px}.on4c.off{visibility:hidden}
 #book .on4c button{position:absolute;right:0;bottom:0;min-height:30px;padding:2px 13px 3px;font-size:15px;font-weight:700;white-space:nowrap;color:#fff;background:#1a5f56;border:0;border-radius:9px 9px 0 0;box-shadow:0 -2px 8px #0b223030}#book .on4c button::after{content:"";display:inline-block;width:7px;height:7px;margin:0 1px 3px 9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.on4c.low button{border-radius:9px!important}
+#book .on4c.low button{border-radius:9px;background:var(--red);font-size:18px;min-height:42px;padding:5px 20px 6px;animation:here4 1.3s infinite ease-in-out alternate}@keyframes here4{to{translate:0 5px}}
 .desk.tall .row{position:sticky;bottom:-18px;margin:0 -20px -14px -9px;padding:9px 20px 14px 9px;background:var(--paper);box-shadow:0 -10px 12px -8px #fffaf0;z-index:2}#book.snug .desk.tall .row{margin-bottom:-12px;padding-bottom:12px}#book:has(.desk.tall){scroll-padding-bottom:calc(var(--row4,72px) + 6px)}
 /* what the book says about the page stands above the buttons, and the page moves away below it */
 .desk.tall #note:not(:empty){position:sticky;bottom:calc(var(--row4,72px) - 19px);z-index:2;margin:0 -20px 0 -9px;padding:9px 20px 4px 9px;background:var(--paper);box-shadow:0 -10px 12px -8px #fffaf0}.desk.tall #note:not(:empty)+.row{box-shadow:none}
