@@ -42168,8 +42168,8 @@ void main(){
   // the light of a page
   if(glow>0.){vec2 h=p-heart;float d=length(h),a=atan(h.x,h.y);float ry=pow(n(vec2(a*.42+T*.006,T*.004)).r,2.2)*1.5+pow(n(vec2(a*1.15-T*.009,.5)).g,3.)*1.6,up=smoothstep(-.25,.5,h.y/max(d,.001));
     vec3 gg=glowc*glow*(ry*up*exp(-d*3.4)*.50+.62*exp(-d*11.)+.20*exp(-d*3.));c+=gg*(1.15-sat(dot(c,vec3(.33))));}
-  // fog. Around whoever carries the lamp there is a little room in it
-  if(fog>.002){float nn=n(vec2(w.x*.00052+T*.0055,w.y*.0011)).r*.6+n(vec2(w.x*.0013-T*.010,w.y*.0024+.3)).g*.4,d=length(vec2(w.x-fogx,(w.y-405.)*1.25));float room=smoothstep(70.,400.,d+90.*(nn-.5));float k=smoothstep(1.02-fog*1.05,1.32-fog*1.02,nn*.62+room*.55+.06);c=mix(c,mist*(.94+.12*nn),sat(k*(.30+.72*room))*sat(fog*3.));}
+  // fog. Around whoever carries the lamp there is a little room in it. It comes in banks, thickest over the water, and it never covers anything entirely: what stands in it stays as a pale outline
+  if(fog>.002){float nn=n(vec2(w.x*.00052+T*.0055,w.y*.0011)).r*.6+n(vec2(w.x*.0013-T*.010,w.y*.0024+.3)).g*.4,d=length(vec2(w.x-fogx,(w.y-405.)*1.25));float room=smoothstep(70.,400.,d+90.*(nn-.5));float k=smoothstep(1.02-fog*1.05,1.32-fog*1.02,nn*.62+room*.55+.06);float bank=smoothstep(.34,.66,n(vec2(w.x*.0008-T*.007,w.y*.0030+.6)).b*.6+n(vec2(w.x*.0019+T*.006,w.y*.0062)).r*.4)*smoothstep(90.,330.,w.y);c=mix(c,mist*(.90+.12*nn),sat(k*(.30+.72*room))*sat(fog*3.)*mix(.50,.76,bank));}
   float fm=smoothstep(.36,.80,n(vec2(w.x*.0007+T*.009,p.y*.8+.2)).r*.65+n(vec2(w.x*.0015-T*.012,p.y*1.4)).g*.45)*smoothstep(.62,.0,p.y);c=mix(c,MI,sat(fm*fore)*(1.-dive));
   if(rain>0.){for(int i=0;i<3;i++){float k=float(i),px=p.x+camx*(.0010+.00045*(2.-k));vec2 r=vec2(px*(16.+k*13.)-p.y*(3.+k*2.4),p.y*(1.3+k*.5)+T*(3.6-k*.55));vec2 id=floor(r);vec2 fr=fract(vec2(r.x,r.y+hash(vec2(id.x,k))*7.));float o=step(.60,hash(vec2(id.x,floor(r.y+hash(vec2(id.x,k))*7.)+k*17.)));
       c+=(vec3(.70,.82,.86)*.62+Lm*lamp*.9)*rain*o*smoothstep(.035+.012*k,.0,abs(fr.x-.5))*smoothstep(0.,.35,fr.y)*smoothstep(1.,.75,fr.y)*(.42-.10*k);}}
@@ -42193,7 +42193,7 @@ const MOOD={
   rain:{top:'#0b2136',low:'#2f5663',mist:'#456a74',ink:'#0a1a28',sunc:'#d8e6e0',sun:[.2,.95,.05,0],haze:1.150,rays:0,tint:[.34,.45,.58],btint:[.26,.37,.48],deep:'#0a2230',back:.42,lamp:1,rain:.85,wet:1,fore:.42,rim:[.20,.30,.38,2.5],vig:.55,shaft:0,glint:0,wind:.75,tall:.34},
   dawn:{top:'#7fb0b4',low:'#f7dfaa',mist:'#f3ead0',ink:'#2a4a52',sunc:'#ffd58f',sun:[-.30,.70,.075,.85],haze:1,rays:.4,tint:[1.01,.97,.90],btint:[.98,.98,.94],deep:'#3d6a68',back:.42,lamp:.10,rain:0,wet:.55,fore:.26,rim:[.85,.62,.34,2.5],vig:.34,shaft:.22,glint:.7,wind:.35,tall:.34},
   noon:{top:'#5b9cb4',low:'#fae6b8',mist:'#f6ead0',ink:'#24505c',sunc:'#ffe0a0',sun:[.42,.90,.07,.8],haze:.8,rays:.5,tint:[1.07,1.02,.92],btint:[1,1,.96],deep:'#35707a',back:.32,lamp:.04,rain:0,wet:0,fore:.12,rim:[.95,.76,.42,2.5],vig:.32,shaft:.15,glint:.5,wind:.5,tall:.34},
-  fog:{top:'#c3cfcb',low:'#e6e7da',mist:'#e9eae0',ink:'#6d8485',sunc:'#fff3d6',sun:[.16,.78,.07,.25],haze:1.200,rays:.1,tint:[.88,.92,.92],btint:[.95,.98,.98],deep:'#7f9a98',back:.62,lamp:.55,rain:0,wet:.25,fore:.6,rim:[.5,.5,.46,2.5],vig:.10,shaft:0,glint:0,wind:.2,tall:.30},
+  fog:{top:'#c3cfcb',low:'#e6e7da',mist:'#e9eae0',ink:'#6d8485',sunc:'#fff3d6',sun:[.16,.78,.07,.25],haze:.95,rays:.1,tint:[.88,.92,.92],btint:[.95,.98,.98],deep:'#7f9a98',back:.62,lamp:.55,rain:0,wet:.25,fore:.6,rim:[.5,.5,.46,2.5],vig:.10,shaft:0,glint:0,wind:.2,tall:.30},
   river:{top:'#5aa0b8',low:'#fde3ac',mist:'#fbeecb',ink:'#28566a',sunc:'#ffdf9a',sun:[.18,.66,.085,1.150],haze:.75,rays:.7,tint:[1.06,1.01,.90],btint:[1.02,1,.94],deep:'#2f7480',back:.34,lamp:.05,rain:0,wet:.1,fore:.10,rim:[1.150,.88,.46,3],vig:.32,shaft:.55,glint:1.150,wind:.45,tall:.36},
   gold:{top:'#5f8fa8',low:'#fbc981',mist:'#fae0b0',ink:'#43505a',sunc:'#ffc878',sun:[.30,.60,.095,1.050],haze:.8,rays:.85,tint:[1.10,.95,.76],btint:[1.04,.93,.80],deep:'#4c6a6c',back:.36,lamp:.16,rain:0,wet:0,fore:.14,rim:[1.250,.80,.36,3.5],vig:.38,shaft:.32,glint:.9,wind:.5,tall:.34},
   dusk:{top:'#3b4e78',low:'#f79c55',mist:'#f7c08a',ink:'#3a3d58',sunc:'#ffb560',sun:[.20,.47,.12,1.150],haze:.85,rays:1,tint:[.92,.72,.66],btint:[.82,.66,.68],deep:'#54506a',back:.36,lamp:.75,rain:0,wet:0,fore:.18,rim:[1.350,.70,.32,4],vig:.45,shaft:.36,glint:1.300,wind:.7,tall:.36}};
@@ -42331,7 +42331,7 @@ function flat(U,m){const c=plain,h=cv.height,w=cv.width,z=h/600,rgb=(v,a=1)=>`rg
   c.drawImage(sheet,0,0);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,m.lamp);c.drawImage(lights,0,0,w,h);
   if(U.glow>.01){const x=w/2+U.heart[0]*h,y=h*(1-U.heart[1]),r=h*.8,o=c.createRadialGradient(x,y,0,x,y,r);o.addColorStop(0,rgb(U.glowc,.55*cl(U.glow)));o.addColorStop(.3,rgb(U.glowc,.16*cl(U.glow)));o.addColorStop(1,rgb(U.glowc,0));c.globalAlpha=1;rect(0,0,w,h,o)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  if(U.fog>.02){const x=(U.fogx-U.camx)*z,y=405*z,o=c.createRadialGradient(x,y,60*z,x,y,430*z);o.addColorStop(0,rgb(m.mist,.15*U.fog));o.addColorStop(1,rgb(m.mist,.93*U.fog));rect(0,0,w,h,o)}
+  if(U.fog>.02){const x=(U.fogx-U.camx)*z,y=405*z,o=c.createRadialGradient(x,y,60*z,x,y,430*z);o.addColorStop(0,rgb(m.mist,.15*U.fog));o.addColorStop(1,rgb(m.mist,.66*U.fog));rect(0,0,w,h,o)}
   if(m.rain>.05){c.strokeStyle='rgba(190,214,224,.30)';c.lineWidth=1.1*z;c.beginPath();for(let i=0;i<110;i++){const v=.9+rnd(i)*.7,y=(rnd(i*2.3)*760+U.T*900*v)%760-80,x=((rnd(i*5.9)*(w/z+300)-U.camx*.3-y*.22)%(w/z+300)+w/z+300)%(w/z+300)-60;c.moveTo(x*z,y*z);c.lineTo((x-7)*z,(y+34*v)*z)}c.stroke()}
   // where nobody has painted yet
   const E=(U.edge-U.camx)*z;if(E-60*z<w){const side=o=>{c.beginPath();c.moveTo(w+9,-9);for(let y=-9;y<=h+12;y+=6*z)c.lineTo(E+o+(rough(y/z*.011+U.edge*.002)*46+rough(y/z*.06)*11+rough(y/z*.21)*3)*z,y);c.lineTo(w+9,h+12);c.closePath()};
@@ -42393,9 +42393,9 @@ function town({c,s,n,see,thing,wind,m,t}){
   if(!inPen('bao'))thing('desk',1870,2030);
   if(st.tie===1)who('tie',{nail:pulse('nail',1200),hands:to('hands',s.hands||0),...SA.tie});for(const q of SA.falls||[]){c.save();TownFolk.draw(c,'armA',q.x,q.y,1.44,n,{q:q.q,soot:q.soot});c.restore()}
   if(SA.bar>0){c.save();c.globalAlpha=SA.bar;thing('barA',3480,3580,{part:'front',open:SA.up,jolt:SA.jolt});c.restore()}
-  // the boat, and whoever is in it
+  // the boat, and whoever is in it. In the fog there is a light out there, and hardly more
   const aboard=H.x-bx>4352,boat=p=>thing('boat',4330+bx,4620+bx,{x:bx,y:by,part:p}),old=()=>{if(see(4500+bx,4610+bx)){c.save();TownFolk.draw(c,'lu',4552+bx,G+50+by,1.42,n,{flip:st.sail?1:-1,wind,pole:st.sail&&!still?t/700:n*.4,talk:to('talklu',+(s.talk==='lu'||s.talk==='ferry'),260)});c.restore()}};
-  boat('back');old();if(st.rider){c.save();TownFolk.draw(c,'tie',4400+bx,G+34+by,1.62,n,{flip:-1,wind,badge:7});c.restore()}if(aboard)me();boat('front');
+  c.save();c.globalAlpha=1-.92*cl(fogNow);boat('back');old();if(st.rider){c.save();TownFolk.draw(c,'tie',4400+bx,G+34+by,1.62,n,{flip:-1,wind,badge:7});c.restore()}if(aboard)me();boat('front');c.restore();
   if(s.quick)quick();if(!aboard&&!SA.meIn)me();
   for(const q of SA.buns||[]){c.save();TownFolk.draw(c,'bunA',q.x,q.y,q.z*1.2,n,{q:q.q});c.restore()}if(SA.list>0)thing('listA',3380,3740,{u:SA.list});
   function me(){const w=H.walk,y=H.y-(SA.hop||0)+(SA.meIn?-24:aboard?by:0),lit=shineOf(t),book=lit>.02||s.reading;shade(H.x,y+1,1.62);
@@ -49124,7 +49124,7 @@ const tones=on=>{const P=J.PENTA,p=(...a)=>{if(on())J.pluck(...a)};let last=0;re
   win(){[0,2,4,5,6].forEach((n,k)=>p(P[n],k*.11,1.200,'triangle',.07));p(P[0]/2,0,1.800,'sine',.07)},no(){p(220,0,.30,'triangle',.05);p(196,.13,.40,'triangle',.05)},
   paper(n=8,v=1){for(let i=0;i<n;i++)p(2400+2200*Math.random(),i*.035+Math.random()*.03,.035,'square',.006*v)},open(){p(73,0,1.500,'sine',.13);[0,1,2,4].forEach((n,k)=>p(P[n]/2,.2+k*.17,1.300,'triangle',.045))},hiss(){for(let i=0;i<6;i++)p(1800-200*i,i*.03,.05,'sine',.012)},tap(){p(P[4],0,.18,'triangle',.03)}}};
 /* ==== the page of the student becomes steps on the wall. Nothing is added and nothing is left out ==== */
-const HEAD='void tryAll(int done, int beats,\n            vector<bool>& open, int& best) {';
+const HEAD='void tryAll(int done, int beats,\n            vector<bool>& open,\n            int& best) {';
 const beatsOf=(L,i,done)=>Math.max(1,Math.ceil((L[i]||0)/Math.max(1,done+1)));
 function perform(src,L,{most=9e5}={}){
   const env={vars:{open:{t:'vector<bool>',v:L.map(()=>0)},best:{t:'int',v:99}},fns:{wait:{ret:'int',params:[{t:'int',name:'i'},{t:'int',name:'done'}],body:null,native:true}}};
@@ -51217,6 +51217,55 @@ return{show,hide,PAGES,NAMES,goTo,get on(){return!!M},state:()=>M&&({kind:M.kind
 if(typeof window!=='undefined')window.WorldMap=WorldMap;
 
 ;
+/* thumb.js */
+/* On a phone the row of small keys ( { << ; and so on ) lies below the page, and while somebody writes, the phone's own keyboard covers it.
+   Then a copy of that row sits right above the keyboard. Where the row itself can be seen, and wherever there is a real keyboard, nothing happens. */
+(()=>{
+const V=window.visualViewport;if(!V||!matchMedia('(pointer:coarse)').matches)return;
+let bar=null,of=null,twin=new Map(),full=0,wide=0,due=0,up=false;
+const rowOf=a=>{for(let p=a?.tagName==='TEXTAREA'?a.parentElement:null;p&&p!==document.body;p=p.parentElement){const k=p.querySelector('.keys,.hc-keys,.ht-keys');if(k)return k}return null};
+function lay(){if(bar)return;bar=document.createElement('div');bar.id='thumb';bar.className='off';
+  const hold=e=>{if(e.cancelable)e.preventDefault()};bar.addEventListener('pointerdown',hold);bar.addEventListener('mousedown',hold);   // the page keeps the pen
+  // the hidden cave listens to the finger, the others to the click
+  bar.addEventListener('click',e=>{const b=twin.get(e.target.closest('button'));if(b){b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));b.click()}});
+  document.body.append(bar)}
+function fill(k){
+  if(of===k&&bar.childElementCount===k.childElementCount)return;of=k;bar.scrollLeft=0;
+  twin.clear();const word=b=>/^\w/.test(b.textContent.trim());   // the signs first: for them the keyboard of a phone has to be turned over twice
+  bar.replaceChildren(...[...k.children].sort((a,b)=>word(a)-word(b)).map(b=>{const n=document.createElement('button');n.type='button';n.tabIndex=-1;n.textContent=b.textContent;twin.set(n,b);return n}))}
+function seat(){due=0;
+  if(V.width!==wide&&V.scale<1.05){wide=V.width;full=0}full=Math.max(full,V.height*V.scale,document.documentElement.clientHeight);
+  const k=rowOf(document.activeElement);let on=up=!!k&&V.scale<1.05&&full-V.height>140;
+  if(on){lay();fill(k);bar.style.width=V.width+'px';bar.style.transform=`translate(${V.offsetLeft}px,${V.offsetTop+V.height-bar.offsetHeight}px)`;
+    // an iPhone counts from another line than visualViewport does while its keyboard is up, so everything is measured from the row itself
+    const low=bar.getBoundingClientRect().bottom,r=k.getBoundingClientRect();on=V.height>230&&r.height>0&&(r.top<low-V.height||r.bottom>low)}   // held sideways there are four lines left to see: then the page is worth more than the row
+  bar?.classList.toggle('off',!on)}
+let wait=0,rest=0;const later=(ms=60)=>{clearTimeout(wait);wait=setTimeout(clear,ms)};
+const soon=()=>{due||=requestAnimationFrame(seat)};
+// while the keyboard comes up, the phone moves the page by itself: look again when everything has come to rest. Later on the page belongs to the reader's finger
+const open=()=>{rest=Date.now()+1500;soon();later(180)},moved=()=>{soon();if(Date.now()<rest)later(180)};
+// the line one is writing on has to be in sight: not under the row, and not above the edge either
+function clear(){seat();const a=document.activeElement;if(!bar||!up||a?.tagName!=='TEXTAREA')return;
+  const c=getComputedStyle(a),m=document.createElement('div'),s=document.createElement('span');for(const p of['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderTopWidth','borderLeftWidth','borderRightWidth','boxSizing','whiteSpace','overflowWrap','tabSize','width'])m.style[p]=c[p];
+  m.style.display='block';m.style.position='absolute';m.style.visibility='hidden';m.style.left=m.style.top='0';m.textContent=a.value.slice(0,a.selectionEnd);s.textContent='|';m.append(s);document.body.append(m);
+  const b=bar.getBoundingClientRect(),q=s.getBoundingClientRect(),o=a.getBoundingClientRect().top-a.scrollTop-m.getBoundingClientRect().top;m.remove();
+  const over=o+q.top-(b.bottom-V.height+4),under=o+q.bottom-((bar.classList.contains('off')?b.bottom:b.top)-6),y=under>0?under:over<0?over:0;if(Math.abs(y)<1)return;
+  let p=a.parentElement;while(p&&p!==document.body&&!(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1))p=p.parentElement;(p&&p!==document.body?p:window).scrollBy(0,y);soon()}
+V.addEventListener('resize',open);V.addEventListener('scroll',moved);addEventListener('scroll',moved,{capture:true,passive:true});addEventListener('touchstart',()=>rest=0,{capture:true,passive:true});
+document.addEventListener('focusin',open);document.addEventListener('focusout',()=>setTimeout(soon,60));
+// some pages explain so much that the place to write lies below the edge, and an iPhone shows no scroll bar. Until it has been seen once, a small button says where it is
+let tip=null,goal=null;const seen=new WeakSet();
+function look(){if(document.hidden)return;const a=[...document.querySelectorAll('textarea')].filter(t=>!t.readOnly&&!t.disabled&&!seen.has(t)&&t.getClientRects().length&&getComputedStyle(t).visibility==='visible').pop();let show=false;
+  if(a&&!up&&!document.body.classList.contains('watching')){let p=a.parentElement;while(p&&p!==document.body&&!(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1))p=p.parentElement;
+    const low=Math.min(innerHeight,p&&p!==document.body?p.getBoundingClientRect().bottom:innerHeight),r=a.getBoundingClientRect(),o=p&&p!==document.body?p.getBoundingClientRect():null;
+    if(r.top<low-56)seen.add(a);else if(!o||(o.top<innerHeight-80&&o.height>80))show=true;goal=a}
+  if(show&&!tip){tip=document.createElement('button');tip.type='button';tip.id='below';tip.textContent='Write below \u2193';tip.onclick=()=>goal?.scrollIntoView({block:'center',behavior:'smooth'});document.body.append(tip)}
+  tip?.classList.toggle('off',!show)}
+setInterval(look,400);
+document.addEventListener('input',()=>later());document.addEventListener('selectionchange',()=>later());
+})();
+
+;
 /* story.js */
 "use strict";
 /* Walking, talking and writing, and the story: Ferry Town in five acts, the cave in three, the house of drawers in five, the garden of forks in four, the plain in four, the workshop, the gorge and the tree in four each, and the summit in four.
@@ -51298,7 +51347,11 @@ function frame(t){
   // the camera, and the edge of the painting
   const u=room()/VIEW.s,full=VIEW.w/VIEW.s,cover=document.body.classList.contains('cover');if(cover)hero.x=Math.min(850,1190-full*.5);
   if(world.focus!=null)follow3();
-  let to=cover?1190-full:world.aim!=null?Math.max(0,Math.min(WIDE-u,world.aim-u*.5)):Math.max(0,Math.min(WIDE-full,hero.x+(open?0:world.sail?Math.max(Math.min(0,215-u*.6),world.look||0):world.look||0)-u*(world.show?.8:open&&side()?.42:.4)));
+  // whoever walks by himself is never left behind by the camera, whatever it has been looking at
+  if(v&&hero.walk==null&&world.aim!=null&&idle()&&(hero.x-VIEW.cam<u*.06||hero.x-VIEW.cam>u*.94)){world.aim=world.focus=null;if(staged())base3=null}
+  // looking ahead, to the boat for example. In a narrow window that would push the hero out of the picture: there the camera goes over once, and comes back to him
+  const at0=world.show?.8:open&&side()?.42:.4,ahead=world.look||0,near=Math.max(-u*(.86-at0),Math.min(u*(at0-.14),ahead)),look=performance.now()-(world.lookAt??-1e9)<5200&&!v?ahead:near;
+  let to=cover?1190-full:world.aim!=null?Math.max(0,Math.min(WIDE-u,world.aim-u*.5)):Math.max(0,Math.min(WIDE-full,hero.x+(open?0:world.sail?Math.max(Math.min(0,215-u*.6),world.look||0):look)-u*at0));
   if(onPlain())to=Math.max(to,12700);if(onStairs())to=Math.max(16380,Math.min(19080-full,to));if(atGorge())to=Math.max(18560,Math.min(21200-full,to));if(atRidge())to=Math.max(20680,Math.min(23060-full,to));if(atSummit())to=Math.max(23130,Math.min(24760-full,to));
   VIEW.cam=VIEW.jump||still||cover?to:VIEW.cam+(to-VIEW.cam)*(1-Math.pow(.02,dt/600));VIEW.jump=false;
   if(world.paper!==world.paperTo){const d=world.paperTo-world.paper;world.paper=Math.abs(d)<2||still?world.paperTo:world.paper+d*(1-Math.pow(.1,dt/900))}
@@ -51378,7 +51431,7 @@ function setWorld({look,night,door,gate,part,fog,boat,town,tags,law,hui,shi,lamp
   if(lamps!=null){el.gloom.setAttribute('opacity',lamps?0:.5);vis(el.caveglow,lamps);el.hui.classList.toggle('bare',!!lamps);sheet(lamps?(S.page.includes('countdown')?S.page:Cave.STOP):Cave.COUNT)}
   if(stone!=null)el.slab2.classList.toggle('open',stone);
   if(fog!=null)el.fog.setAttribute('opacity',fog);
-  if(look!=null)world.look=look;
+  if(look!=null){if(look!==world.look)world.lookAt=now?-1e9:performance.now();world.look=look}
   if(boat!=null){world.boatTo=boat;if(now)world.boat=boat}
   if(town!=null){if(town!==1)world.gather=0;for(const k in NUM){stand(k,SPREAD[town][k]);badge(k,town&&SPREAD[town][k]?tags??NUM[k]:null)}vis(el.crowd,town===1);vis(el.bars,town);vis(el.nets,!town);heads(26)}
   // law 1: the Constable stands at the board, 2: he sits in his own pen, 3: he is still on the boat
@@ -51437,7 +51490,7 @@ function prompt(){
 }
 function use(k=here){if(!k||!idle())return;busy=true;hero.to=null;$('act').hidden=true;here=null;const q=SPOTS[k];hero.dir=q.x>=hero.x?1:-1;
   if(quest?.id===k){const f=quest.done;quest=null;goal('');f()}else chat(k).then(()=>busy=false)}
-function meet(id,label,text){goal(text);if(staged())world.aim=base3=null;busy=false;return mine(new Promise(done=>quest={id,label,done}))}
+function meet(id,label,text){goal(text);world.aim=null;if(staged())base3=null;busy=false;return mine(new Promise(done=>quest={id,label,done}))}
 const walk=x=>mine(new Promise(r=>{hero.walk=x;hero.walked=r}));
 async function chat(k){
   if(SPOTS[k].secret!=null)return secret(SPOTS[k].secret);
@@ -52319,7 +52372,7 @@ async function threeA(r,j){
     else{// he holds out his hand, and nothing comes
       await waitA(1000);const B=askingA(C.at);B.row(got===undefined?'... ?':`<b>${esc(String(got))}</b> ?`);pluck(147,0,.3,'triangle',.08);await waitA(1500);B.off()}
     L.give=tA(1,0,300);litA({});await waitA(n===1?420:300);if(got===undefined||f.ret==='void')break}
-  litA();jars(v0);await waitA(200)}
+  litA();jars(v0);await waitA(200);if(j?.ok)world.aim=null}   // it is right: from here on the camera belongs to whoever walks again
 async function emptyA(src){const r=Book.write(src.replace(/\b(int|long|double|float|bool|char|string)\s+(?=tripleValue\b)/,'void '),S.env);if(!r.ok||!r.env.fns.tripleValue)return;r.src=src;await act4(()=>threeA(r));if(LA?.base)await backA()}
 /* ================= the page while it is carried out (chapters two and three) =================
    One line is lit, and whoever waits for an answer leaves a straw hat on the line on which he waits. What comes back takes the place of the call, in red.
