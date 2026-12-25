@@ -5790,7 +5790,7 @@ function picture(box,fig,l){const was={...J.look};try{const K=Prologue.kit,c=doc
     try{x.lineCap=x.lineJoin='round';x.scale(3,3);x.fillStyle='#071c3326';x.beginPath();x.ellipse(37,75,19,3.200,0,0,7);x.fill();K.hero(38,74,1.080,1.4,{fine:1,wind:.55,tail:26,arm:[13,-20]})}finally{x.restore();K.use(g)}box.replaceChildren(c)}
   catch(e){console.error(e);box.innerHTML=Paint.hero(fig,l.scarf,l.hat)}finally{Object.assign(J.look,was)}}
 let next=null;
-function form(m,{why,then}={}){mode=m;next=then||null;const p=m==='edit'?me():null;look=okLook(p?.look);const f=$('whois');
+function form(m,{why,then,first}={}){tell('');mode=m;next=then||null;const p=m==='edit'?me():null;look=okLook(p?.look);const f=$('whois');
   f.innerHTML=`<h2>${why?'One thing first':m==='edit'?'How would you like to look?':'Who is on the way?'}</h2>${why?`<p>${esc(why)}</p>`:''}
   <label>Your name<input id="wname" maxlength="40" autocomplete="off" spellcheck="false"></label>
   <label>Student number<input id="wid" maxlength="14" inputmode="numeric" autocomplete="off" placeholder="9 digits"></label>
@@ -5798,7 +5798,7 @@ function form(m,{why,then}={}){mode=m;next=then||null;const p=m==='edit'?me():nu
   <div class="two"><fieldset class="dots"><legend>Scarf</legend>${SCARF.map(([c,n])=>`<label title="${n}"><input type="radio" name="scarf" value="${c}" aria-label="${n}"><i style="background:${c}"></i></label>`).join('')}</fieldset>
   <fieldset class="dots"><legend>Hat</legend>${HAT.map(([c,n])=>`<label title="${n}"><input type="radio" name="hat" value="${c}" aria-label="${n}"><i style="background:${c}"></i></label>`).join('')}</fieldset></div>
   <p class="err" id="werr" aria-live="polite"></p>
-  <div class="acts"><button class="go" type="submit">${m==='edit'?'That is me':'Set out'}</button><button type="button" id="wback">Back</button></div>
+  <div class="acts"><button class="go" type="submit">${m==='edit'||typeof WorldMap!=='undefined'?'That is me':'Set out'}</button>${first?'<button type="button" data-w="in">I have a save file</button>':'<button type="button" id="wback">Back</button>'}</div>
   <p class="how">The number stays in this browser until you hand something in yourself. ${typeof Boss!=='undefined'?'It gives you questions of your own in the two big fights, and a secret number at the end.':'Your save lies under it.'} You can also leave it empty and only play.</p>`;
   $('wname').value=p?.name||m==='edit'&&host.save().name||'';$('wid').value=p?w.at:'';for(const k of['fig','scarf','hat'])f.querySelector(`[name=${k}][value="${look[k]}"]`).checked=true;
   draw();f.hidden=false;document.body.classList.add('asked');$('cover').scrollTop=0;if(!matchMedia('(pointer:coarse)').matches)$('wname').focus({preventScroll:true})}
@@ -5829,7 +5829,7 @@ function unpack(text){let b;try{b=JSON.parse(text)}catch{return'This is not a sa
   if(b?.kind!=='blank-manual'||b.v!==1||!s||typeof s!=='object')return'This is not a save of the Blank Manual.';
   if(typeof b.id!=='string'||b.id&&!isId(b.id)||typeof b.name!=='string'||!int(s.beat,host.last)||!int(s.max,host.last)||!Array.isArray(s.notes)||!s.notes.every(n=>typeof n==='string')||typeof s.name!=='string'||s.name.length>60||!s.env||typeof s.env.vars!=='object'||typeof s.env.fns!=='object'||!plain(s)||text.length>3e6)return'This save is damaged.';
   return{...b,name:clean(b.name),look:okLook(b.look)}}
-function put(b){w.at=b.id;w.list['n'+b.id]={name:b.name||clean(b.save.name)||'courier',look:b.look};keep();store(key(),b.save);let t='';if(b.boss&&b.id&&typeof Boss!=='undefined'&&Boss.importState){try{const r=Boss.importState(b.id,b.boss);if(r===false||r?.error)t='The big fights in it could not be read.'}catch{t='The big fights in it could not be read.'}}wear();host.load();tell(t||`Here you are again, ${w.list['n'+b.id].name}.`)}
+function put(b){w.at=b.id;w.list['n'+b.id]={name:b.name||clean(b.save.name)||'courier',look:b.look};keep();store(key(),b.save);let t='';if(b.boss&&b.id&&typeof Boss!=='undefined'&&Boss.importState){try{const r=Boss.importState(b.id,b.boss);if(r===false||r?.error)t='The big fights in it could not be read.'}catch{t='The big fights in it could not be read.'}}wear();if(!$('whois').hidden)back();host.load();tell(t||`Here you are again, ${w.list['n'+b.id].name}.`)}
 const tell=(t,ask)=>{const p=$('wtell');p.hidden=!t;p.innerHTML=t?`<span>${esc(t)}</span>${ask?'<button id="wyes">Yes, replace it</button><button id="wno">No, leave it</button>':''}`:''};
 let waiting=null;
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;const b=unpack(f.size>3e6?'':await f.text());if(typeof b==='string')return tell(b);
@@ -6893,11 +6893,14 @@ function draw(t){g=sheet2.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalA
 function open(){box=document.createElement('section');box.id='prologue';box.setAttribute('aria-label','Chapter zero, the opening');box.innerHTML='<canvas aria-hidden="true"></canvas><p class="tell" aria-live="polite"></p><div class="acts"><button id="psnd"></button><button id="pskip">Skip</button></div>';document.querySelector('main').append(box);cv=box.firstChild;cap2=box.children[1];told=undefined;sheet2=document.createElement('canvas');
   L=Film.light(cv);if(!L){const c=cv.cloneNode();cv.replaceWith(c);cv=c;plain=cv.getContext('2d')}
   document.body.classList.add('telling');cast();size();watch=new ResizeObserver(()=>{size();if(S.court)draw(T)});watch.observe(cv);$('pskip').onclick=close;const bell=()=>$('psnd').textContent=J.loud()?'Sound on':'Sound off';bell();$('psnd').onclick=()=>{J.toggle();if(J.loud())J.audio()?.resume?.();bell()};addEventListener('keydown',key,true)}
-const key=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}};
+const key=e=>{e.stopPropagation();const d=box?.querySelector('.gate:not(.is-gone)');if(d){if((e.key==='Enter'||e.key===' ')&&e.target.id!=='psnd'){e.preventDefault();d.click()}}else if(e.key==='Escape'){e.preventDefault();close()}};
 function close(){if(!box)return;cancelAnimationFrame(raf);score()?.stop(T>LEN-1?1.500:.4);watch.disconnect();removeEventListener('keydown',key,true);M.hush(false);L?.end();box.remove();box=null;frozen=null;S={};document.body.classList.remove('telling');const d=done;done=null;d?.()}
 const fonts=()=>Promise.race([Promise.all([['80px "Ma Shan Zheng"','武馆快天下第一秘笈无字'],['80px "Yuji Boku"','Chapter zero EMPTY?! The Blank Manual QUICK'],['800 20px "Alegreya Sans"','Tell me the secret']].map(([f,t])=>document.fonts.load(f,t).catch(()=>{}))),new Promise(r=>setTimeout(r,1800))]);
 const STILLS=[[A+4.500,'Everything begins with nothing.'],[B+5.200,'A school of kung fu. Everybody here trains. You sweep the floor.'],[C+2.300,'"Tell me the secret!" says you. "First the floor," says your old master. Every day, all year long.'],[D+1.500,'Then, one day, it rained paper.'],[D+5,'"A master by tomorrow! No thinking needed!"'],[E+8.800,'You finished the floor first. So you came too late.'],[F+3,'The next day, everybody could fly.'],[F+10.700,'The day after that, nobody could come down. They had copied every move. Nobody had asked how to stop.'],[G+6.200,'And your old master was gone. He had left you a note, and a book.'],[H+3.600,'The greatest manual in the world!'],[H+9.200,'Empty?!'],[I+10.400,'Somebody on top of that mountain has some explaining to do.']];
-async function play(o={}){if(box)return;uncover();if(J.loud())J.audio()?.resume?.();M={music:o.music||(()=>{}),hush:o.hush||(()=>{})};open();const mine=box;await fonts();if(box!==mine)return;stage();
+// whoever comes for the very first time finds an empty page, with nothing on it but the title. One touch has to come first, or no browser lets the film be heard. Then the ink fades, and the same empty page is where the film begins
+async function gate(mine){draw(0);const e=document.createElement('div');e.className='gate';e.innerHTML='<h1><span lang="zh" aria-hidden="true">无字秘笈</span><span>The Blank Manual<i aria-hidden="true"></i></span></h1><button class="go">Begin</button><p>First a short film. Turn your sound on.</p>';await fonts();if(box!==mine)return;box.insertBefore(e,box.querySelector('.acts'));void e.offsetWidth;e.classList.add('is-there');
+  const go=new Promise(r=>e.onclick=()=>{if(J.loud())J.audio()?.resume?.();e.onclick=null;e.classList.add('is-gone');setTimeout(()=>e.remove(),900);r()});await new Promise(r=>setTimeout(r,60));if(box===mine)stage();await go;await new Promise(r=>setTimeout(r,still?0:420))}
+async function play(o={}){if(box)return;uncover();if(J.loud())J.audio()?.resume?.();M={music:o.music||(()=>{}),hush:o.hush||(()=>{})};open();const mine=box;if(o.gate)await gate(mine);else await fonts();if(box!==mine)return;stage();
   const over=new Promise(r=>done=r);T=0;
   if(still&&frozen==null){M.hush(false);M.music(0);let k=0;const b=document.createElement('button');b.className='go';box.querySelector('.acts').prepend(b);const show=()=>{T=STILLS[k][0];draw(T);told=null;cap2.textContent=STILLS[k][1];cap2.className='tell on';b.textContent=k<STILLS.length-1?'Next':'Set out'};b.onclick=()=>++k<STILLS.length?show():close();watch.disconnect();watch=new ResizeObserver(()=>{size();show()});watch.observe(cv);show();b.focus();return over}
   M.hush(true);let last=0,slow=0,n=0;const tick=now=>{if(!box)return;const d=last?Math.min(.100,(now-last)/1000):0;
@@ -51200,6 +51203,8 @@ function draw(dt){const m=M,L=m.L,x=m.g;if(!L||!m.ready)return;x.setTransform(1,
   for(let c=1;c<=9;c++)if(lit(c)){const p=L.place[PLACES[c]];x.save();x.translate(p[0],p[1]);x.scale(p[2]*(p[3]||1),p[2]);LIFE[c](t+c*1.7,p[4]==='cliffM'?-1:1);x.restore()}
   // three birds. They do not care which chapter it is
   {const u=(t*.034+.15)%1.4,s=L.W<500?4:7;for(const[d,y,r]of[[0,0,1],[.022,.018,.85],[.036,-.012,.7]])if(u-d>0&&u<1.05)bird(L.W*(u-d),L.H*((L.W>L.H?.60:.585)+y-.04*Math.sin(u*PI)),s*r,t,d*90)}
+  // the first time somebody points out to him where it begins
+  if(m.o.point&&!m.shown&&!m.hot&&!m.run&&(m.still||m.t>1.700)){m.shown=1;m.hot=m.cur;m.hotK=0}
   wetSpot();if(m.hot){m.hotK=m.still?1:Math.min(1,m.hotK+dt*3.600);mark(m.hot,ease(m.hotK))}
   for(const d of m.doors)door(d,t,dt);him();x.restore();x.restore();use(o)}
 
@@ -51210,6 +51215,7 @@ function draw(dt){const m=M,L=m.L,x=m.g;if(!L||!m.ready)return;x.setTransform(1,
    onGo(chapter)   he has run there. onStart(): the same, when nothing has been begun yet. onAgain(button): Start again was pressed; whoever builds this in asks once more
    onMore(button)  if it is given there is a quiet "More" beside "Start again"
    doors  [{c,name}]: a small lit door beside chapter c. onDoor(c,button). freshDoor: c, this one opens in front of the player
+   point  true: after a moment the red circle draws itself around the place where he stands
    show() may be called again at any time: the old picture stays until the new one is there
    for tests: at(seconds) stops the clock there, state() tells what is going on */
 return{show,hide,PAGES,NAMES,goTo,get on(){return!!M},state:()=>M&&({kind:M.kind,first:Math.round(M.first),sync:+M.sync.toFixed(1),longest:+M.longest.toFixed(1),mb:+(held()/1048576).toFixed(1),most:+(M.most/1048576).toFixed(1),ready:!!M.ready,busy:!!M.job,keep:M.keep,run:M.run&&{c:M.run.c,done:!!M.run.done},bleeding:M.bleed?.on?M.t-M.bleed.at:!!M.bleed,t:M.t,pos:M.pos,way:M.S,cost:[...M.cost],hero:spotOn(M.S,M.pos)}),clock(t){if(M)M.t=t}}
@@ -53178,10 +53184,10 @@ function visit(c){const k=c+1<CHAPTERS.length?opens(c+1):LAST;if(S.max<k)return 
 // What used to be the cover is now the page behind "More": name and looks, the save as a file, the opening, the two big fights. Where map.js is missing (a page of its own for one chapter) everything is as before.
 const mapped=typeof WorldMap!=='undefined',doneAll=()=>CHAPTERS.filter((_,c)=>S.max>=(c<CHAPTERS.length-1?opens(c+1):LAST)).length;
 let homing=0;
-function mapPage({onward}={}){clearTimeout(homing);if(!mapped||playing)return false;const c=chapter(),end=c<CHAPTERS.length-1?opens(c+1):LAST+1,done=doneAll(),begun=S.beat>0||Who.known(),fresh=(S.shown||0)<done?done:null;
+function mapPage({onward}={}){clearTimeout(homing);if(!mapped||playing)return false;const c=chapter(),end=c<CHAPTERS.length-1?opens(c+1):LAST+1,done=doneAll(),fresh=(S.shown||0)<done?done:null;
   const doors=Object.entries(SECRETS).filter(([,q])=>q.of()&&S.secret?.[q.id]>1),won=doors.find(([,q])=>!S.secret['door-'+q.id]);
   if($('cover').contains(document.activeElement))document.activeElement.blur();
-  WorldMap.show({ask:typeof S.ask9==='string'?S.ask9:'',done,at:done===9&&c===8?9.99:c+1+Math.min(.98,(S.beat-opens(c))/(end-opens(c)))+(begun&&!S.beat?.01:0),fresh,name:S.name||Who.name()||'',onGo:goThere,onStart:()=>setOut(),onAgain(){morePage();sure($('anew'));$('keep').onclick=()=>mapPage()},onMore:morePage,
+  WorldMap.show({ask:typeof S.ask9==='string'?S.ask9:S.beat||S.max?'':'Nine places, up to the top of the mountain. Each one gets its color when you have finished it.',point:!S.beat&&!S.max&&Who.known(),done,at:done===9&&c===8?9.99:c+1+Math.min(.98,(S.beat-opens(c))/(end-opens(c))),fresh,name:S.name||Who.name()||'',onGo:goThere,onStart:()=>setOut(),onAgain(){morePage();sure($('anew'));$('keep').onclick=()=>mapPage()},onMore:morePage,
     doors:doors.map(([k,q])=>({c:+k+1,name:BREAKS[q.game][0]})),freshDoor:won?+won[0]+1:null,onDoor:(k,b)=>game(SECRETS[k-1].game,b)});
   if(done!==(S.shown||0)||won){S.shown=done;if(won)S.secret['door-'+won[1].id]=1;save()}
   // he has just finished a chapter and said that he wants to go on: the colour runs into the paper, and then he sets out by himself
@@ -57104,7 +57110,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.act)act(+b.dataset.act);
   else if('over'in b.dataset||'mine'in b.dataset){if(open.lock)return;const a=$('ink'),back='mine'in b.dataset;const t=back?open.old:'';open.old=back?null:a.value;a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}));a.focus({preventScroll:true})}
   else if(b.dataset.key){const a=$('ink');a.focus({preventScroll:true});const k=b.dataset.key,w=/^(cout|endl|<<|=|\+=|while|for|if|else|int|return|<|<=|==|!=|&&|\|\|)$/.test(k)?k+' ':k;a.setRangeText(w,a.selectionStart,a.selectionEnd,'end');a.dispatchEvent(new Event('input',{bubbles:true}))}
-  else if(b.id==='go')setOut();else if(b.id==='over'||b.id==='anew')sure(b);else if(b.id==='wipe'){S=fresh();if(window.WAY)hopIn();save();begin(S.beat)}
+  else if(b.id==='go')setOut();else if(b.id==='over'||b.id==='anew')sure(b);else if(b.id==='wipe'){S=fresh();if(window.WAY)hopIn();save();depart()}
   else if(b.id==='replay')film().then(()=>{music(0);board();$('replay')?.focus({preventScroll:true})});
   else if(b.id==='onward'){if(mapped){$('end').hidden=true;front(true)}else play(S.beat)}else if(b.id==='tomap')mapPage();else if(b.id==='stroll')S.beat>=LAST?play(LAST):stroll();
   else if(b.dataset.copy)copy($(b.dataset.copy),b);
@@ -57116,7 +57122,12 @@ function sure(b){const box=b.parentNode,was=[...box.childNodes],name=S.name?`, $
 function front(onward){if(playing)return;++run;strolling=false;save();S=take();trip=null;clear(pose(0),START[1]??170);setWorld({fog:0});$('jars').innerHTML='';shown={};document.body.classList.add('cover');music(0);board();fit();if(!mapPage({onward:onward===true}))$('go').focus({preventScroll:true})}
 function copy(from,b){const t=from.textContent,ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy it',1800)},by=()=>{const g=getSelection(),q=document.createRange();q.selectNodeContents(from);g.removeAllRanges();g.addRange(q);let y=false;try{y=document.execCommand('copy')}catch{}y?ok():b.textContent='Marked. Now copy it yourself'};navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(ok,by):by()}
 // before the very first rain there is a film (prologue.js). Whoever has seen it finds it again on the cover
-async function film(){tune?.hush(true);part=-1;try{await Prologue.play({music,hush:on=>tune?.hush(on)})}catch(e){console.error(e);Prologue.close()}part=-1;S.film=true;save()}
+async function film(gate){tune?.hush(true);part=-1;try{await Prologue.play({music,gate,hush:on=>tune?.hush(on)})}catch(e){console.error(e);Prologue.close()}part=-1;S.film=true;save()}
+// the very first time: an empty page with the title, the film, then who he is, then the map, still without any color, with a red circle around the place where it begins. From then on the map is the first page
+const newcomer=()=>mapped&&!window.WAY&&typeof Prologue!=='undefined'&&!S.beat&&!S.max&&!Who.known();
+async function welcome(){if(!S.film){await film(true);music(0)}morePage();Who.form('new',{first:true})}
+// somebody new, or somebody who has crossed out everything: the film, if he has not seen it, and then the map. Where there is no map he begins at once
+async function depart(){clearTimeout(homing);if(!mapped)return begin(S.beat);if(!S.beat&&!S.film){await film();music(0)}if(Who.known())mapPage();else{morePage();Who.form('new',{first:true})}}
 async function begin(k,straight){clearTimeout(homing);if(mapped)WorldMap.hide();if(k===0&&!straight&&!S.film&&typeof Prologue!=='undefined')await film();if(typeof Prologue!=='undefined')Prologue.away();document.body.classList.remove('cover');fit();play(k)}
 // the page only takes what somebody writes by hand. Nothing is pasted in, neither the faint line nor a page from elsewhere. Only his own lines he may move around
 let mine0='';const PEN=e=>['ink','mend'].includes(e.target?.id),flat0=t=>String(t||'').replace(/\s+/g,''),hand=t=>{const w=flat0(t);return!w||!!mine0&&flat0(mine0).includes(w)},
@@ -57159,7 +57170,7 @@ const vista=()=>{if(typeof Prologue!=='undefined'&&document.body.classList.conta
 const board=()=>{document.querySelector('#cover .ask9')?.remove();if(!mapped&&typeof S.ask9==='string'&&S.ask9)document.querySelector('#cover h1').insertAdjacentElement('afterend',Object.assign(document.createElement('p'),{className:'ask9',textContent:S.ask9}));$('start').innerHTML=mapped?`<button class="go" id="tomap">Back to the map</button>${S.beat?'<button id="anew">Start again</button>':''}`:S.beat||Who.known()?`<button class="go" id="go">${S.beat?'Go on':'Set out'}, ${esc(S.name||Who.name()||'traveler')}</button>${S.beat?'<button id="anew">Start again</button>':''}`:'<button class="go" id="go">Set out</button>';$('more').innerHTML=(fights?Object.keys(DUELS).filter(ripe).map(w=>`<button data-duel="${w}">${beaten(w)?'The chest':'The big fight'}: ${DUELS[w].name}</button>`).join(''):'')+(S.film||S.beat?`<button id="replay">See the opening${S.film?' again':''}</button>`:'')+Who.row();
   // whoever has not been here yet does not know about any town
   const zero=!S.beat&&!S.film;document.querySelector('#cover h2').innerHTML=zero?'Chapter zero <span lang="zh">序</span>':`${CHAPTERS[chapter()][1]} <span lang="zh">${CHAPTERS[chapter()][2]}</span>`;$('cword').textContent=zero?'Everybody at this school wants to know the secret. You get a broom.':'You have a straw hat, a long road ahead of you, and the greatest manual in the world. It is empty.';vista();seals()};
-Who.setup({save:()=>S,last:LAST,load(name){S=take();if(name&&!S.name)S.name=name;if(window.WAY)hopIn();board();if(mapped)homing=setTimeout(mapPage,0)},go:()=>begin(S.beat),seen:vista,back:()=>mapped&&mapPage()});board();mapPage();requestAnimationFrame(frame);
+Who.setup({save:()=>S,last:LAST,load(name){const seen=S.film&&!S.beat;S=take();if(seen&&!S.beat&&!S.film){S.film=true;save()}if(name&&!S.name)S.name=name;if(window.WAY)hopIn();board();if(mapped)homing=setTimeout(mapPage,0)},go:depart,seen:vista,back:()=>mapped&&mapPage()});board();newcomer()?welcome():mapPage();requestAnimationFrame(frame);
 const hot=window.claude?.hot;hot?.snapshot(()=>({on:!document.body.classList.contains('cover')}));const wake=d=>{if(d?.on)begin(S.beat,true)};hot?.ready?hot.ready(wake):wake(hot?.data);
 {let n=false;try{n=sessionStorage.getItem('goon')==='1';sessionStorage.removeItem('goon')}catch(e){}if(n)begin(S.beat,true)}
 }
