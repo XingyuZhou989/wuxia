@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Blank Manual 无字秘笈</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Ma+Shan+Zheng&family=Yuji+Boku&display=swap">
+<link rel="stylesheet" href="style.css?v=2e525df245">
+<meta name="robots" content="noindex">
+<meta name="description" content="A painted story in which you write C++ to find your way.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fbf3df'/%3E%3Cpath d='M22.500 8.500A10 10 0 1 0 26 16' fill='none' stroke='%23171620' stroke-width='3.600' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="cover">
+<main>
+<section id="stage" aria-label="The painted scroll">
+  <svg id="far" aria-hidden="true"></svg>
+  <svg id="world" role="img" aria-label="A road through blue and green mountains, a small ferry town, a cave on the other bank of the river, a long house full of drawers, a garden whose path keeps forking, a plain where ten thousand people stand in line, a workshop at the foot of a mountain, a cliff full of niches above the clouds, a chain bridge across a gorge, a red tree on whose boughs small bells hang, a pine with 1258 bells, and a golden summit from which one can see the whole way back to the sea"></svg>
+  <svg id="folk" aria-hidden="true"></svg>
+  <div id="night"></div>
+  <svg id="glow" aria-hidden="true"></svg>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div id="air"></div>
+  <div id="rooms" aria-hidden="true" hidden></div>
+  <div id="grove" aria-hidden="true" hidden></div>
+  <div id="lineup" aria-hidden="true" hidden></div>
+  <div id="cliff" aria-hidden="true" hidden></div>
+  <div id="links" aria-hidden="true" hidden></div>
+  <div id="boughs" aria-hidden="true" hidden></div>
+  <div id="speech" hidden></div>
+  <div id="step" hidden><p class="cap"></p><p class="sum" aria-live="polite"></p></div>
+  <div id="pace" hidden><button data-pace="stop">Pause</button><button data-pace="slow">Slower</button><button data-pace="fast">Faster</button><button data-pace="end" hidden>To the end</button><button data-pace="again" hidden>Watch it again</button><button data-pace="on" hidden>Go on</button></div>
+  <button id="act" hidden></button>
+  <header>
+    <div id="jars" aria-label="Your jars"></div>
+    <nav id="seals" aria-label="Acts"></nav>
+  </header>
+  <div id="goal" aria-live="polite"></div>
+  <div id="veil"></div>
+</section>
+<section id="ui">
+  <div id="talk" aria-live="polite" hidden></div>
+  <section id="book" aria-label="The blank book" hidden></section>
+</section>
+<section id="cover">
+  <div class="zh" lang="zh" aria-hidden="true">无字秘笈</div>
+  <h1>The Blank Manual</h1>
+  <h2>Chapter zero <span lang="zh">序</span></h2>
+  <p id="cword">Everybody at this school wants to know the secret. You get a broom.</p>
+  <div class="acts" id="start"></div>
+  <div class="acts" id="more"></div>
+  <p id="wtell" aria-live="polite" hidden></p>
+  <p class="how">Walk with the arrow keys or A and D, or tap where you want to go. You will be writing real C++, so a keyboard helps.</p>
+  <form id="whois" autocomplete="off" hidden></form>
+</section>
+<section id="end" hidden></section>
+<section id="break" aria-label="A game between two chapters" hidden></section>
+</main>
+<script src="game.js?v=2e525df245"></script>
+</body>
+</html>
