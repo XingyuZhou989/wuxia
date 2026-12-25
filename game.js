@@ -16,7 +16,12 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let sound=load('blank-manual.v1',{}).sound!==false;
 
 /* ---- sound: a few plucked pentatonic notes ---- */
-let ac;const audio=()=>{try{return ac??=new AudioContext()}catch{}};
+let ac;const audio=()=>{try{seat();return ac??=new AudioContext()}catch{}};
+// An iPhone in silent mode mutes a page like this one, even while its button says "Sound on". As a film it may be heard; with the sound off the phone gets its own music back
+const seat=()=>{try{const s=navigator.audioSession,k=sound?'playback':'auto';if(s&&s.type!==k)s.type=k}catch{}};
+// and a phone puts the sound to sleep when it is locked or somebody calls: the next touch wakes it up again
+const wake=()=>{if(sound&&ac&&ac.state!=='running'&&ac.state!=='closed')try{ac.resume()?.catch?.(()=>{})}catch{}};
+if(typeof document!=='undefined'&&document.addEventListener){for(const k of['touchend','pointerup','click','keydown'])document.addEventListener(k,wake,{capture:true,passive:true});document.addEventListener('sound',seat)}
 const PENTA=[293.7,329.6,392,440,523.3,587.3,659.3];
 function pluck(f,at=0,len=.7,type='triangle',vol=.13){
   if(!sound)return;
