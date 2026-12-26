@@ -191,6 +191,7 @@ body:has(#tip:empty) #book{top:72px;max-height:calc(100% - 88px)}
 #faint{margin-top:8px;padding:8px 12px;border:1.5px dashed #a4231a;border-radius:5px;background:#fffaf0}#faint[hidden]{display:none}#faint p{margin:0 0 4px;font-size:15px;line-height:1.35}#faint pre{margin:0;padding:0;background:none;border:0;font-size:15px;line-height:1.5;color:#b0564b;white-space:pre-wrap}#faint b{color:#8a2417;background:#f6d9c4;border-radius:3px;box-shadow:0 0 0 3px #f6d9c4}#faint button{padding:2px 9px;min-height:28px;font-size:14px;margin-left:4px}
 .pages .own{margin:8px 0 2px;font-size:15px;font-style:italic}
 .pen.dry textarea{color:#7a2417}
+#note.cut{visibility:hidden}
 #note{font-weight:700;font-size:17px;line-height:1.35;color:#b3261a}#note:empty{display:none}
 #note.tip{color:#1a5f56}#note code{color:inherit}
 #book button{color:var(--ink);border-color:#0b223080}#book button.go{color:#fff;border-color:var(--red)}#book button:focus-visible{outline-color:var(--azur)}
