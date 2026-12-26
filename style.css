@@ -484,7 +484,7 @@ body[data-pic=plum] #jars,body[data-pic=shade] #jars{opacity:0}
 #talk .slip5{grid-column:2/-1;margin:8px 0 10px;padding:9px 14px 10px;background:#fffaf0;color:#1a1410;border:1.5px solid #6b5536;border-left:5px solid #c23a2a;border-radius:3px;font:500 15px/1.42 "JetBrains Mono",monospace;font-variant-ligatures:none;white-space:pre;overflow-x:auto}
 @media(max-width:760px),(max-aspect-ratio:9/10){
   /* the answers begin below the picture of whoever is asking, so that all of them can be seen */
-  #talk>img,#talk>svg{grid-row:1/3}#talk .row.opts,#talk .slip5{grid-column:1/-1}
+  #talk>img,#talk>svg{grid-row:1/3}#talk .row.opts,#talk .slip5,#talk .guess5{grid-column:1/-1}
   body.street:has(#talk .slip5):not(.writing):not(.cover){--sh:min(60svh,100svh - 380px)!important}}
 @media(max-width:760px){#talk .slip5{font-size:13px;line-height:1.36;padding:7px 10px;margin:6px 0}body.street:not(.writing) #talk .opts button{padding:7px 12px;font-size:15.500px}}
 /* while they go up, nothing lies on top of the picture */
@@ -650,7 +650,7 @@ body[data-pic=bine] #jars{opacity:0;pointer-events:none}
 @media(max-width:760px){body.watching.writing #book[data-wide=s1] .pen pre#hang4{font-size:12.300px!important}body.watching.writing #book[data-wide=s2] .pen pre#hang4{font-size:11.200px!important}body.watching.writing #book[data-wide=s3] .pen pre#hang4{font-size:10px!important}}
 /* the planks roll up while one looks at the sand, at the roads or at the hillside, and come back afterwards */
 #jars{transition:opacity .25s,transform .7s cubic-bezier(.4,0,.3,1)}
-@media(min-width:761px) and (min-aspect-ratio:9/10){body:is([data-pic=pebbles],[data-pic=lanterns],[data-pic=ridge]) #jars{transform:translateY(calc(-100% - 30px))}}
+@media(min-width:761px) and (min-aspect-ratio:9/10){body:is([data-pic=pebbles],[data-pic=lanterns],[data-pic=ridge]) #jars{transform:translateY(calc(-100% - 30px))}body[data-pic=ridge] #step:not([hidden]){display:flex;align-items:center;justify-content:center;gap:0 20px;padding:6px 18px 7px}body[data-pic=ridge] #step .sum{margin-top:0;flex:none}}
 #pace{transition:opacity .9s}body.bare4c header,body.bare4c #pace{opacity:0;pointer-events:none}
 @media(min-width:761px) and (min-aspect-ratio:9/10){#jars .jar{transition:transform .7s cubic-bezier(.4,0,.3,1)}body[data-pic=maze] #jars .jar:not([data-n=path]){transform:translateY(calc(-100% - 30px))}}
 /* on a low window the page alone stays while it is being carried out */
