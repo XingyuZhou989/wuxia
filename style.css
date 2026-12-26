@@ -431,7 +431,7 @@ body:not([data-fig=b]) #hero .fb,body[data-fig=b] #hero .fa{display:none}
 #lit i.in{display:none}#lit.tight i.out{display:none}#lit.tight i.in{display:block;left:0;margin:8px 0 0 3px}#lit.tight b{width:13px;height:12px;margin-right:-1px}
 @media(max-width:760px),(max-aspect-ratio:9/10),(max-height:459px){body.watching.writing #book :is(.ask,#why,.wall,.keys,.row,.pages,#faint){display:none}
   body.watching.writing .three{display:none}#three i{left:calc(-18px + var(--k)*3px);width:18px;height:18px;font-size:14px}body.watching.writing #three i{margin-top:calc(1px + var(--k)*10px)}
-  body.watching.writing .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:13.5px!important;line-height:20px!important;padding:7px 8px 7px 14px}
+  body.watching.writing .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:13.5px!important;line-height:20px!important;padding:7px 8px 7px 14px}
   body.watching.writing .pen{background:repeating-linear-gradient(#fff 0 19px,#e9dcb8 19px 20px);background-position:0 7px}
   #lit i.out{display:none}#lit i.in{display:block;left:0;margin:3px 0 0 2px}#lit b{width:12px;height:12px;margin-right:-1px}}
 
@@ -466,7 +466,7 @@ body[data-pic=plum] #jars,body[data-pic=shade] #jars{opacity:0}
   body.street:not(.writing):not(.cover):not(.telling) #jars{position:static;transform:scale(.9);transform-origin:0 0;align-items:flex-start}
   body.street:not(.writing) #talk .say{font-size:20px;line-height:1.35}body.street:not(.writing) #talk .who{font-size:20px}}
 @media(min-width:561px) and (max-aspect-ratio:9/10) and (min-height:1100px){
-  body.watching.writing .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:16px!important;line-height:24px!important;padding:9px 12px 9px 18px}
+  body.watching.writing .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:16px!important;line-height:24px!important;padding:9px 12px 9px 18px}
   body.watching.writing .pen{background:repeating-linear-gradient(#fff 0 23px,#e9dcb8 23px 24px);background-position:0 9px}
   #lit i.in{margin:6px 0 0 3px}body.watching.writing #three i{margin-top:calc(3px + var(--k)*10px)}}
 .no{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.9em;font-variant-ligatures:none}
@@ -497,7 +497,7 @@ body.watching.writing #why{display:none}
 body[data-pic=lamps] #jars,body[data-pic=pot] #jars,body[data-pic=niches] #jars{opacity:0}
 .spots.hands6 button,.spots.slips6 button{touch-action:manipulation;cursor:grab}
 .spots.hands6 button:hover,.spots.slips6 button:hover{background:#ffe2a01f;box-shadow:0 0 0 2px #ffe2a077}
-#book[data-wide="1"] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:15px}#book[data-wide="2"] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:14px}#book[data-wide="3"] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:13.400px}
+#book[data-wide="1"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:15px}#book[data-wide="2"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:14px}#book[data-wide="3"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:13.400px}
 code.k{white-space:nowrap}
 /* on a narrow page the caption lies on the title of the book, not on the row of niches and the plates of the box */
 @media(max-width:760px),(max-aspect-ratio:9/10){@supports(overflow-x:clip){body.watching.writing:is([data-pic=niches],[data-pic=bench]) #stage{overflow-x:clip;overflow-y:visible;z-index:3}body.watching.writing:is([data-pic=niches],[data-pic=bench]) #step{z-index:5}body.watching.writing:is([data-pic=niches],[data-pic=bench]) #book .top{opacity:0}}}
@@ -515,7 +515,7 @@ code.k{white-space:nowrap}
 .jar.obj .shut::before{z-index:0}.jar.obj .shut .part{position:relative;z-index:1}
 .pen.slide{overflow:hidden;background-position:0 calc(7px - var(--up)*1px)!important;transition:background-position .35s}.pen.slide>*{transform:translateY(calc(var(--up)*-1px));transition:transform .35s}.pen.slide>#lit{bottom:auto;overflow:visible}
 /* on the phone the page is written smaller while it is being carried out, so that a line of code stays one line */
-@media(max-width:760px){body.watching.writing #book[data-wide=s1] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:12.300px!important}body.watching.writing #book[data-wide=s2] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:11.200px!important}body.watching.writing #book[data-wide=s3] .pen :is(textarea,pre#ghost,pre#lit,pre#three){font-size:10px!important}}
+@media(max-width:760px){body.watching.writing #book[data-wide=s1] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:12.300px!important}body.watching.writing #book[data-wide=s2] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:11.200px!important}body.watching.writing #book[data-wide=s3] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){.old6,.old6 .no{animation:none}}
 
 /* explanations: the word and what it means on one line, so that the page to write on is not pushed out of the picture */
@@ -629,7 +629,7 @@ body[data-pic=bine] #jars{opacity:0;pointer-events:none}
 /* the desk: a little closer where everything then fits, and a tab where something goes on below the edge */
 #book.snug{gap:8px;padding-top:11px}#book.snug h3{font-size:23px;line-height:1.15}#book.snug .top [lang=zh]{font-size:20px}#book.snug .ask{font-size:17.500px;line-height:1.3}#book.snug div.ask{font-size:18px;gap:4px 11px}#book.snug div.ask p.ok{font-size:16px}#book.snug .wall{border-block-width:5px;padding:6px 14px}#book.snug pre{line-height:1.42}
 #book.snug .desk{gap:7px;padding:8px 20px 12px 9px}#book.snug .row button{min-height:38px;padding-block:5px}#book.snug .three{margin-bottom:3px}
-#book.snug .pen{background:repeating-linear-gradient(#fff 0 23px,#e9dcb8 23px 24px);background-position:0 7px}#book.snug .pen :is(textarea,pre#ghost,pre#lit,pre#three,pre#hang4){line-height:24px!important;padding-block:7px}#book.snug #lit i{margin-top:3px}#book.snug .pen textarea{min-height:38px}
+#book.snug .pen{background:repeating-linear-gradient(#fff 0 23px,#e9dcb8 23px 24px);background-position:0 7px}#book.snug .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three,pre#hang4){line-height:24px!important;padding-block:7px}#book.snug #lit i{margin-top:3px}#book.snug .pen textarea{min-height:38px}
 .on4c{position:sticky;bottom:calc(var(--desk,200px) + 1px);height:0;z-index:3;justify-self:end;margin-bottom:-12px}#book.snug .on4c{margin-bottom:-8px}.on4c.low{bottom:2px}.on4c.off{visibility:hidden}
 #book .on4c button{position:absolute;right:0;bottom:0;min-height:30px;padding:2px 13px 3px;font-size:15px;font-weight:700;white-space:nowrap;color:#fff;background:#1a5f56;border:0;border-radius:9px 9px 0 0;box-shadow:0 -2px 8px #0b223030}#book .on4c button::after{content:"";display:inline-block;width:7px;height:7px;margin:0 1px 3px 9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 #book .on4c.low button{border-radius:9px;background:var(--red);font-size:18px;min-height:42px;padding:5px 20px 6px;animation:here4 1.3s infinite ease-in-out alternate}@keyframes here4{to{translate:0 5px}}
@@ -640,7 +640,7 @@ body[data-pic=bine] #jars{opacity:0;pointer-events:none}
 #book :is(.wall,#why,#faint,.pages) pre,.pen.hang4 :is(pre#lit,pre#three,pre#hang4){text-indent:var(--hang,6ch) hanging each-line}.pen.hang4 #lit i,.pen.hang4 #three i{text-indent:0}
 .pen pre#hang4{position:absolute;inset:0;margin:0;padding:9px 12px;border:0;background:none;color:#7a2417;pointer-events:none;font-size:16px;line-height:28px;font-weight:500;letter-spacing:0;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}.pen.hang4 textarea{color:#0000!important}
 #book[data-wide="1"] .pen pre#ghost{font-size:15px!important}#book[data-wide="2"] .pen pre#ghost{font-size:14px!important}#book[data-wide="3"] .pen pre#ghost{font-size:13.400px!important}
-#book[data-wide="4"] .pen :is(textarea,pre#ghost,pre#lit,pre#three,pre#hang4){font-size:12.600px!important}#book[data-wide="5"] .pen :is(textarea,pre#ghost,pre#lit,pre#three,pre#hang4){font-size:12.200px!important}
+#book[data-wide="4"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three,pre#hang4){font-size:12.600px!important}#book[data-wide="5"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three,pre#hang4){font-size:12.200px!important}
 @media(min-width:761px){#book[data-wide="4"] .pen :is(textarea,pre),#book[data-wide="5"] .pen :is(textarea,pre){padding-inline:10px}}
 @media(max-width:760px),(max-aspect-ratio:9/10),(max-height:459px){.desk.tall .row,.desk.tall #note:not(:empty){position:static;margin:0;padding:0;box-shadow:none}}
 #book[data-wide="1"] .pen pre#hang4{font-size:15px}#book[data-wide="2"] .pen pre#hang4{font-size:14px}#book[data-wide="3"] .pen pre#hang4{font-size:13.400px}.pen.slide>#hang4{bottom:auto;overflow:visible}
@@ -670,7 +670,7 @@ body.watching #book.bare4>.ask,body.watching #book.bare4>.wall{display:none}
 /* ---- short code stays in one piece, long code breaks where a person would break it (second reading round) ---- */
 code .k,#why dt code.k,#why dd code.k{white-space:nowrap}#why dd code:not(.k){white-space:normal}
 /* on the phone the letters in the field may not be smaller than 16px, or the page jumps when one taps it. A little closer together, and most of the lines of the course fit into one */
-@media(max-width:760px){body:not(.watching) #book .pen :is(textarea,pre#ghost,pre#lit,pre#three,pre#hang4){padding-inline:8px;letter-spacing:-.5px}}
+@media(max-width:760px){body:not(.watching) #book .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three,pre#hang4){padding-inline:8px;letter-spacing:-.5px}}
 /* where the word and what is said about it stand in one line, the line may break between the two */
 #why dd::before{content:"\200b"}
 /* the last leaf of a chapter: the way on is always in sight, however much stands on the leaf */
@@ -824,7 +824,9 @@ code .k,#why dt code.k,#why dd code.k{white-space:nowrap}#why dd code:not(.k){wh
 .hc-man{text-align:center;color:#a4231a;flex:none}
 .hc-man b{display:block;font:400 25px/1 "Ma Shan Zheng",serif}
 .hc-man i{font:800 italic 13px/1.3 "Alegreya",Georgia,serif}
-.hc-asks{margin:12px 0 12px;font-size:19px;line-height:1.42;text-wrap:pretty}
+.hc-asks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:baseline;margin:12px 0 12px -4px;padding:2px 0 3px 13px;border-left:5px solid #b3271b;font-size:19px;font-weight:700;line-height:1.35;text-wrap:pretty}
+.hc-asks p{margin:0}.hc-asks b{font-size:14.500px;font-weight:800;color:#b3271b;white-space:nowrap}.hc-asks p.ok{font-size:17px;font-weight:500;color:#26424f}.hc-asks b.ok{color:#1f6b57}
+@media(max-width:559px){.hc-asks{grid-template-columns:minmax(0,1fr);gap:1px}.hc-asks p.ok{font-size:16px}}
 .hc-wall{background:#f6e6bd;border-top:7px solid #a4231a;border-bottom:7px solid #a4231a;padding:8px 14px 10px}
 .hc-wall small{display:block;font:500 italic 15px/1.3 "Alegreya Sans",sans-serif;margin-bottom:4px}
 .hc-page pre{margin:0;font:600 16px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:auto}
