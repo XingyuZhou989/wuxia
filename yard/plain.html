@@ -88,7 +88,7 @@ h2{margin:0;font:400 24px/1.14 'Yuji Boku',serif;text-wrap:balance}
 #plants{flex:none;display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;font-size:15px}#plants .quiet{font-size:14px;padding:3px 10px}#plantsay{color:#6b3a12;font-weight:700}
 #voice{flex:none;display:grid;grid-template-columns:fit-content(130px) minmax(0,1fr);gap:3px 12px;font-size:15px;align-items:baseline}
 #was,#now{font:600 14px/1.5 var(--mono);max-height:44px;overflow:auto;overscroll-behavior:contain}#was{color:#5f6b70}#now{color:var(--ink)}#was span,#now span{display:inline-block;margin-right:11px;white-space:pre-wrap;overflow-wrap:anywhere}#now .dif{color:var(--red)}#was .gone{text-decoration:line-through;text-decoration-color:#c9392b99}#rows{display:block;font-size:13.500px;padding:2px 0;margin:0;text-align:left}#rows[hidden]{display:none}.rows #was,.rows #now{max-height:104px}.rows #was span,.rows #now span{display:block;margin:0;white-space:pre}#voice i{font:500 15px 'Alegreya Sans';color:var(--dim)}
-#slot{flex:none;min-height:62px;display:grid;align-items:center}#said{padding:6px 12px;background:#efe0b4;border-left:4px solid var(--gold);font-size:15.500px;line-height:1.3}#said:not([hidden])+#aha{display:none}#ahalab b{color:#2c6b46}#ahalab .off{color:var(--red)}#ahalab i{font-family:'Yuji Boku',serif;font-style:normal}#up,#strip,.why{display:none}#line::placeholder{font:italic 500 14.500px 'Alegreya Sans';color:#6d6a5599}
+#slot{flex:none;min-height:62px;display:grid;align-items:center}#said{padding:6px 12px;background:#efe0b4;border-left:4px solid var(--gold);font-size:15.500px;line-height:1.3}#said:not([hidden]):not(.both)+#aha{display:none}#said.both:not([hidden]){margin-bottom:12px}#ahalab b{color:#2c6b46}#ahalab .off{color:var(--red)}#ahalab i{font-family:'Yuji Boku',serif;font-style:normal}#up,#strip,.why{display:none}#line::placeholder{font:italic 500 14.500px 'Alegreya Sans';color:#6d6a5599}
 #aha{flex:none;display:flex;gap:14px;align-items:center}#aha .zh{font-size:38px;line-height:1;color:var(--red);flex:none}#aha label{flex:1;min-width:0;font-size:15.500px;line-height:1.25}#aha span{display:block}
 #line{width:100%;border:0;border-bottom:2px dashed #10252f77;background:none;padding:2px 0;font:400 17px/1.3 'Yuji Boku',serif;outline:0}#line:focus{border-bottom:2px solid #2f8f9d}
 #dare{flex:none;margin:0;font-size:15px;color:#4c4a38}#dare .won{color:#2c6b46}
@@ -149,6 +149,10 @@ body[data-view=more] #play,body[data-view=more] #cap{display:none}
 #dare .but{font-weight:700;color:var(--red,#b8321f)}
 #hover .yes{color:#2c6b46}#hover .no{color:var(--red)}
 @media(min-width:1001px) and (max-height:760px){body.roomy #given+#pen,body.roomy #pen{min-height:88px}}@media(min-width:1001px) and (max-height:680px){#view{min-height:190px}}
+/* the button to the end of the run, and minus and plus beside the number in which the cursor stands */
+#fin{padding:3px 8px!important;line-height:0;align-self:stretch}#prev{margin-left:0}
+#nudge{position:absolute;display:flex;gap:3px;height:21px;align-items:center;white-space:nowrap}#nudge[hidden]{display:none}#nudge button{width:25px;height:20px;padding:0;border:1.500px solid #d9a441;border-radius:4px;background:#1d4152;color:#ffe9ad;font:700 16px/16px var(--mono);cursor:pointer;touch-action:manipulation}#nudge button:hover{background:#d9a441;color:#14262e}#nudge button:active{transform:translateY(1px)}
+@media(min-width:1500px){#nudge{height:23px}}@media(pointer:coarse){#nudge{gap:6px}#nudge button{width:34px;height:26px}}
 
 </style>
 <meta name="robots" content="noindex">
@@ -168,7 +172,7 @@ body[data-view=more] #play,body[data-view=more] #cap{display:none}
   <nav id="kinds" aria-label="Five ways to begin"></nav>
   <div id="todo"></div>
   <div id="given" class="code"></div>
-  <div id="pen"><pre id="gut" aria-hidden="true"></pre><div id="field"><pre id="hue" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Your C++ page"></textarea></div></div>
+  <div id="pen"><pre id="gut" aria-hidden="true"></pre><div id="field"><pre id="hue" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Your C++ page"></textarea><span id="nudge" hidden><button data-d="-1" tabindex="-1" aria-label="One less" title="One less. Hold it down to go on.">&#8722;</button><button data-d="1" tabindex="-1" aria-label="One more" title="One more. Hold it down to go on.">+</button></span></div></div>
   <p id="slip" role="status" hidden></p>
   <label id="typed" hidden>What <code>cin</code> will hear: <input id="ear" autocomplete="off" spellcheck="false" placeholder="7 or Mike"></label>
   <div id="shelf"><p class="lab"><span>Moves you know. The red ones are on this page.</span><button class="link" id="fold" hidden>Show them</button></p><div id="moves"></div></div>
@@ -178,7 +182,7 @@ body[data-view=more] #play,body[data-view=more] #cap{display:none}
 <section id="right" class="page" aria-label="What your page did">
   <div id="tabs" role="tablist"><button id="tpic" role="tab" title="A vector is a line of people">The line</button><button id="tjars" role="tab" title="What is in every jar, step by step">The jars</button><button id="tmore" role="tab" title="The same page with 5, 10, 20 and 40 people">Twice as many?</button><span id="count"></span></div>
   <div id="view"><canvas id="pic"></canvas><div id="jars" hidden></div><div id="hover" hidden></div></div>
-  <div id="play"><button id="pp" aria-label="Play">Play</button><button id="prev" aria-label="One step back">&#8249;</button><button id="next" aria-label="One step on">&#8250;</button><input id="bead" type="range" min="0" max="1" value="0" step="1" aria-label="Where in the run"><button id="pace" class="quiet">Normal</button></div>
+  <div id="play"><button id="pp" aria-label="Play">Play</button><button id="prev" aria-label="One step back">&#8249;</button><button id="next" aria-label="One step on">&#8250;</button><button id="fin" aria-label="To the end" title="To the end"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 3l6 5-6 5M12.500 3v10" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="bead" type="range" min="0" max="1" value="0" step="1" aria-label="Where in the run"><button id="pace" class="quiet">Normal</button></div>
   <p id="cap" aria-live="polite"></p>
   <div id="sums" hidden></div>
   <div id="crowd"><span class="grp" role="group" aria-label="How many people"><span>People</span><span id="many"></span></span><label>They stand <select id="how"></select></label><label id="whol">Looking for <select id="who"></select></label><span id="alone" hidden>This page brings its own people.</span></div>
@@ -3994,6 +3998,7 @@ function check(tree,env){
 /* ---- doing it ---- */
 function six(v){ // a double as cout writes it: six digits
   if(v===0)return Object.is(v,-0)?'-0':'0';if(!isFinite(v))return isNaN(v)?'nan':v<0?'-inf':'inf';
+  {const[a,b]=Math.abs(v).toExponential(60).split('e'),d=a.replace('.','');if(/^\d{6}50*$/.test(d)&&d[5]%2==0)v=(v<0?-1:1)*+`${d[0]}.${d.slice(1,6)}e${b}`}
   const[m,x]=v.toExponential(5).split('e'),e=+x,cut=s=>s.includes('.')?s.replace(/\.?0+$/,''):s;
   return e<-4||e>=6?cut(m)+'e'+(e<0?'-':'+')+String(Math.abs(e)).padStart(2,'0'):cut(v.toFixed(5-e))}
 const huge=v=>v<0?v+2**64:v;   // a size is never below 0. One less than nothing is the largest number there is, and that is also string::npos
@@ -4174,13 +4179,15 @@ function act(tree,env,fns,nat,eye){
     if(d.ctor)summon(fns[e.t+'::'+e.t],e.t+'::'+e.t,{args:e.args,line:e.line},sc,true,c);return{t:e.t+'*',v:address(at)}}
   /* what a room has to work out: 5 * ?, and later, with what the next room has handed back, 5 * 24. Only for sums with a call in them.
      Every piece says where it comes from: in (handed back), own (its own number), wait (somebody is still in there) */
-  const rests=[],sums=[],WORTH={'*':3,'/':3,'%':3,'+':2,'-':2},worth=q=>q.k==='bin'?WORTH[q.op]||1:9,pure=e=>e.k==='lit'||e.k==='name'||e.k==='un'&&pure(e.e)||e.k==='bin'&&pure(e.l)&&pure(e.r),calls=e=>e?.k==='call'||e?.k==='bin'&&(calls(e.l)||calls(e.r))||e?.k==='un'&&calls(e.e),
+  const rests=[],sums=[],WORTH={'*':3,'/':3,'%':3,'+':2,'-':2},worth=q=>q.k==='bin'?WORTH[q.op]||1:9,tool=e=>e?.k==='call'&&!fns[e.as||e.v],pure=e=>e.k==='lit'||e.k==='name'||e.k==='un'&&pure(e.e)||e.k==='bin'&&pure(e.l)&&pure(e.r)||tool(e)&&e.args.every(pure)||!!eye?.sums&&(e.k==='at'&&pure(e.o)&&pure(e.i)||e.k==='method'&&['size','length','substr','front','back','top','empty'].includes(e.m)&&pure(e.o)&&e.args.every(pure)),calls=e=>e?.k==='call'&&(!tool(e)||e.args.some(calls))||e?.k==='bin'&&(calls(e.l)||calls(e.r))||e?.k==='un'&&calls(e.e),
     text=e=>e.k==='lit'?e.t==='text'?JSON.stringify(e.v):e.t==='char'?`'${String.fromCharCode(e.v)}'`:print(e.t,e.v):e.k==='name'?e.v:e.k==='un'?e.op+text(e.e):e.k==='bin'?`${worth(e.l)<worth(e)?`(${text(e.l)})`:text(e.l)} ${e.op} ${worth(e.r)<=worth(e)?`(${text(e.r)})`:text(e.r)}`:e.k==='call'?`${e.v}(${e.args.map(text).join(', ')})`:'...';
+  const told=(t,v)=>typeof v==='string'&&t!=='char'?JSON.stringify(v):t==='bool'?v?'true':'false':t==='char'?`'${typeof v==='number'?String.fromCharCode(v):v}'`:t==='double'?six(+v):String(v);
   function worked(d){
     const w=rests[d];if(!w||events.length>1500)return;const got=events.slice(w.from).filter(x=>x.k==='call'&&x.deep===d+1),was=[events.length,steps,shots,tally.asks,tally.visits];
     const part=e=>{
-      if(!calls(e)){if(!pure(e))throw 0;const x=val(e,w.sc);if(!isNum(x.t)&&x.t!=='string'&&x.t!=='text')throw 0;return[{t:print(x.t,x.v),c:'own',of:e.k==='lit'?'':text(e)}]}
-      if(e.k==='call'){for(const a of e.args)if(calls(a))part(a);const x=got.shift(),of=x?`${x.name}(${x.args.join(', ')})`:text(e);return[x&&x.back!==undefined?{t:String(x.back),c:'in',of}:{t:'?',c:'wait',of}]}
+      if(!calls(e)){if(!pure(e))throw 0;const x=val(e,w.sc);if(!isNum(x.t)&&x.t!=='string'&&x.t!=='text')throw 0;return[{t:told(x.t,x.v),c:'own',of:e.k==='lit'?'':text(e)}]}
+      if(tool(e))return[{t:e.v+'(',c:'op'},...e.args.flatMap((a,i)=>[...(i?[{t:',',c:'op'}]:[]),...part(a)]),{t:')',c:'op'}];
+      if(e.k==='call'){for(const a of e.args)if(calls(a))part(a);const x=got.shift(),of=x?`${x.name}(${x.args.join(', ')})`:text(e);return[x&&x.back!==undefined?{t:told(fns[x.name]?.ret,x.back),c:'in',of}:{t:'?',c:'wait',of,...(x?{now:true}:{})}]}
       if(e.k==='un')return[{t:e.op,c:'op'},...part(e.e)];
       const side=(q,low)=>{const l=part(q);return calls(q)&&low?[{t:'(',c:'op'},...l,{t:')',c:'op'}]:l};
       return[...side(e.l,worth(e.l)<worth(e)),{t:e.op,c:'op'},...side(e.r,worth(e.r)<=worth(e))]};
@@ -4246,7 +4253,7 @@ function act(tree,env,fns,nat,eye){
     else if(s.k==='for'){const h={up:sc,v:{}};if(s.init)go([s.init],h);const r=turn(s,h);if(r)return r}
     else if(s.k==='break'||s.k==='continue')return s.k;
     else if(s.k==='ret')return s.t?{t:s.t,v:give(s.e,s.t,sc)}:s.e?resting(s.e,sc,'',()=>val(s.e,sc)):{t:'void'};
-    else if(s.k==='expr')val(s.e,sc,true);
+    else if(s.k==='expr'){if(eye?.sums&&s.e.k==='set'&&s.e.r.k!=='list'&&calls(s.e.r)&&pure(s.e.l))resting(s.e.op==='='?s.e.r:{k:'bin',op:s.e.op[0],l:s.e.l,r:s.e.r,line:s.line},sc,sh(s.e.l),()=>val(s.e,sc,true));else val(s.e,sc,true)}
     if(s.k==='decl'||s.k==='expr')mark('did',s,sc)}}
   if(eye?.tell){const plain=val,Q=new Map(),scan=o=>{if(Array.isArray(o))return o.forEach(scan);if(!o||typeof o!=='object')return;if((o.k==='if'||o.k==='while'||o.k==='for')&&o.cond)Q.set(o.cond,{s:o,id:Q.size});for(const i in o)if(o[i]&&typeof o[i]==='object')scan(o[i])};scan(tree);let got=null;
     const part=e=>{const r=got.get(e),x={text:sh(e),asked:!!r};if(r){x.t=r.t;x.v=r.v;x.yes=!!r.v}if(e.k==='bin'&&(e.op==='&&'||e.op==='||'||CMP.includes(e.op)))Object.assign(x,{op:e.op,l:part(e.l),r:part(e.r)});else if(e.k==='un'&&e.op==='!')Object.assign(x,{op:'!',l:part(e.e)});else if(e.k==='set')Object.assign(x,{op:'=',l:{text:sh(e.l)}});return x};
@@ -4273,7 +4280,7 @@ return{write,attempt,ask,print,six,box,holds,elem,tell,ptr,isCls,rock,niche,addr
 /* ==== the practice yard: from the page to the picture ====
    Run.go(src, {typed, hedge, sheep, given})  carries the page out once and turns what the book has noted down into beats.
    given: what a chapter puts on the page before the first line: {vars:{name:{t,v}}, fns, nat, quiet:[moves that are one single step], lines(names): the same for a compiler}
-   given.most: how long the picture may get, given.many: how many steps the book has patience for, given.few: how much is shown of a page that never ends
+   given.most: how long the picture may get, given.many: how many steps the book has patience for, given.few: how much is shown of a page that never ends, given.deep: how many rooms of it
    A beat is one step that one can look at: a line that was done, a question with its answer, a call (he goes in), a return (he comes back).
    Nothing is made up here: whatever is in a beat has happened. */
 const Run=(()=>{
@@ -4349,6 +4356,8 @@ function cover0(src){
     const z=top.find(x=>/^(cout|cin|if|for|while|return|\w+\s*(\+\+|--|[-+*]?=)|\w+\.\w+|\w+\s*\([^;{]*\)\s*;)/.test(b.slice(x.i,(x.end??b.length)+1)));if(z)return no(z.at-1,'This stands outside of `main`, and C++ does not carry out anything there. Move it between the `{` and the `}` of `main`.');
     let i=m.index+m[0].length,k=1;while(i<b.length&&k){if(b[i]==='{')k++;if(b[i]==='}')k--;i++}const q=!k&&/(?:^|[;{}])\s*((?:void|int|double|bool|char|string|(?:vector|map|set|stack|queue)\s*<[^;(){}]*>)\s*&?\s+(\w+)\s*\([^;(){}]*\)\s*\{)/.exec(b.slice(m.index+m[0].length,i));if(q)return no(b.slice(0,m.index+m[0].length+q.index+q[0].indexOf(q[1])).split('\n').length-1,`A move cannot be written inside of \`main\`. Put \`${q[2]}\` above it.`)}
   return null}
+// a sum with && or || that ended early: only the part that was really asked
+const shut=l=>{const i=l?l.findIndex(x=>x.c==='wait'):-1;if(i<1||l.some(x=>x.t==='('||x.t===')'))return null;for(let j=i-1;j>0;j--)if(l[j].t==='&&'||l[j].t==='||')return l.slice(0,j);return null};
 function go(src,{typed='',hedge=new Set(),sheep=null,given=null}={}){
   const o=once(src,{typed,hedge,sheep,given,most:given?.most||MOST});if(given)return o;
   // what a hedge or the sheep saves him is still a part of the garden: it is laid out as it would be without them
@@ -4359,7 +4368,9 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   const{code:whole,main,world}=open(src),{code,known}=early(whole),t0=Date.now(),odd=cover0(src);globalThis.EAR=true;globalThis.KNOWN=known;globalThis.WORLD=world;
   const own=n=>new RegExp(`\\b(bool|void|int|string)\\s+${n}\\s*\\(`).test(blank(code));
   let drums=0;const G=given,had=G?wants(src,G.vars):[],env=G?{vars:structuredClone(Object.fromEntries(had.map(n=>[n,G.vars[n]]))),fns:Object.fromEntries(Object.entries(G.fns).filter(([n])=>!own(n)))}:{vars:{},fns:Object.fromEntries(NAT.filter(([n])=>!own(n)))},quiet=new Set(G?G.quiet.filter(n=>!own(n)):[]);
-  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,most:G?.count?4e6:G?.many||MANY,ear:typed.split(/\s+/).filter(Boolean)});
+  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,sums:!!G?.deep,most:G?.count?4e6:G?.many||MANY,ear:typed.split(/\s+/).filter(Boolean)});
+  // only the first call of one move counts, and what the page does after that does not matter
+  if(G?.once&&r.events){let d=0,on=false;for(let i=0;i<r.events.length;i++){const e=r.events[i];if(e.k==='call'&&!e.nat){if(on||e.name===G.once){on=true;d++}}else if(e.k==='back'&&on&&!--d){r.events=r.events.slice(0,i+1);r.ok=true;r.out='';r.once=true;break}}}
   const ev=r.events||[],o={ok:r.ok,main,src,ms:Date.now()-t0,err:r.ok?null:{msg:sharper(r,code,src,G?.many||MANY),line:r.line,code:r.code},beats:[],tree:null,out:'',had,asks:r.tally?.asks??ev.reduce((n,e)=>n+(e.k==='ask'),0)};if(G?.count){o.drums=drums;o.steps=r.tally?.steps;return o}
   /* which moves call themselves, perhaps by way of others? They lay out the garden */
   const again=new Set(),up=[];for(const e of ev){if(e.k==='call'&&!e.nat){const i=up.indexOf(e.name);if(i>=0)for(const n of up.slice(i))again.add(n);up.push(e.name)}else if(e.k==='back')up.pop()}
@@ -4369,7 +4380,7 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   /* the garden: every call of such a move is a place */
   const N=[{id:0,up:null,kids:[],deep:0,name:'',args:[],say:[]}],at=[0],inG=[],asked=[];
   let room={up:null,name:'',jars:[],id:0},out='',marks=0,pend=null;const outs=[];
-  const lines=code.split('\n'),beat=(k,ln,text,x={})=>{if(o.cut)return;o.beats.push({k,ln,text,room,out:out.length,node:at[at.length-1],...(inG.length&&inG[inG.length-1]===null?{aside:true}:{}),c:real,e:ends,d:deep,...x})};let real=0,ends=0,deep=0;
+  const lines=code.split('\n'),beat=(k,ln,text,x={})=>{if(o.cut)return;o.beats.push({k,ln,text,room,out:out.length,node:at[at.length-1],...(inG.length&&inG[inG.length-1]===null?{aside:true}:{}),c:real,e:ends,d:deep,...x})};let real=0,ends=0,deep=0,went=0,low=0,level=0;
   const diff=(a,b,typesOnly)=>{const had=new Map(a.map(j=>[j.n,j])),l=[];for(const j of b){const w=had.get(j.n);if(!w)l.push({j,fresh:true});else if(JSON.stringify(w.v)!==JSON.stringify(j.v)||w.len!==j.len)l.push({j,was:w.v})}return l};
   const told=l=>l.slice(0,3).map(({j})=>`${j.n} = ${show(j.t,j.v)}`).join(',  ');
   let hush=0,after=false,ask=[];o.vars0=env.vars;let ids=0,said='',heard=[];const sorted=j=>{const pos=new Map(room.jars.map((x,i)=>[x.n,i]));return[...j].sort((a,b)=>(pos.get(a.n)??99)-(pos.get(b.n)??99))};const fill=j=>{const l=diff(room.jars,j);j=sorted(j);room={...room,jars:j,hot:new Set(l.map(x=>x.j.n))};return l};
@@ -4401,23 +4412,25 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
         const args=e.args.map((v,i)=>({n:e.names[i],t:e.ts?.[i]||'int',v,alias:e.alias?.[i],via:e.via?.[i]})),head=`${e.name}(${args.map(a=>show(a.t,a.v,16)).join(', ')})`;
         const brief=G?`${e.name}(${args.map(a=>isBox(a.t)&&/^\w+$/.test(a.via||'')?a.via:show(a.t,a.v,16)).join(', ')})`:null;
         const jars=args.filter(a=>a.n).map(a=>({n:a.n,via:a.via,t:a.t,v:a.v,alias:a.alias,...(isBox(a.t)?{len:Array.isArray(a.v)?a.v.length:0}:{})}));
-        let id=null;if(again.has(e.name)){const p=at[at.length-1];id=N.length;real++;deep=Math.max(deep,N[p].deep+1);N.push({id,up:p,kids:[],deep:N[p].deep+1,name:e.name,args,head,say:[]});N[p].kids.push(id);at.push(id)}inG.push(id);
+        went++;low=Math.max(low,++level);let id=null;if(again.has(e.name)){const p=at[at.length-1];id=N.length;real++;deep=Math.max(deep,N[p].deep+1);N.push({id,up:p,kids:[],deep:N[p].deep+1,name:e.name,args,head,say:[]});N[p].kids.push(id);at.push(id)}inG.push(id);
         const from=room.ln=e.ln;room={up:{...room,hot:null,ln:e.ln},name:e.name,head:brief||head,jars,id:++ids,hot:new Set(jars.map(j=>j.n))};
-        put('call',from,brief||head,id!=null?{to:id,from:N[id].up}:{});said='';break}
+        put('call',from,brief||head,{...(e.asked?{asked:e.asked}:{}),...(id!=null?{to:id,from:N[id].up}:{})});said='';break}
       case'back':{
         if(said){put('say',e.ln,`says ${JSON.stringify(said)}`,{said});said=''}
-        const id=inG.pop(),v=e.v===undefined?'':e.t&&typeof e.v!=='object'?show(e.t,e.v):String(e.v),ln=e.ln;if(id!=null){N[id].back=v;N[id].done=true}
-        const was=room;if(id!=null&&!N[id].kids.length)ends++;put('back',was.up?.ln||ln,v,{v,head:was.head,...(id!=null?{from:id,to:N[id].up}:{}),of:id});
+        level--;const id=inG.pop(),v=e.v===undefined?'':e.t&&typeof e.v!=='object'?show(e.t,e.v):String(e.v),ln=e.ln;if(id!=null){N[id].back=v;N[id].done=true}
+        /* 2 + 0.9 handed up as an int is 2: that is no sum any more, so it is not drawn as one */const was=room,whole=e.t==='int'&&!!e.how?.some(x=>/\d\.\d/.test(x.t)),short=shut(e.how);if(id!=null&&!N[id].kids.length)ends++;put('back',was.up?.ln||ln,v,{v,head:was.head,at:ln,...(whole?{whole}:short?{...(short.length>1?{how:short}:{}),enough:short.map(x=>x.t).join(' ')}:e.how?{how:e.how}:{}),...(id!=null?{from:id,to:N[id].up}:{}),of:id});
         if(id!=null)at.pop();room=was.up||room;cool();if(!o.cut){const b=o.beats[o.beats.length-1];b.after=room}pend={ln:room.ln};said='';break}
       case'free':case'new':break}
     if(marks>=most&&!o.cut)o.cut=true}
-  o.drums=drums;
+  o.drums=drums;o.went=went;o.low=low;
   o.out=r.ok?r.out:out;
   /* a page that would never end: nobody has to watch it go round and round. A few rounds, or a few rooms, and then the reason */
-  if(!r.ok){o.endless=r.code==='loop'&&!r.long||r.code==='deep';o.long=!!r.long;if(r.code==='loop'&&!r.long){const w=why(code,r.line);if(w&&!o.err.msg.includes(w))o.err.msg+=' '+w}if((o.cut&&!(o.long&&G?.most))||o.endless||deep>=60){let n=o.beats.findIndex(b=>b.d>16);if(n<0||n>260)n=Math.min(o.beats.length,G?.few||150);
+  if(!r.ok){o.endless=r.code==='loop'&&!r.long||r.code==='deep';o.long=!!r.long;if(r.code==='loop'&&!r.long){const w=why(code,r.line);if(w&&!o.err.msg.includes(w))o.err.msg+=' '+w}if((o.cut&&!(o.long&&G?.most))||o.endless||deep>=60&&!G?.deep){let n=o.beats.findIndex(b=>b.d>(G?.deep||16));if(n<0||n>260)n=Math.min(o.beats.length,G?.few||150);
       if(o.beats.length>n+20){const tail=o.beats[o.beats.length-1];o.beats.length=n;o.out=o.out.slice(0,o.beats[n-1]?.out??0);o.skipped=true;if(!o.cut)room=tail.room}}
     o.cut=false;out=o.out;beat('slip',r.line,o.err.msg);const n=o.beats[o.beats.length-1];if(n)n.node=o.beats[o.beats.length-2]?.node??0}
   o.vars=room.jars;o.asked=asked;
+  // the rooms that were still open when the book shut itself, from the first one down to the last one
+  if(r.code==='deep'&&N.length>1){const l=[];for(let i=N.length-1;i;i=N[i].up)l.unshift(N[i]);o.chain=l.map(n=>({name:n.name,args:n.args}));o.roots=N[0].kids.length}
   o.lines=o.out.replace(/\n$/,'').split('\n');if(!o.out)o.lines=[];
   if(again.size)Object.assign(o,garden(N,o));
   else{o.count=null;for(const b of o.beats)b.node=0}
@@ -4440,6 +4453,8 @@ function why(code,ln){
   return''}
 function sharper(r,code,this_=code,many=MANY){
   const L=code.split('\n'),l=L[r.line-1]||'',b=blank(code).split('\n'),say=/\bcout\b/.test(l),bl0=b[r.line-1]||'',m=r.msg.replace(/^After (\d{4,}) rounds/,(x,n)=>`After ${(+n).toLocaleString('en-US')} rounds`);let k;
+  if(k=/^The book does not know (?:anything called )?`(\w+)`/.exec(m)){const t=outside(code,b,l,r.line,k[1]);if(t)return t}
+  if(r.code!=='loop'&&r.code!=='deep'){const t=small(m,l,bl0,b,r);if(t)return t}
   // single bits: C++, but not in this book
   if(r.code!=='loop'&&r.code!=='deep'&&(/[\w)]\s*\^\s*[\w(]/.test(bl0)||/[\w)]\s+&\s+[\w(]|[\w)]&[\w(]/.test(bl0.replace(/\b(?:int|double|bool|char|string|auto|[\w<>]+>)\s*&\s*\w+/g,''))||/\(\s*\w+\s*(?:<<|>>)\s*\w+\s*\)/.test(bl0)))return'`&`, `^` and `<<` can also work on the single bits of a number. That is C++, but it is not in this book.';
   if(r.code!=='loop'&&r.code!=='deep'){const own=n=>new RegExp(`\\b(?:void|int|double|bool|char|string)\\s+${n}\\s*\\([^;{}]*\\)\\s*\\{`).test(blank(this_));
@@ -4463,7 +4478,7 @@ function sharper(r,code,this_=code,many=MANY){
   if(r.code==='loop'&&/\.size\(\)\s*-\s*1/.test(l)){const e=(r.events||[]).find(e=>e.k==='test'&&e.ln===r.line&&(e.how?.r?.v>1e15||e.how?.l?.v>1e15));if(e){const v=/(\w+)\.size\(\)/.exec(l)[1];return`\`${v}.size()\` is 0 here, and 0 - 1 is not -1. A size is never below zero, so C++ makes a giant number out of it. Ask \`i + 1 < ${v}.size()\` instead.`}}
   // two rounds, and every jar is the same as before: then the next one will be the same as well, and that is certain
   if(r.code==='loop'&&shutAt(bl0))return`There is a \`;\` right behind the parentheses of this loop. It goes around with nothing inside, and nothing ever changes. Take the \`;\` away.`;
-  if(r.code==='loop'){const t=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&e.jars&&e.yes),key=e=>JSON.stringify(e.jars.map(j=>[j.n,j.v]));for(let i=2;i<Math.min(t.length,400);i++)if(key(t[i])===key(t[i-1])){const names=[...new Set([...(b[r.line-1].match(/[A-Za-z_]\w*/g)||[])])],j=t[i].jars.filter(x=>names.includes(x.n)&&typeof x.v==='number'&&x.t!=='bool').slice(0,2);if(!j.length)break;
+  if(r.code==='loop'&&!/^The book writes and writes/.test(m)){const t=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&e.jars&&e.yes),key=e=>JSON.stringify(e.jars.map(j=>[j.n,j.v]));for(let i=2;i<Math.min(t.length,400);i++)if(key(t[i])===key(t[i-1])){const names=[...new Set([...(b[r.line-1].match(/[A-Za-z_]\w*/g)||[])])],j=t[i].jars.filter(x=>names.includes(x.n)&&typeof x.v==='number'&&x.t!=='bool').slice(0,2);if(!j.length)break;
       return`${i===2&&key(t[1])===key(t[0])?'Nothing changes from round to round':`After round ${i} nothing changes anymore`}: ${j.map(x=>`\`${x.n}\` is still ${x.v}`).join(', and ')}. So the next round is the same again, and so are all the others.`}}
   // a move that calls itself for ever: only what is different, or should be
   if(r.code==='deep'&&/It was handed "\{/.test(m)){const c=(r.events||[]).filter(e=>e.k==='call'&&!e.nat),n=c.at(-1)?.name,t=c.filter(e=>e.name===n).slice(-3).map(e=>e.args.map((v,i)=>[e.names[i],v]).filter(([a,v])=>a&&typeof v==='number')),s=t.map(x=>x.map(([a,v])=>`\`${a}\` = ${v}`).join(', '));
@@ -4476,7 +4491,6 @@ function sharper(r,code,this_=code,many=MANY){
   if(/That row would lie in your own pocket/.test(m))return'This book has no plain arrays. Take a vector: `vector<int> a = {1, 2, 3};`';
   if(k=/^Between the parentheses of `\w+` the book did not expect (`[^`]+`)\.$/.exec(m))return`The book got stuck at ${k[1]} in this line. Look at what stands in front of it.`;
   if(/^There is an `else` here, and no `if` right in front of it\.$/.test(m))return m+' Without `{ }`, an `if` holds one line only.';
-  if(k=/^The book does not know anything called `(\w+)`/.exec(m)){const top=code.split('\n').some(x=>new RegExp(`^(?:const\\s+)?(?:int|double|bool|char|string|\\w+\\s*<.*>)\\s+${k[1]}\\b\\s*[=;,{(]`).test(x));if(top&&/^\s/.test(l)){let f='';for(let i=r.line-1;i>=0&&!f;i--){const q=/^\w[\w<>, ]*[\s&]+(\w+)\s*\(/.exec(b[i]);if(q)f=q[1]}const t=/^(?:const\s+)?([\w<>, ]+?)\s+\w+\s*[=;,{(]/.exec(code.split('\n').find(x=>new RegExp(`\\s${k[1]}\\b`).test(x)&&/^\w/.test(x)))?.[1];return`\`${k[1]}\` stands outside, and \`${f||'this move'}\` cannot see it from inside. Hand it over, with one thing more between the parentheses: \`${t||'int'}& ${k[1]}\`.`}}
   if(k=/^`\((\w+)\)` in front of something turns it into another type/.exec(m)||/^`(int|double|char|bool)` cannot stand here/.exec(m)&&new RegExp(`\\b${/^`(\w+)`/.exec(m)[1]}\\s*\\(`).test(l)&&/^`(\w+)`/.exec(m))return`This book does not turn one type into another in the middle of a line. Put it into a jar of that type first: \`${k[1]} x = ...;\``;
   if(/C\+\+ does not stop you there/.test(m)&&/\.at\s*\(/.test(l))return m.replace(/C\+\+ does not stop you there: it takes whatever happens to lie in that place\./,'With `at`, C++ notices that too, and the program ends right here.');
   if(/is the cover of the book/.test(m)||r.code==='main'){const d=[...blank(code)].reduce((a,c)=>a+(c==='{')-(c==='}'),0);if(d>0){r.line=L.length;return'A `{` is still open when the page ends. There is a `}` missing somewhere, perhaps the last one of `main`.'}}
@@ -4495,14 +4509,43 @@ function sharper(r,code,this_=code,many=MANY){
     if(n<20000&&(r.events||[]).some(e=>e.k==='test'&&e.ln===r.line&&!e.yes)&&!why(code,r.line)){r.long=true;return`This page is not wrong, only very long. After ${many.toLocaleString('en-US')} steps the book put its brush down. A real compiler would go on.`}
     const d=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&typeof e.how?.l?.v==='number'&&typeof e.how?.r?.v==='number').map(e=>Math.abs(e.how.l.v-e.how.r.v));if(d.length>9&&d[d.length-1]<d[d.length>>1]&&d.every((x,i)=>!i||x<=d[i-1])){r.long=true;return`This loop is not wrong, only very long. After ${n.toLocaleString('en-US')} rounds the book put its brush down. A real compiler would go on.`}}
   if(r.code==='loop'&&/^The book writes and writes/.test(m)&&(r.long=true))return'This page may not be wrong, only very long. After '+many.toLocaleString('en-US')+' steps the book put its brush down. A real compiler would go on.';
-  if(r.code==='deep')return m+' A real computer gets further, runs out of memory, and crashes.';
+  if(r.code==='deep'){const END=' A real computer gets further, runs out of memory, and crashes.',head=/^.*?so the book shut itself\./.exec(m)?.[0];
+    if(head){const c=(r.events||[]).filter(e=>e.k==='call'&&!e.nat),n=/^`(\w+)`/.exec(m)?.[1],a=c.filter(e=>e.name===n).map(e=>e.args[0]),q=new RegExp(`\\b${n}\\s*\\([^;{}]*\\)\\s*\\{`).exec(blank(code)),stop=q&&/\bif\s*\(\s*\w+\s*(==|<=|<)\s*(-?\d+)\s*\)/.exec(blank(code).slice(q.index)),K=stop?+stop[2]-(stop[1]==='<'?1:0):0;
+      if(typeof a[0]==='number'&&/it went straight past the stop/.test(m)&&a[0]<K&&a[1]<a[0])return`${head} It begins at ${a[0]}. The stop is at ${K}, and every room goes further away from it.`+END;
+      if((k=/and then it stayed at (-?\d+)\. There has to be a stop for/.exec(m))&&+k[1]!==0)return m.replace(/ There has to be a stop for .*$/,' Every room hands on the same number, and it has to get smaller.')+END}
+    return m+END}
   return m}
+// slips that everybody makes once. What stands on the page tells more than the place where the book got stuck
+const DIGIT={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+// a jar that stands at the top of the page belongs to the page, and a move cannot see it
+function outside(code,b,l,line,n){const top=code.split('\n').find(x=>new RegExp(`^(?:const\\s+)?(?:int|double|bool|char|string|\\w+\\s*<.*>)\\s+${n}\\b\\s*[=;,{(]`).test(x));if(!top||!/^\s/.test(l))return'';
+  let f='';for(let i=line-1;i>=0&&!f;i--){const q=/^\w[\w<>, ]*[\s&]+(\w+)\s*\(/.exec(b[i]);if(q)f=q[1]}const t=/^(?:const\s+)?([\w<>, ]+?)\s+\w+\s*[=;,{(]/.exec(top)?.[1]||'int',fix=/^const\b/.test(top);
+  return`\`${n}\` belongs to the page, and \`${f||'this move'}\` cannot see it from inside. Hand it over, with one thing more between the parentheses: \`${t}${fix?'':'&'} ${n}\`.${/\bint\s+main\s*\(/.test(code)?'':` Or write the page with \`int main()\`, and leave \`${n}\` above it.`}`}
+function small(m,l,x,b,r){let k;
+  if(/\bcout\s*<(?![<=])/.test(x))return'One arrow is missing. It is `cout <<`, with two.';
+  if((k=/\b\d{1,3}(?:,\d{3})+\b/.exec(x))&&/^Leave out the 0|takes .* in its parentheses/.test(m))return`No comma inside a number: \`${k[0].replace(/,/g,'')}\`.`;
+  if((k=/^\s*(?:\}\s*)?([A-Za-z]{5,7})\b(?!\s*(?:<<|=|\())/.exec(x))&&k[1]!=='return'&&(w=>w==='return'||[...w].sort().join('')==='enrrtu'||w.length===5&&/^r?e?t?u?r?n?$/.test(w))(k[1].toLowerCase()))return`Did you mean \`return\`?${k[1].toLowerCase()==='return'?' All in small letters.':''}`;
+  if((k=/^The book cannot join `([^`]+)` and `endl`/.exec(m)))return`\`<<\` is missing between \`${k[1]}\` and \`endl\`.`;
+  if((k=/^The book does not know anything called `(\w+)`/.exec(m))){const w=k[1],by=new RegExp(`(?:==|!=|<=|>=|[-+*\\/%<>(])\\s*${w}\\b(?!\\s*\\()|\\b${w}\\s*(?:==|!=|<=|>=|[-+*\\/%])`).test(x);
+    if(by&&/^[oO]$/.test(w))return`Is this the letter \`${w}\`? The number is \`0\`.`;if(by&&/^[lI]$/.test(w))return`Is this the letter \`${w}\`? The number is \`1\`.`;
+    if(w.toLowerCase()in DIGIT)return`C++ reads numbers only as numbers: \`${DIGIT[w.toLowerCase()]}\`.`;if(/^\s*(?:\}\s*else\s+)?(?:if|while)\b/.test(x)&&!/["']/.test(x)&&/If you mean the word itself/.test(m))return m.replace(/ If you mean the word itself.*$/,' Is it spelled the same way as further up?')}
+  if((k=/^The `\(` after `(\w+)` never closes/.exec(m))&&x.split('(').length===x.split(')').length&&(k=/\b(\w+)\s+(\w+)\b/.exec(x.slice(x.indexOf(k[1]+'(')<0?0:x.indexOf('(',x.search(new RegExp(`\\b${k[1]}\\s*\\(`))))))&&!/^(?:int|double|bool|char|string|void)$/.test(k[1]))return`Something is missing between \`${k[1]}\` and \`${k[2]}\`. Is it a sign like \`-\`?`;
+  if(/^(?:Something should come after|The book got stuck)/.test(m)&&/^\s*(?:\}\s*)?(?:if|while|for|else)\b.*:\s*$/.test(x))return'There is no `:` here in C++. Behind the question comes a `{`, and below, a `}`.';
+  if((k=/\b(\w+)\s+is(\s+not)?\s+(\w+)/.exec(x))&&/\b(?:if|while)\b/.test(x))return`"Is" is written with signs: \`${k[1]} ${k[2]?'!=':'=='} ${k[3]}\`.`;
+  if(/(?:<|>|=|!)\s+=/.test(x)&&!/[<>=!]\s*=\s*=/.test(x)&&/should come|did not expect|got stuck/.test(m))return'Those two signs belong together, without a space: `<=`, `>=`, `==`, `!=`.';
+  if((k=/\b(\w+)!(?!=)/.exec(x)))return`\`${k[1]}!\` is how it is written in math. In C++ you call a move for it, such as \`factorial(${k[1]})\`.`;
+  // a type is missing. Does this move hand anything back?
+  const gives=()=>{for(let i=r.line-1,d=0,in_=false;i<b.length;i++){if(/\breturn\s+[^;\s]/.test(b[i]))return true;for(const c of b[i]){if(c==='{'){d++;in_=true}if(c==='}')d--}if(in_&&d<=0)return false}return false};
+  if((k=/^Say which type `(\w+)` takes/.exec(m)))return m.replace(/, as in `int x`\.$/,(()=>{const n=/\(\s*(\w+)\s*[,)]/.exec(x)?.[1];return n?`: \`int ${n}\`.`:', as in `int x`.'})());
+  if((k=/^What does `(\w+)` hand back\?/.exec(m))&&!gives())return`Nothing comes back from \`${k[1]}\`, and C++ wants to hear that, too: \`void ${k[1]}(...)\`.`;
+  return''}
 // what a compiler would only whisper: a number worked out for nobody, and an answer nobody says out loud
 function notes(code,o){
-  const l=[],b=blank(code).split('\n');b.forEach((x,i)=>{if(/^\s*[\w.\[\]()]+\s*(?:[-+*\/%]|==)\s*[\w.\[\]()]+(\s*[-+*\/%]\s*[\w.\[\]()]+)*\s*;\s*$/.test(x)&&!/\b(return|cout|cin)\b/.test(x)&&!/^\s*\w+\s*\([^;]*\)\s*;\s*$/.test(x)&&!/^\s*(int|double|char|bool|string|auto|vector)\b/.test(x)&&!/^\s*\w[\w.\[\]]*\.\w+\s*\(.*\)\s*;\s*$/.test(x))l.push({ln:i+1,say:`Line ${i+1} works out a number and throws it away. To keep it: \`${code.split('\n')[i].trim().replace(/^(\w+)\s*([-+*\/%])/,'$1 = $1 $2').replace(/^([^=]*)==/,'$1=')}\``})});
+  const l=[],b=blank(code).split('\n');b.forEach((x,i)=>{if(/^\s*[\w.\[\]()]+\s*(?:[-+*\/%]|==)\s*[\w.\[\]()]+(\s*[-+*\/%]\s*[\w.\[\]()]+)*\s*;\s*$/.test(x)&&!/\b(return|cout|cin)\b/.test(x)&&!/^\s*\w+\s*\([^;]*\)\s*;\s*$/.test(x)&&!/^\s*(int|double|char|bool|string|auto|vector)\b/.test(x)&&!/^\s*\w[\w.\[\]]*\.\w+\s*\(.*\)\s*;\s*$/.test(x))l.push({ln:i+1,say:/\w\s*\(/.test(x)?`Line ${i+1} works out a number and throws it away. Is there a \`return\` missing in front of it?`:`Line ${i+1} works out a number and throws it away. To keep it: \`${code.split('\n')[i].trim().replace(/^(\w+)\s*([-+*\/%])/,'$1 = $1 $2').replace(/^([^=]*)==/,'$1=')}\``})});
   b.forEach((x,i)=>{const q=/\b(if|while)\s*\((.*)\)\s*(\{.*|[^;]*;)?\s*$/.exec(x)?.[2];if(!q)return;
     if(/(^|[^=!<>+\-*\/%])=(?!=)/.test(q)&&!/&&|\|\|/.test(q))l.push({ln:i+1,say:`Line ${i+1} has one \`=\` in its question, and that fills the jar. To ask whether two things are the same, write two of them: \`==\`.`});
     else if(/(\|\||&&)\s*\d+\s*(\)|\|\||&&|$)/.test(q)&&!/[<>=!]=?\s*[\w.\[\]]+\s*$/.test(q.split(/\|\||&&/).at(-1)))l.push({ln:i+1,say:`Line ${i+1}: a number alone behind \`${/\|\|/.test(q)?'||':'&&'}\` is no question. C++ takes every number except 0 as a yes. Write the whole question a second time: \`x == 3 || x == 4\`.`})});
+  b.forEach((x,i)=>{const h=/\bif\s*\(/.exec(x);if(!h)return;let j=h.index+h[0].length,d=1;while(j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}if(!d&&/^\s*;/.test(x.slice(j)))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the question. The \`if\` ends there, and what stands in the braces is done every time.`})});
   b.forEach((x,i)=>{if(shutAt(x)&&!/\}\s*$/.test(b[i-1]||'')&&!(/^\s*while/.test(x)&&/\bdo\b/.test(b.slice(0,i).join(' '))))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the parentheses. The loop ends there, and what comes below is done only once.`})});
   b.forEach((x,i)=>{if(/[^=!<>+\-*\/%]=!(?!=)\s*\w/.test(x))l.push({ln:i+1,say:`Line ${i+1} has \`=!\` in it. That is two signs: fill, and not. For "is not" write \`!=\`.`})});
   if(o.ok&&!o.out.trim()){const last=[...o.beats].reverse().find(q=>q.k==='back');const src=last&&(code.split('\n')[last.ln-1]||'').trim();if(last?.v&&src&&/^\w+\s*\([^;]*\)\s*;$/.test(src))l.push({ln:last.ln,say:`\`${last.v}\` came back, and nobody said it out loud. Try \`cout << ${src}\``})}
@@ -4697,15 +4740,15 @@ const inSelf=(b,o,f)=>self(b,o).some(n=>f(body(b,n),n));
 // a loop that stands inside another one
 const inner=b=>{for(const m of b.matchAll(/\b(?:for|while)\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<b.length&&d){if(b[i]==='(')d++;if(b[i]===')')d--;i++}const r=b.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(0,j)}else t=/^\s*(for|while)\b/.test(r)?r:r.split(';')[0];if(/\b(for|while)\s*\(/.test(t))return true}return false};
 return[
-{id:'say',ch:[1],n:'cout',zh:'\u58f0',py:'sh\u0113ng',mean:'the voice',t:'The voice: `cout`',c:'cout << "wei" << endl;',say:'Between quotes: exactly these characters. Without quotes: what is in the jar. `endl` begins a new line.',on:b=>/\bcout\b/.test(b)},
+{id:'say',ch:[1,2],n:'cout',zh:'\u58f0',py:'sh\u0113ng',mean:'the voice',t:'The voice: `cout`',c:'cout << "wei" << endl;',say:'Between quotes: exactly these characters. Without quotes: what is in the jar. `endl` begins a new line.',on:b=>/\bcout\b/.test(b)},
 {id:'jar',n:'jar',zh:'坛子',py:'tánzi',mean:'a clay jar',t:'A jar: a variable',c:'int n = 4;\nn = 5;',say:'The type, the name, and what goes in. The type is said only once.',on:b=>/\b(int|double|char|bool|float|auto|string)\s+\w+\s*[=;]|>\s+\w+\s*[=;]/.test(b.replace(/>>/g,'  '))},
 {id:'move',n:'move',zh:'招式',py:'zhāoshì',mean:'a kung fu move',t:'A move of your own: a function',c:'int twice(int x) {\n    return x * 2;\n}',say:'In front, the type of what it hands back. In the parentheses, what it is handed.',on:b=>/\b(void|int|double|bool|string|char)\s+(?!main\b)\w+\s*\([^;{]*\)\s*\{/.test(b)},
 {id:'ask',n:'if',zh:'盘问',py:'pánwèn',mean:'to question somebody',t:'Asking: `if` and `else`',c:'if (n == 7) {\n    cout << "yes";\n} else {\n    cout << "no";\n}',say:'`==` asks. `=` fills a jar.',on:b=>/\bif\s*\(/.test(b)},
 {id:'again',n:'while',zh:'连敲',py:'lián qiāo',mean:'to strike again and again',t:'Until it is done: `while`',c:'while (n != 1) {\n    n = n / 2;\n}',say:'The question comes before every round. Something inside has to change the answer.',on:b=>/\bwhile\s*\(/.test(b)},
 {id:'times',n:'for',zh:'定数',py:'dìngshù',mean:'a number that is fixed',t:'A known number of times: `for`',c:'for (int i = 0; i < 5; i++) {\n    cout << i << endl;\n}',say:'Start; question; step.',on:b=>/\bfor\s*\([^)]*;/.test(b)},
-{id:'both',ch:[1],n:'and, or',zh:'\u5e76',py:'b\u00ecng',mean:'together',t:'Two questions in one: `&&`, `||`, `!`',c:'if (i == 0 || i == 7) {\n    cout << "#";\n}',say:'`&&`: both have to be true. `||`: one of them is enough. `!` turns the answer around.',on:b=>/&&|\|\||!(?!=)/.test(b)},
-{id:'nest',ch:[1],fresh:true,n:'nested',zh:'\u5957',py:'t\u00e0o',mean:'one inside the other',t:'A loop inside a loop',c:'for (int i = 0; i < 3; i++) {\n    for (int k = 0; k < 5; k++) {\n        cout << "#";\n    }\n    cout << endl;\n}',say:'For every single round of the outer one, the inner one goes all the way through.',on:b=>inner(b)},
-{id:'rest',ch:[1],fresh:true,n:'%',zh:'\u4f59',py:'y\u00fa',mean:'what is left over',t:'What is left over: `%`',c:'cout << 17 % 5;  // 2\nif (n % 2 == 0) {\n    cout << "even";\n}',say:'17 is three times 5, and 2 are left over. An even number: take away all the twos, and nothing is left.',on:b=>/%/.test(b)},
+{id:'both',ch:[1,2],n:'and, or',zh:'\u5e76',py:'b\u00ecng',mean:'together',t:'Two questions in one: `&&`, `||`, `!`',c:'if (i == 0 || i == 7) {\n    cout << "#";\n}',say:'`&&`: both have to be true. `||`: one of them is enough. `!` turns the answer around.',on:b=>/&&|\|\||!(?!=)/.test(b)},
+{id:'nest',ch:[1],fresh:1,n:'nested',zh:'\u5957',py:'t\u00e0o',mean:'one inside the other',t:'A loop inside a loop',c:'for (int i = 0; i < 3; i++) {\n    for (int k = 0; k < 5; k++) {\n        cout << "#";\n    }\n    cout << endl;\n}',say:'For every single round of the outer one, the inner one goes all the way through.',on:b=>inner(b)},
+{id:'rest',ch:[1,2],fresh:1,n:'%',zh:'\u4f59',py:'y\u00fa',mean:'what is left over',t:'What is left over: `%`',c:'cout << 17 % 5;  // 2\nif (n % 2 == 0) {\n    cout << "even";\n}',say:'17 is three times 5, and 2 are left over. An even number: take away all the twos, and nothing is left.',on:b=>/%/.test(b)},
 {id:'walk',from:3,n:'for each',zh:'遍',py:'biàn',mean:'once through all of them',t:'One after the other: `for ( : )`',c:"for (char c : word) {\n    cout << c << endl;\n}",say:'In every round, `c` is the next one.',on:b=>/\bfor\s*\([^;)]*:/.test(b)},
 {id:'ref',from:3,n:'&',zh:'真',py:'zhēn',mean:'real, not a copy',t:'The real one: `&`',c:'void clean(vector<int>& v) {\n    v[0] = 0;\n}',say:'Without the `&`, a move works on a copy, and the copy is thrown away.',on:b=>/[\w>]\s*&\s*\w+\s*[,):]/.test(b.replace(/&&/g,'  '))},
 {id:'text',ch:[4],n:'string',zh:'签',py:'qiān',mean:'a slip with writing on it',t:'A row of letters: `string`',c:'string s = "cold";\ns[0] = \'g\';\ns += "!";\ncout << s.size();',say:'One letter in single quotes, words in double quotes.',on:b=>/\bstring\b/.test(b)},
@@ -4716,6 +4759,8 @@ return[
 {id:'tags',ch:[4],n:'map',zh:'账',py:'zhàng',mean:'an account book',t:'A label for everything: `map`',c:'map<string, int> bowls;\nbowls["soup"]++;\nfor (auto& b : bowls) {\n    cout << b.first << b.second;\n}',say:'Behind each label stands one thing. `[ ]` makes a new label, with a 0 behind it.',on:b=>/\b(unordered_)?map\s*</.test(b)},
 {id:'self',from:2,n:'recursion',zh:'自唤',py:'zì huàn',mean:'to call oneself',t:'A move that calls itself: recursion',c:'void down(int n) {\n    if (n == 0) { return; }\n    cout << n << endl;\n    down(n - 1);\n}',say:'Every call gets a room of its own. Whoever calls waits until it is done.',on:(b,o)=>self(b,o).length>0},
 {id:'stop',from:2,n:'base case',zh:'止',py:'zhǐ',mean:'to stop',t:'Where it stops: the base case',c:'if (n == 0) { return; }',say:'It stands at the top, and every call has to come closer to it.',on:(b,o)=>inSelf(b,o,(x,n)=>{for(const m of x.matchAll(/\bif\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(k[0].length,j-1)}else t=r.split(';')[0]+';';if(/\breturn\b/.test(t)&&!new RegExp(`\\b${n}\\s*\\(`).test(t))return true}return false})},
+{id:'home',ch:[2],n:'way up',zh:'\u5f52',py:'gu\u012b',mean:'to come home',t:'On the way up: what stands behind the call',c:'down(n - 1);\ncout << n << endl;',say:'It has to wait until everything further down is done. So the lowest room says it first.',on:(b,o)=>inSelf(b,o,(x,n)=>{const m=[...x.matchAll(new RegExp(`(^|[;{}])\\s*${n}\\s*\\(`,'g'))].at(0);if(!m)return false;let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i).replace(/^\s*;/,'');return/^[\s}]*(?!return\b|else\b)[\w<>+\-]/.test(r)})},
+{id:'hand',ch:[2],n:'hand up',zh:'\u4f20',py:'chu\u00e1n',mean:'to pass something on',t:'Handing the answer up: a call inside of `return`',c:'return n * factorial(n - 1);',say:'The room waits in the middle of this line. When the answer comes up from below, it does its own part, and hands the result to the room above.',on:(b,o)=>inSelf(b,o,(x,n)=>new RegExp(`\\breturn\\b[^;]*\\b${n}\\s*\\(`).test(x)||new RegExp(`=\\s*[^;=]*\\b${n}\\s*\\([^;]*;[\\s\\S]*\\breturn\\b`).test(x))},
 {id:'fork',ch:[4],n:'fork',zh:'岔',py:'chà',mean:'a fork in the road',t:'A fork is two calls: the decision tree',c:'walk(forks - 1, path + "L");\nwalk(forks - 1, path + "R");',say:'The first call goes all the way to the end and comes back. Only then does the second one start.',on:(b,o)=>o?.info&&!o.endless&&o.count?.calls>2?o.tree.nodes.some(n=>n.id&&n.kids.length>1):inSelf(b,o,(x,n)=>(x.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>1||new RegExp(`\\b(for|while)\\s*\\([\\s\\S]*\\b${n}\\s*\\(`).test(x))},
 {id:'undo',ch:[4],n:'undo',zh:'返',py:'fǎn',mean:'to go back',t:'Choose, explore, undo',c:'path += turn;\nwalk(forks - 1, path);\npath.pop_back();',say:'Everybody shares one slip. If you write on it, you wipe it off again.',on:(b,o)=>inSelf(b,o,(x,n)=>new RegExp(`\\b${n}\\s*\\([^;]*;[^}]*(pop_back|erase|swap)\\s*\\(`).test(x))},
 {id:'prune',ch:[4],n:'turn back',zh:'听',py:'tīng',mean:'to listen',t:'Turning back early',c:'if (forks == 0 || hedge(path)) { return; }',say:'Listen first. If the beginning already sounds wrong, turn back. No end can save it.',on:(b,o)=>inSelf(b,o,x=>/\bif\s*\([^{;]*\|\|[^{;]*\)\s*\{?\s*return\b/.test(x)||/\bif\s*\(\s*(hedge|sheep)\s*\(/.test(x))},
@@ -4766,7 +4811,7 @@ function draw(el,room,over,look){
   const now=new Map(),low=new Set();for(const r of[top,...up])for(const j of r.jars||[])if(j.id){if(!now.has(j.id))now.set(j.id,j);else low.add(j.id)}const fresh=j=>{const x=j.id&&now.get(j.id);return x?{...j,v:x.v,len:x.len,alias:low.has(j.id)}:j};
   const old=up.slice(0,4),rest=up.length-old.length,brief=r=>(r.jars||[]).slice(0,5).map(fresh).map(j=>`${esc(j.n)} = ${esc(Run.show(j.t,j.v,12))}`).join('&ensp;');
   el.innerHTML=`<section class="room now"><h3>${top.head?`In the room of <code>${esc(top.head)}</code>`:'On the page'}</h3><div class="its">${here.length?here.map(fresh).map(j=>one(j,top.hot?.has(j.n),look?.get(j.n))).join(''):`<p class="none">${over?'The page is done, and its jars are put away. Press Play and watch them fill.':'There is no jar here yet.'}</p>`}</div></section>`+
-   old.map(r=>`<section class="room wait"><h3>${r.head?`<code>${esc(r.head)}</code>`:'The page'}<em>waits at line ${r.ln||'?'}</em></h3>${brief(r)?`<p>${brief(r)}</p>`:''}</section>`).join('')+(rest>0?`<p class="deep">and ${rest} more ${rest===1?'room':'rooms'} below, also waiting</p>`:'')}
+   old.map(r=>`<section class="room wait"><h3>${r.head?`<code>${esc(r.head)}</code>`:'The page'}<em>waits at line ${r.ln||'?'}</em></h3>${brief(r)?`<p>${brief(r)}</p>`:''}</section>`).join('')+(rest>0?`<p class="deep">and ${rest} more ${rest===1?'room':'rooms'}${Seeds.UP?' above':' below'}, also waiting</p>`:'')}
 return{draw,esc}})();
 
 </script><script>
@@ -5527,6 +5572,7 @@ const PENTA=[262,294,330,392,440,523,587,659];
    num(kind,o) the number somebody has guessed  about(o)  same(o,goal)  paint(g,W,H,t,{o,idx,frac,home})  view(name) another picture is shown  say() the line below the picture
    drop() put down what is in one's hand  hover(null)  forget()  old, tap: words   and only where it is needed: words(o,idx,end)  after(o,base,x)  fx(b)  cut(o)  arg(p)  more
    weigh(guess,o,seed) it judges a guess itself  room how long a run may last  kept(o), hangs(o) what is said when a page is kept  order(d) a dare that is something to look at
+   whole, watch: what is said when a number is turned  sing(b): it says the words itself, and answers true  moved(o,last): the same words, only in another order, so nothing is new or gone
    Two things are there if the page has them: #fin, the button to the end, and #nudge, minus and plus beside the number in which the cursor stands */
 /* ---- where we are ---- */
 let seed=null,kind='turn',cur=null,last=null,base='',ran='',view='pic',spark=null;
@@ -5567,11 +5613,11 @@ src.addEventListener('input',typed);
 const slid=()=>{$('gut').style.transform=`translateY(${-$('field').scrollTop}px)`};$('field').addEventListener('scroll',slid);
 /* minus and plus beside a number: every click carries the whole page out at once, and one sees what this number does.
    In an idea they are only there after the first try, because there one guesses first */
-const nudge=$('nudge');let num=null;
-function dial(){if(!nudge)return;num=null;const p=src.selectionStart,s=src.value;if(document.activeElement===src&&p===src.selectionEnd&&!playing&&(!seed||cur&&cur.src!==seed.code)){const a=s.lastIndexOf('\n',p-1)+1,z=s.indexOf('\n',p)<0?s.length:s.indexOf('\n',p),l=Run.blank(s).slice(a,z);
+const nudge=$('nudge');let num=null,spun=false;
+function dial(){if(!nudge)return;num=null;const p=src.selectionStart,s=src.value;if(document.activeElement===src&&p===src.selectionEnd&&!playing&&(!seed||spun||cur&&cur.src!==seed.code)){const a=s.lastIndexOf('\n',p-1)+1,z=s.indexOf('\n',p)<0?s.length:s.indexOf('\n',p),l=Run.blank(s).slice(a,z);
     for(const m of l.matchAll(/(?<![\w.])\d{1,5}(?![\w.])/g)){const neg=/(?:^|[=(<>,;*\/%+])\s*-$/.test(l.slice(0,m.index));if(p-a>=m.index-(neg?1:0)&&p-a<=m.index+m[0].length){num={a:a+m.index-(neg?1:0),b:a+m.index+m[0].length,v:(neg?-1:1)*+m[0]};const n=s.slice(0,a).split('\n').length-1;nudge.style.top=n*lineH()+8+'px';nudge.style.left=`calc(12px + ${l.length+1.5}ch)`;break}}}
-  nudge.hidden=!num}
-function turn(d){dial();if(!num)return;const t=String(num.v+d);src.setSelectionRange(num.a,num.b);if(!document.execCommand('insertText',false,t))src.setRangeText(t,num.a,num.b,'end');src.setSelectionRange(num.a+t.length,num.a+t.length);typed();run({silent:true,mine:true,turn:true});dial();const f=$('field'),r=nudge.offsetLeft+nudge.offsetWidth+6-f.clientWidth;if(r>f.scrollLeft)f.scrollLeft=r}
+  if(!num&&!playing)spun=false;nudge.hidden=!num}
+function turn(d){dial();if(!num)return;spun=true;const t=String(num.v+d);src.setSelectionRange(num.a,num.b);if(!document.execCommand('insertText',false,t))src.setRangeText(t,num.a,num.b,'end');src.setSelectionRange(num.a+t.length,num.a+t.length);typed();run({silent:true,mine:true,turn:true});dial();strip();const f=$('field'),r=nudge.offsetLeft+nudge.offsetWidth+6-f.clientWidth;if(r>f.scrollLeft)f.scrollLeft=r}
 if(nudge){let h=0;const off=()=>{clearTimeout(h);h=0};nudge.addEventListener('pointerdown',e=>{const d=+e.target.closest('[data-d]')?.dataset.d;if(!d)return;e.preventDefault();turn(d);const again=()=>{turn(d);h=setTimeout(again,150)};off();h=setTimeout(again,480)});for(const n of['pointerup','pointercancel','pointerleave'])nudge.addEventListener(n,off);nudge.addEventListener('mousedown',e=>e.preventDefault());
   nudge.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();src.focus();turn(+e.target.dataset.d)});for(const n of['keyup','click','focus','blur'])src.addEventListener(n,()=>setTimeout(dial));}
 const ears=()=>{$('typed').hidden=!/\bcin\b/.test(Run.blank(src.value))};
@@ -5584,7 +5630,7 @@ function kinds(){
 $('kinds').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='own'){own();return}const l=Seeds.LIST.filter(s=>s.q===k);if(k!==kind||!seed)begin(l.find(s=>s.id===kept['at-'+k])||l[0])};
 function begin(s,{src:text}={}){
   seed=s;kind=s.q;spark=null;lost=null;judged=false;P.drop();kept.seed=s.id;kept['at-'+s.q]=s.id;keep();P.begin(s);lit=new Set(s.lit);
-  document.body.classList.remove('blank');$('title').textContent=s.title;kinds();todo();const old=text??kept.src[s.id];src.value=s.code;$('guess').value='';$('ear').value='';$('field').scrollTop=0;
+  document.body.classList.remove('blank');$('title').innerHTML=esc(s.title).replace(/`([^`]+)`/g,'<code>$1</code>');kinds();todo();const old=text??kept.src[s.id];src.value=s.code;$('guess').value='';$('ear').value='';$('field').scrollTop=0;
   $('askfor').textContent=s.ask;quick(s.qb[1]);$('line').value='';$('ahalab').textContent=SURPRISE;$('back0').textContent='Start this page over';
   // the page as it is: this is "last time"
   cur=last=null;run({silent:true});if(old!=null&&old!==s.code){src.value=old;typed();run({silent:true,mine:true})}else typed();$('go').textContent='Try it';strip();
@@ -5620,7 +5666,7 @@ function own(which,note,world){
 function offLine(s,t,world){const b=document.createElement('button');b.className='link';b.textContent=P.hung1(s)?'Take it down':'Do not keep it';$('ahalab').append(' ',b);b.onclick=()=>{const i=kept.pages.findIndex(p=>p.src===s);if(i<0)return;const p=kept.pages[i];kept.pages.splice(i,1);keep();const a=$('ahalab');a.innerHTML=`${P.hung1(s)?'It is off the line, and':'It is not kept anymore, and'} the page is still here. `;const c=document.createElement('button');c.className='link';c.textContent=P.hung1(s)?'Hang it up again':'Keep it after all';a.append(c);c.onclick=()=>{kept.pages.splice(i,0,p);keep();own(s,t,world)}}}
 const KEEPIT='Did you find something out? Write one line and press Enter, and the page is kept with it.';
 // what he wrote in the story himself. There it was one move in the middle of a scene; here it gets the lines around it that make it run by itself. A page that does not run is not offered
-let own_=null;const mineToo=()=>own_??=(Seeds.OWN||[]).flatMap(o=>{const s=IN?.own?.[o.k];if(typeof s!=='string'||!s.trim()||s.length>6000)return[];try{const code=o.page(s.replace(/\s+$/,''));return code&&Run.go(code,P.opts(o.world||{})).ok?[{name:o.name,code,world:o.world}]:[]}catch(e){return[]}});
+let own_=null;const mineToo=()=>own_??=(Seeds.OWN||[]).flatMap(o=>{const s=IN?.own?.[o.k];if(typeof s!=='string'||!s.trim()||s.length>6000)return[];try{const code=o.page(s.replace(/\s+$/,''),IN.own);return code&&Run.go(code,P.opts(o.world||{})).ok?[{name:o.name,code,world:o.world}]:[]}catch(e){return[]}});
 // a page that is given with the yard need not be brought back
 const known=s=>mineToo().some(p=>p.code===s)||Seeds.PAGES.some(p=>p.code===s)||Seeds.LIST.some(p=>p.code===s)||kept.pages.some(p=>p.src===s);
 // whatever a click has taken away, one more click brings back
@@ -5638,7 +5684,7 @@ function run({silent=false,mine=false,stay=false,turn=false}={}){
   verdict=null;$('said').hidden=true;stopAt=-1;
   // the lines below the picture get their height once, for the whole run, so that the picture stays as large as it is
   $('was').style.height=$('now').style.height='';idx=o.beats.length-1;voices(true);for(const e of[$('was'),$('now')])e.style.height=e.offsetHeight+'px';
-  if(silent){idx=o.beats.length-1;frac=1;show();$('cap').innerHTML=turn?'<span class="fx">The whole cloth, at once. <button class="link" id="see">Watch him weave it</button></span>':stay?'<span class="fx">The same page, and now they stand in another way. <button class="link" id="see">Watch him</button></span>':mine?'<span class="fx">This is your page, the way you left it. <button class="link" id="see">Watch him</button></span>':P.has(o)||o.beats.length>1?'<span class="fx"><button class="link" id="see">Watch him</button> once, then '+(seed?.where?`change ${esc(seed.where)}`:'change a line')+'.</span>':'';if($('see'))$('see').onclick=()=>{if(stay)setView('pic');idx=0;frac=0;play();reveal()};voices(true);draw();P.say();if(stay)$('go').textContent=label();if(turn){$('go').textContent=label();const h=parseFloat($('slot').style.minHeight)||0;o.turned=true;keepRoom(o,null);$('slot').style.minHeight=Math.max(h,parseFloat($('slot').style.minHeight)||0)+'px';if(o.close)sayEnd(o.close);dares();return}dare();return}
+  if(silent){idx=o.beats.length-1;frac=1;show();$('cap').innerHTML=turn?`<span class="fx">${P.whole||'All of it, at once.'} <button class="link" id="see">${P.watch||'Watch him'}</button></span>`:stay?'<span class="fx">The same page, and now they stand in another way. <button class="link" id="see">Watch him</button></span>':mine?'<span class="fx">This is your page, the way you left it. <button class="link" id="see">Watch him</button></span>':P.has(o)||o.beats.length>1?'<span class="fx"><button class="link" id="see">Watch him</button> once, then '+(seed?.where?`change ${esc(seed.where)}`:'change a line')+'.</span>':'';if($('see'))$('see').onclick=()=>{if(stay)setView('pic');idx=0;frac=0;play();reveal()};voices(true);draw();P.say();if(stay)$('go').textContent=label();if(turn){$('go').textContent=label();const h=parseFloat($('slot').style.minHeight)||0;o.turned=true;keepRoom(o,null);$('slot').style.minHeight=Math.max(h,parseFloat($('slot').style.minHeight)||0)+'px';if(o.close)sayEnd(o.close);else if(!o.ok)torn(o);dares();return}dare();return}
   // was the guess right?
   const g=$('guess').value;judged=true;o.none='';if(g.trim()){verdict=weigh(g,o);if(verdict?.none){o.none=verdict.none;verdict=null}if(verdict&&!verdict.ok&&!verdict.num){stopAt=o.beats.findIndex(b=>b.out>verdict.at);if(stopAt<0)stopAt=o.beats.length-1}}
   $('ahalab').innerHTML=seed?SURPRISE:KEEPIT;face2(false);keepRoom(o,verdict);$('go').textContent=label();P.say();idx=0;frac=0;play();reveal()}
@@ -5650,19 +5696,20 @@ const n1=(n,w)=>`${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
 const lastWord=(g,o)=>{const w=o.out.trim().split(/\s+/),x=g.trim().split(/[\s,]+/).at(-1),y=w.at(-1);return x===y?{ok:true,last:true}:{ok:false,last:true,want:x,got:y||null,at:o.out.replace(/\s+$/,'').length-1}};
 /* a guess: a number of ends or lines where that was the question, a word, the last word, or "he never stops" */
 function weigh(g,o){
-  if(/\b(never|forever|for ever|endless(ly)?|infinit\w*|always|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};if(P.weigh)return P.weigh(g,o,seed);
+  {const w=P.before?.(g,o,seed);if(w)return w}
+  if(/\b(never|forever|for ever|endless(ly)?|infinit\w*|always(?!.*\d)|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};if(P.weigh)return P.weigh(g,o,seed);
   const n=/^[~\s]*(\d[\d,. ]*)\s*(ends?|tunes?|lines?|times?|questions?|pebbles?|people|stitch(?:es)?|rows?|colou?rs?|signs?|waves?|blossoms?|#|\*)?\W*$/i.exec(g);const by=seed?seed.count:o.asks?Seeds.COUNT:'';if(by&&n){const real=P.num(by,o),x=+n[1].replace(/\D/g,'');return{ok:x===real,num:true,want:x.toLocaleString('en-US'),got:real.toLocaleString('en-US')}}
   return seed?.askLast?lastWord(g,o):Run.compare(g,o)}
 // a page that does nothing at all: most of the time a move is written down, and nobody calls it
 function uncalled(s){const b=Run.blank(s),m=[...b.matchAll(/\b(?:void|bool|int|double|char|string|>)\s*&?\s+(\w+)\s*\(([^;{}]*)\)\s*\{/g)].filter(m=>m[1]!=='main').at(-1);if(!m)return'He has done everything that is on this page. It was nothing.';
   const eg=m[2].trim()?m[2].split(/,(?![^<]*>)/).map(p=>P.arg?.(p)||(/&|</.test(p)?null:/string/.test(p)?'"go"':/char/.test(p)?"'a'":/bool/.test(p)?'true':'3')):[];return`\`${m[1]}\` is written down, but nobody has called it. `+(eg.includes(null)?`Make what it wants first, and then call it by its name.`:`Try a line below it: \`${m[1]}(${eg.join(', ')});\``)}
-function slip(e){$('slip').hidden=false;$('slip').className='';$('slip').innerHTML=`<b>Line ${e.line}.</b> ${code(e.msg)}`}
+function slip(e){$('slip').hidden=false;$('slip').className='';$('slip').innerHTML=`<b>Line ${e.line}.</b> ${code(e.brief||e.msg)}`}
 $('go').onclick=()=>{if(!src.value.trim()){src.focus();$('slip').hidden=false;$('slip').innerHTML='There is nothing on the page yet. One line is enough: <code>cout &lt;&lt; "hello";</code>';return}
   if($('fin')&&playing&&src.value===cur?.src){finish();return}const g=$('guess').value.trim(),same=seed&&src.value===seed.code&&P.sig()===P.sig0(seed);
   // nothing is changed yet, and somebody has answered the question for the changed page: that is not a wrong guess
   if(same&&g&&!judged){$('slip').hidden=false;$('slip').className='calm';$('slip').innerHTML=`${P.same0||'Your page is still the old one, so he would still walk the old way.'} Look at ${litSay(seed)} first, and then we will see about your <code>${esc(g)}</code>.`;for(const e of $('hue').querySelectorAll('.look')){e.classList.remove('wink');void e.offsetWidth;e.classList.add('wink')}if(seed.where){P.wink?.();return}const f=$('field'),y=(seed.lit[0]-1)*lineH();if(y<f.scrollTop||y>f.scrollTop+f.clientHeight-30)f.scrollTop=Math.max(0,y-f.clientHeight*.4);{const b=$('pen').getBoundingClientRect();if(b.top<0)slide(b.top-60)}return}
   if(src.value===ran&&cur&&(judged||!g)&&cur.typed===$('ear').value&&cur.sig===P.sig()){if(same)quick('You have not changed anything yet. I like that. That way I am right.',false);verdict=null;$('slip').hidden=true;idx=0;frac=0;stopAt=-1;judged=true;$('go').textContent=label();play();reveal();return}run()};
-$('back0').onclick=()=>{const was=src.value;if(seed){delete kept.src[seed.id];begin(seed,{src:seed.code});if(was!==seed.code)gone(was,'This is the page as it was at first.')}else{own('');if(was.trim())gone(was,'The page is empty.');if(!touch())src.focus()}};
+$('back0').onclick=()=>{const l0=lost,was=src.value;if(seed){delete kept.src[seed.id];begin(seed,{src:seed.code});if(was!==seed.code||l0)gone(was!==seed.code?was:l0,'This is the page as it was at first.')}else{own('');if(was.trim()||l0)gone(was.trim()?was:l0,'The page is empty.');if(!touch())src.focus()}};
 $('take').onclick=async()=>{const t=Run.cover(src.value,P.opts());let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}$('take').textContent=ok?'Copied, with #include and main()':'This window does not let me copy';setTimeout(()=>$('take').textContent='Copy it for a compiler',2600)};
 
 /* ================= watching ================= */
@@ -5689,17 +5736,17 @@ let looping=false;function tick(){if(!looping){looping=true;requestAnimationFram
 let prevT=0;
 function loop(t){
   const dt=Math.min(100,t-(prevT||t));prevT=t;
-  if(playing&&cur){let left=dt;while(left>0&&playing){const s=span(),need=(1-frac)*s;if(left<need){frac+=left/s;left=0}else{left-=need;frac=1;if(idx===stopAt&&verdict&&!verdict.ok){halt();stopAt=-1;show();judge();break}if(idx>=cur.beats.length-1){halt();show();done();break}idx++;frac=0;note(cur.beats[idx]);dirty=true}}if(dirty){dirty=false;show()}}
+  if(playing&&cur){let left=dt;while(left>0&&playing){const s=span(),need=(1-frac)*s;if(left<need){frac+=left/s;left=0}else{left-=need;frac=1;if(idx===stopAt&&verdict&&!verdict.ok){halt();stopAt=-1;show();judge();break}if(idx>=cur.beats.length-1){halt();show();done();P.encore?.(cur);break}idx++;frac=0;note(cur.beats[idx]);dirty=true}}if(dirty){dirty=false;show()}}
   else if(gliding){frac=Math.min(1,(t-gliding)/320);if(frac>=1)gliding=0}
   draw(t);
   if(playing||gliding||view!=='jars'&&!calm&&!document.hidden)requestAnimationFrame(loop);else{looping=false;prevT=0}}
 let dirty=false;
-function note(b){if(quiet()||rate()<.25)return;if(b.said&&b.said.trim()){const w=b.said.trim().slice(-3);[...w].forEach((c,i)=>pluck(PENTA[(c.charCodeAt(0)*5+i)%8],i*.07,.6,.05))}else P.sound(b)}
+function note(b){if(quiet()||rate()<.25||P.sing?.(b))return;if(b.said&&b.said.trim()){const w=b.said.trim().slice(-3);[...w].forEach((c,i)=>pluck(PENTA[(c.charCodeAt(0)*5+i)%8],i*.07,.6,.05))}else P.sound(b)}
 // everything that is to be seen at this beat
 function show(){
   const o=cur;if(!o)return;const b=o.beats[idx];if(!b){voices(true);return}
-  $('bead').value=idx;const room=b.k==='back'&&frac>=1&&b.after?b.after:b.room;asking=false;nowLn=b.ln&&src.value===o.src?b.ln:0;waits=new Set();if(src.value===o.src)for(let r=room?.up;r;r=r.up)if(r.ln)waits.add(r.ln);if(b.k==='call'&&b.room.up)waits.delete(b.ln);
-  if(b.k==='slip'){bad=nowLn;slip(o.err)}else if(src.value===o.src){if(bad){bad=0;$('slip').hidden=true}}
+  $('bead').value=idx;const room=b.k==='back'&&frac>=1&&b.after?b.after:b.room;asking=false;const at=P.where?.(b)||b.ln;nowLn=at&&src.value===o.src?at:0;waits=new Set();if(src.value===o.src)for(let r=room?.up;r;r=r.up)if(r.ln)waits.add(r.ln);if(b.k==='call'&&b.room.up)waits.delete(b.ln);
+  if(b.k==='slip'){if(src.value===o.src){bad=nowLn;slip(o.err)}}else if(src.value===o.src){if(bad){bad=0;$('slip').hidden=true}}
   if(!playing||span()>18||idx%4===0)ink();roomy();follow();caption(b);voices();counted();if(view==='jars'){Jars.draw($('jars'),room,idx>=o.beats.length-1,P.look?.(o,room));trail(room)}}
 // while he walks, one counts along. How many it is in the end one learns when he is home
 const home=()=>cur&&idx>=cur.beats.length-1&&frac>=1;
@@ -5730,7 +5777,7 @@ let capAt=0;
 function caption(b){
   // nobody reads a sentence that is gone after a tenth of a second
   if(playing&&b.k!=='slip'){const w=performance.now(),r=rate();if(r<.3&&idx>9){if(capAt!==-1){capAt=-1;$('cap').innerHTML='<span class="fx">By now he knows how it goes, and he gets faster.</span>'}return}if(span()<230&&w-capAt<230)return;capAt=w}
-  const line=(cur.src.split('\n')[b.ln-1]||'').trim(),t=typeof b.text==='string'?b.text:'';let s='';
+  const at=P.where?.(b)||b.ln,line=(cur.src.split('\n')[at-1]||'').trim(),t=typeof b.text==='string'?b.text:'';let s='';
   if(cur.cut&&home()){$('cap').innerHTML=`<span class="fx">${P.cut?.(cur)||'The picture stops after 6,000 steps. The page itself went on to its end.'}</span>`;return}
   const own=P.fx?.(b);if(own)s=own;
   else if(b.k==='call')s=`He goes in: <code>${esc(few(t,4,2))}</code>`;
@@ -5739,7 +5786,7 @@ function caption(b){
   else if(b.k==='slip')s=cur.endless?'He would never stop.':cur.skipped?'A good while later the page broke. He cannot go on.':'Here the page broke. He cannot go on.';
   else if(b.said)s=b.said==='\n'?'He starts a new line.':`He says <code>${esc(b.said.replace(/\n$/,'').replace(/\n/g,' / ')||' ')}</code>`;
   else s=`Now <code>${esc(CW<420?few(t,6):t)}</code>`;
-  $('cap').innerHTML=`<span class="wh${s.replace(/<[^>]*>/g,'').length>(CW<420?40:46)?' brief':''}"><span class="ln">${b.ln?`line ${b.ln}`:''}</span><span class="cd">${esc(line)}</span></span><span class="fx">${s}${P.peb?.(b)||''}</span>`}
+  $('cap').innerHTML=`<span class="wh${s.replace(/<[^>]*>/g,'').length>(CW<420?40:46)?' brief':''}"><span class="ln">${at?`line ${at}`:''}</span><span class="cd">${esc(line)}</span></span><span class="fx">${s}${P.peb?.(b)||''}</span>`}
 // what came out, this time and last time, one word after the other. What is not the same is marked
 const split=s=>{const l=s.replace(/\n$/,'').split('\n');return!s?[]:l.length===1&&/^\s*\S+(\s+\S+)+\s*$/.test(l[0])&&/^[\s\d.,-]+$/.test(l[0])?l[0].trim().split(/\s+/):l};
 // which lines are in both, in the same order? What is left over is new, or it is gone
@@ -5747,11 +5794,13 @@ function fates(o,p){if(o.fates?.p===p)return o.fates;const P=split(p.out).slice(
   const F={p,was:new Set(),now:new Set()};let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&P[i]===L[j]){i++;j++}else if(j<m&&(i>=n||T[i][j+1]>=T[i+1][j]))F.now.add(j++);else F.was.add(i++)}return o.fates=F}
 function voices(all){
   const o=cur;if(!o)return;const end=all||home(),out=end?o.out:o.out.slice(0,o.beats[idx]?.out??0),W=P.words?.(o,idx,end),L=W||split(out),V=last?P.words?.(last,last.beats.length-1,true)||split(last.out):null,most=60;
-  const row=(l,c)=>l.length?l.slice(0,most).map((x,i)=>`<span class="${c?c(x,i):''}">${esc(x)||(kept.rows?' ':'&quot;&quot;')}</span>`).join('')+(l.length>most?`<i>and ${l.length-most} more</i>`:''):`<i>${end?'nothing at all':'nothing yet'}</i>`;
-  const F=V&&!W&&!P.words?.(last,0,true)&&!o.endless&&!last.endless?fates(o,last):null;$('voice').classList.toggle('rows',!!kept.rows);$('rows').hidden=!!W||L.length<2&&!(V&&V.length>1);$('rows').textContent=kept.rows?'Side by side':'Line by line';
+  const row=(l,c)=>l.length?l.slice(0,most).map((x,i)=>`<span class="${c?c(x,i):''}">${esc(x)||(kept.rows?' ':'&quot;&quot;')}</span>`).join('')+(l.length>most?`<i>and ${l.length-most} more</i> `:''):`<i>${end?'nothing at all':'nothing yet'}</i>`;
+  const F=V&&!W&&!P.moved?.(o,last)&&!P.words?.(last,0,true)&&!o.endless&&!last.endless?fates(o,last):null;const few=P.rows&&!P.rows(o,last),open_=!few&&(!!kept.rows||kept.rows!==false&&(!!seed?.rows&&o.src!==seed.code||!!P.figure?.(o)));$('voice').classList.toggle('rows',open_);$('rows').hidden=!!W||few||L.length<2&&!(V&&V.length>1);$('rows').textContent=open_?P.rows?'In one row':'Side by side':'Line by line';
   if(P.lab){const l=P.lab(!!W||!!last&&!!P.words?.(last,0,true));for(const[e,t]of[[$('voice').children[0],l[0]],[$('voice').children[2],l[1]]])if(e.firstChild.data!==t)e.firstChild.data=t}
-  $('was').innerHTML=V?row(V,(x,i)=>end&&F?.was.has(i)?'gone':'')+(end&&F?.was.size&&V.length>1?'<i class="leg">crossed out: gone</i>':''):'<i>nothing to compare with yet</i>';const w=$('now');w.innerHTML=row(L,(x,i)=>F?.now.has(i)?'dif':'')+(end&&F?.now.size&&L.length>1?'<i class="leg">red: new</i>':'');$('voice').classList.toggle('first',!V);w.scrollTop=end&&!playing?0:1e5}
-$('rows').onclick=()=>{kept.rows=!kept.rows;keep();for(const e of[$('was'),$('now')])e.style.height='';voices(true);for(const e of[$('was'),$('now')])e.style.height=e.offsetHeight+'px';voices();if(view!=='jars'){P.forget(true);draw()}};
+  $('was').innerHTML=V?row(V,(x,i)=>end&&F?.was.has(i)?'gone':'')+(end&&F?.was.size&&V.length>1?'<i class="leg">crossed out: gone</i>':''):'<i>nothing to compare with yet</i>';const w=$('now');w.innerHTML=row(L,(x,i)=>F?.now.has(i)?'dif':'')+(end&&F?.now.size&&L.length>1?'<i class="leg">red: new</i>':'');$('voice').classList.toggle('first',!V);w.scrollTop=end&&!playing?0:1e5;
+  // he has come to the end, and that has to be seen: what does not fit is left out in the middle
+  if(end&&P.tail)for(const[e,l,c]of[[$('was'),V,(x,i)=>F?.was.has(i)?'gone':''],[w,L,(x,i)=>F?.now.has(i)?'dif':'']]){if(!l||l.length<9||l.length<=most&&e.scrollHeight<=e.clientHeight+3)continue;const s=i=>`<span class="${c(l[i],i)}">${esc(l[i])||'&quot;&quot;'}</span>`,n=l.length;let a=Math.min(most,n-4);for(;;){let h='';for(let i=0;i<a;i++)h+=s(i);h+=`<i>${n-3-a} more</i> `;for(let i=n-3;i<n;i++)h+=s(i);e.innerHTML=h;if(a<4||e.scrollHeight<=e.clientHeight+3)break;a=Math.max(3,a-Math.max(1,a>>3))}}}
+$('rows').onclick=()=>{kept.rows=!$('voice').classList.contains('rows');keep();for(const e of[$('was'),$('now')])e.style.height='';voices(true);for(const e of[$('was'),$('now')])e.style.height=e.offsetHeight+'px';voices();if(view!=='jars'){P.forget(true);draw()}};
 const his=()=>{const o=cur;if(P.weigh){const t=seed?seed.qb[0]:/^[\d,]+(?=\. )/.exec($('qb').textContent)?.[0];return t?P.weigh(t,o,seed):null}return seed?seed.count||seed.askLast?weigh(seed.qb[0],o):Run.compare(seed.qb[0],o):/^\d+\. /.test($('qb').textContent)?weigh(/^\d+/.exec($('qb').textContent)[0],o):null};
 const turnsOf=l=>{let i=-1;return()=>l[i=(i+1)%l.length]};
 const seen=turnsOf(['Master Quickbrush did not, and he was the one walking.','He says he was just about to say that.','He would like to know how you do it.','He asks you not to tell anybody.']);
@@ -5762,7 +5811,7 @@ const amazed=turnsOf(['He is as surprised as you are.','His own guess was wrong,
 function judge(){
   const v=verdict;if(!v||v.ok)return;const e=$('said'),q=his(),w=`<code>${esc(v.want)}</code>`,g=v.got===null?null:`<code>${esc(v.got)}</code>`;
   const s=v.say||(g?`${v.i&&!v.last?'Up to here you were right. Then you':'You'} said ${w}, and he said ${g}.`:v.i?`Up to here you were right. Then you said ${w}, and nothing more came out.`:`You said ${w}, and he said nothing at all.`);
-  asking=true;$('cap').innerHTML=`<span class="fx">${s}</span>`;
+  asking=true;e.classList.remove('both');$('cap').innerHTML=`<span class="fx">${s}</span>`;
   e.innerHTML=`${!q?'':q.ok?'His own guess was right, for once. He would like that in writing. ':q.want===v.want?SAME:amazed()+' '}${v.say&&idx<6?'':'Press <b>&#8249;</b> and see how he got there. '}<button class="link" id="on">Go on</button>`;show1(e);$('on').onclick=()=>{verdict=null;e.hidden=true;if(home())done();else play()}}
 function show1(e){e.hidden=false;const b=e.getBoundingClientRect().bottom-innerHeight+10;if(b>0)slide(Math.min(b,$('tabs').getBoundingClientRect().top-4))}
 /* he is home: what to say now depends on what really came out, never only on the idea one began with */
@@ -5784,7 +5833,8 @@ function neutral(o,b){
 // what is said when he is home. A text that gives an answer has it behind a button: whoever would like to find it out alone does not have to see it
 function closing(o,v){const q=v&&his();let s='',odd=false;
   if(v?.ok)s=`<b>You saw it coming.</b> ${!q?'':q.ok?both()+' ':seen().replace('walking',P.doing||'walking')+' '}`;
-  else if(v?.ever)s='You said that he never stops, and he is home already. ';
+  else if(v?.ever)s=v.say?v.say+' ':'You said that he never stops, and he is home already. ';
+  else if(v?.num&&v.got===undefined&&v.say)s=v.say+' ';
   else if(v?.num&&near(v))s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> That is close. `;
   else if(v?.num)s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> ${q?.ok?'Master Quickbrush was right, for once. ':q&&q.want===v.want?SAME:amazed()+' '}`;else if(v?.say)s=v.say+' ';if(o.none)s=o.none+' ';
   o.right=!!v?.ok;const w=o.notes?.[0];if(w)return{v,html:s+`<b class="off">Look here.</b> ${code(w.say)}`,odd:true};
@@ -5798,17 +5848,20 @@ const face2=odd=>{const b=$('aha').querySelector('.zh');b.dataset.tip=odd?'huh':
 // the room below the picture is as high from the start as it has to be in the end, so that the picture never changes its size while he works
 function keepRoom(o,v){const e=$('slot');e.style.minHeight='';if(!o.ok)return;o.close=closing(o,v);const was=$('ahalab').innerHTML;sayEnd(o.close);const h=e.offsetHeight;$('ahalab').innerHTML=was;face2(false);e.style.minHeight=h+'px'}
 const near=v=>{const n=s=>+String(s).replace(/\D/g,''),a=n(v.want),b=n(v.got);return b>=10&&Math.abs(a-b)<=b*.1};
+// the page has broken on the way. What belongs to it is said all the same. yes: what is said about the guess
+function torn(o,yes=''){const hit=seed&&o.src!==seed.code&&about(o).there&&o.out===plain(seed).goal.out&&(!seed.only||seed.only(about(o)));const br=!hit&&seed&&o.src!==seed.code&&(seed.broke||[]).find(([f])=>f(about(o)));if((hit||br)&&(o.err.brief=P.brief?.(o))&&!$('slip').hidden)slip(o.err);if(br)$('ahalab').innerHTML=yes+code(typeof br[1]==='function'?br[1](about(o)):br[1]);else if(hit&&seed.tell)sayEnd({html:yes+code(seed.then),tell:seed.tell,odd:true});else $('ahalab').innerHTML=yes+(hit?code(seed.then):yes?'':seed?SURPRISE:KEEPIT)
+  return!!(hit||br||yes)}
 function done(){
-  frac=1;const o=cur,v=verdict;o.over=true;if(!o.ok)bad=o.err.line;
+  frac=1;const o=cur,v=verdict;o.over=true;if(!o.ok&&src.value===o.src)bad=o.err.line;
   voices(true);counted();show();
   if(!o.ok){if(!v?.ok)judged=false;// the reason stands beside the page. Where that is out of sight, it stands here, too
-    const r=$('slip').getBoundingClientRect(),off=r.top<0||r.bottom>innerHeight,e=$('said'),yes=v?.ok&&(v.ever||v.num)?'<b>You saw it coming.</b> ':v?.still?`You said ${esc(v.want)}. He is still ${P.doing||'at it'}. `:'';{const hit=seed&&o.src!==seed.code&&about(o).there&&o.out===plain(seed).goal.out;if(hit&&seed.tell)sayEnd({html:yes+code(seed.then),tell:seed.tell,odd:true});else $('ahalab').innerHTML=yes+(hit?code(seed.then):yes?'':seed?SURPRISE:KEEPIT)}
-    if(off){e.innerHTML=`<b>Line ${o.err.line}.</b> ${code(o.err.msg)} <button class="link" id="toit">Back to the page</button>`;show1(e);$('toit').onclick=toPage}}
+    const r=$('slip').getBoundingClientRect(),off=r.top<0||r.bottom>innerHeight,e=$('said'),yes=(o.none?o.none+' ':'')+(v?.ok&&(v.ever||v.num)?'<b>You saw it coming.</b> ':v?.say&&v.got===undefined?v.say+' ':v?.still?`You said ${esc(v.want)}. He is still ${P.doing||'at it'}. `:v?.num&&v.got!==undefined?`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> `:'');const know=torn(o,yes);
+    if(off){e.innerHTML=`<b>Line ${o.err.line}.</b> ${code(o.err.brief||o.err.msg)} <button class="link" id="toit">Back to the page</button>`;e.classList.toggle('both',know);show1(e);$('toit').onclick=toPage}}
   else{
     const c=o.close?.v===v?o.close:closing(o,v);if(v?.ok)[4,5,6,7].forEach((n,i)=>pluck(PENTA[n],i*.08,.7,.05));sayEnd(c)
     const un=P.unseen?.(o);if(un&&view==='pic')$('cap').innerHTML=`<span class="fx">${un}</span>`;
-    else{const tap=P.tapOf?P.tapOf(o):P.tap;if(tap&&(kept.tap||0)<3&&P.has(o)&&!o.cut&&(!v||P.hint)){kept.tap=(kept.tap||0)+1;keep();$('cap').innerHTML=`<span class="fx">${tap}</span>`}}}
-  verdict=null;if(!seed)quick(QB[(qbn=(qbn+1)%QB.length)],false);
+    else{const tap=P.tapOf?P.tapOf(o):P.tap,k=tap?.key||'tap';if(tap&&(kept[k]||0)<3&&P.has(o)&&!o.cut&&(!v||P.hint)){kept[k]=(kept[k]||0)+1;keep();$('cap').innerHTML=`<span class="fx">${tap.t||tap}</span>`}}}
+  verdict=null;if(!seed)quick(QB[(qbn=(qbn+1)%QB.length)],false);strip();
   dares()}
 const toPage=()=>slide($('pen').getBoundingClientRect().top-70);$('up').onclick=toPage;
 let qbn=-1;const QB=['I would have done exactly the same, only faster.','Beautiful. What does it do?','I wrote ten pages this morning. None of them did anything.','Interesting. And with a bigger number?','I say it does the same again next time. I always say that.','I had the same idea once. I was four.'];
@@ -5820,7 +5873,7 @@ let dn=0,shownDare=null;function dare(turn,but){const l=Seeds.DARES.filter(d=>!k
 $('line').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const t=e.target.value.trim(),at=kept.pages.findIndex(p=>p.src===src.value);const p={t,src:src.value,...(P.world?{world:P.world}:{}),...(P.save?.(cur)||{})};if(at>=0)kept.pages[at]=p;else kept.pages.unshift(p);kept.pages.length=Math.min(kept.pages.length,40);keep();e.target.value='';$('ahalab').textContent=P.kept?.(cur)||'Written down. You will find this page again under "My own idea", in the list.';pluck(PENTA[3]);pluck(PENTA[5],.1);pluck(PENTA[7],.2,.9);if(kind==='own'){const s=src.value,h=P.hangs?.(cur);own(s,t,P.world);if(h)$('ahalab').firstChild.data=h+' '}});
 
 /* ================= the picture ================= */
-const P=Place({$,esc,code,kept,keep,pluck,PENTA,calm,src,n1:(n,w)=>n1(n,w),home:()=>home(),draw:()=>draw(),show:()=>show(),halt:()=>halt(),tick:()=>tick(),stale:()=>stale(),again:()=>run({silent:true,mine:true,stay:true}),go:()=>$('go').click(),offer:(t,w)=>offer(t,w),setView:v=>setView(v),open:(s,t)=>{setView('pic');own(s,t)},
+const P=Place({$,esc,code,kept,keep,pluck,PENTA,calm,quiet:()=>quiet(),src,n1:(n,w)=>n1(n,w),home:()=>home(),draw:()=>draw(),show:()=>show(),halt:()=>halt(),tick:()=>tick(),stale:()=>stale(),again:()=>run({silent:true,mine:true,stay:true}),go:()=>$('go').click(),offer:(t,w)=>offer(t,w),setView:v=>setView(v),open:(s,t)=>{setView('pic');own(s,t)},
   seek(i){idx=i;frac=1;show()},words(){voices(true);counted()},rest(){idx=0;frac=1;gliding=0;nowLn=0;waits=new Set();$('bead').value=0;ink()},label(t){$('go').textContent=t},get cur(){return cur},get last(){return last},get idx(){return idx},get frac(){return frac},get playing(){return playing},get seed(){return seed},get view(){return view},get W(){return CW},get H(){return CH}});
 const cv=$('pic'),gx=cv.getContext('2d');let CW=0,CH=0,DPR=1,face=null;
 function fit(){const e=$('view'),r=e.getBoundingClientRect(),w=P.inner?e.clientWidth:Math.round(r.width),h=P.inner?e.clientHeight:Math.round(r.height);if(!w||!h)return;DPR=Math.min(2.2,window.devicePixelRatio||1);if(w!==CW||h!==CH||cv.width!==Math.round(w*DPR)){CW=w;CH=h;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);P.forget(true)}}
@@ -5832,7 +5885,7 @@ function setView(v){view=v;cv.hidden=v==='jars';$('jars').hidden=v!=='jars';for(
 for(const n of['pic','jars','more'])if($('t'+n))$('t'+n).onclick=()=>{setView(n);if(cur){cur.pk=null;if(n==='jars')show()}draw()};
 
 /* ================= the cards, and every word that is not English ================= */
-function shelf(){const b=Run.blank(src.value),o=cur&&cur.src===src.value?cur:null;$('moves').innerHTML=Cards.filter(c=>(!c.ch||c.ch.includes(Seeds.CH))&&!(c.from>Seeds.CH)).map(c=>{let on=false;try{on=c.on(b,o)}catch(e){}return`<button data-c="${c.id}" class="${on?'on':''}${spark?.m.includes(c.id)?' pick':''}${c.fresh?' fresh':''}"><b lang="zh" class="${c.zh.length>1?'two':''}">${c.zh}</b><span>${esc(c.n)}</span></button>`}).join('')}
+function shelf(){const b=Run.blank(src.value),o=cur&&cur.src===src.value?cur:null;$('moves').innerHTML=Cards.filter(c=>(!c.ch||c.ch.includes(Seeds.CH))&&!(c.from>Seeds.CH)).map(c=>{let on=false;try{on=c.on(b,o)}catch(e){}return`<button data-c="${c.id}" class="${on?'on':''}${spark?.m.includes(c.id)?' pick':''}${c.fresh===Seeds.CH?' fresh':''}"><b lang="zh" class="${c.zh.length>1?'two':''}">${c.zh}</b><span>${esc(c.n)}</span></button>`}).join('')}
 const tip=$('tip');let tipOf=null,tipT=0;
 function tell(el){clearTimeout(tipT);if(!el){tip.hidden=true;tipOf=null;return}tipOf=el;const c=el.dataset.c&&Cards.find(c=>c.id===el.dataset.c),w=c||TIPS[el.dataset.tip];if(!w)return;
   tip.innerHTML=`<p class="big"><b lang="zh">${w.zh}</b><span><em>${w.py}</em> ${esc(w.mean)}</span></p>${c?`<p class="t">${code(c.t)}</p><pre>${paintCode(c.c)}</pre>`:''}<p>${code(w.say)}</p>`;tip.hidden=false;const r=el.getBoundingClientRect(),W=tip.offsetWidth,H=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px';tip.style.top=(r.top-H-10>6?r.top-H-10:Math.min(innerHeight-H-6,r.bottom+10))+'px'}
@@ -5844,7 +5897,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')tell(null)});addEventListener
 
 /* ---- the rest ---- */
 // on a phone the garden begins below the first screen. So that one knows what this is about, a strip of it stands at the top
-addEventListener('resize',()=>{clearTimeout(strip.t);strip.t=setTimeout(strip,160)});
+new ResizeObserver(()=>{clearTimeout(strip.t);strip.t=setTimeout(strip,60)}).observe($('strip'));
 function strip(){const c=$('strip');if(!c||getComputedStyle(c).display==='none')return;requestAnimationFrame(()=>{draw();const w=c.clientWidth*DPR,h=c.clientHeight*DPR;if(!w||!cv.width||view!=='pic')return;c.width=w;c.height=h;const k=w/cv.width,y=Math.max(0,cv.height*((typeof P.band==='function'?P.band():P.band)??.6)-h/k/2);c.getContext('2d').drawImage(cv,0,y,cv.width,h/k,0,0,w,h)})}
 $('strip').onclick=()=>{const b=$('see');if(b)b.click();else{play();reveal()}};
 // iPhones pull a small field up close and do not let go again. The page is made for the hand as it is
