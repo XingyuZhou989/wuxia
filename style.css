@@ -230,6 +230,17 @@ body:has(#end:not([hidden])) header{visibility:hidden}
 #break[data-game="4"] .leave{top:calc(max(10px,env(safe-area-inset-top)) + 70px)}
 @media(max-width:350px){#break .leave,#break[data-game="4"] .leave{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}}
 #break:has([role=dialog]) .leave{display:none}
+#break[data-game=yard]{background:#5a2018;color:#f6e6bf}#break[data-game=yard]>p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:19px}#break iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#break.in iframe{visibility:visible}#break.in>p,#break.in .leave{display:none}
+/* the picture with the way into the yard, on the last leaf of a chapter */
+.ycard{box-sizing:border-box;width:330px;padding:18px 22px 20px;background:linear-gradient(170deg,#fbf0d0,#f1dfb2);color:#10252f;border-radius:3px;box-shadow:inset 0 1px 0 #fff8,0 14px 34px #1c140655,0 2px 5px #1c140644}
+.ycard svg{display:block;width:100%;height:auto;overflow:visible}#end .ycard [lang=zh]{display:block;font-size:40px;margin:0 0 4px}#end .ycard p{margin:8px 0 12px;font-size:18px;line-height:1.32}.ycard button{width:100%;scroll-margin-bottom:104px}.mine{font-style:italic;color:#7a3b1d}#book .mine{color:inherit;opacity:.8}
+@media(min-width:1180px){#end .ycard{position:fixed;right:46px;top:50%;translate:0 -50%;rotate:1.200deg}}
+@media(max-width:1179px){#end .ycard{width:min(620px,100%);display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:0 22px;align-items:center;padding:16px 20px}.ycard svg{grid-row:1/3}#end .ycard [lang=zh]{align-self:end}#end .ycard>div{align-self:start}}
+/* a window that is not wide and not tall: the row of buttons at the bottom would lie on it. So it hangs small in the upper right corner */
+@media(min-width:760px) and (max-width:1179px) and (max-height:1099px){#end .ycard{position:absolute;right:26px;top:26px;width:190px;display:block;padding:14px 15px 13px;rotate:1.500deg}#end .ycard [lang=zh]{position:absolute;left:-15px;top:-13px;font-size:36px;margin:0;rotate:-6deg}#end .ycard p{display:none}.ycard button{margin-top:9px;min-height:40px;padding:0 6px}#end>h1,#end>p:first-of-type{max-width:min(660px,calc(100% - 205px))}}
+/* on a phone it comes right after the first lines, for the same reason */
+@media(max-width:759px){#end>dl,#end>dl~:not(.ycard){order:1}}
+@media(max-width:480px){#end .ycard{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:0 14px;padding:12px 14px}#end .ycard [lang=zh]{font-size:30px}#end .ycard p{font-size:16.500px;margin:4px 0 10px}.ycard button{padding-left:8px;padding-right:8px}}
 /* the cliff above the clouds, from close by */
 #cliff{position:absolute;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(#f3dca0,#f7e9c3);box-shadow:0 6px 0 #0b223055;overflow:hidden;color:var(--ink);pointer-events:none;animation:room .3s}
 #cliff svg{position:absolute;inset:0;width:100%;height:100%;display:block}#cliff p{position:absolute;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}#cliff .call{left:14px;top:12px;font:700 16px/1.25 "JetBrains Mono",monospace;font-variant-ligatures:none}
