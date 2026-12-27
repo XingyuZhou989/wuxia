@@ -2723,6 +2723,7 @@ return{write,attempt,ask,print,six,box,holds,elem,tell,ptr,isCls,rock,niche,addr
 /* ==== the practice yard: from the page to the picture ====
    Run.go(src, {typed, hedge, sheep, given})  carries the page out once and turns what the book has noted down into beats.
    given: what a chapter puts on the page before the first line: {vars:{name:{t,v}}, fns, nat, quiet:[moves that are one single step], lines(names): the same for a compiler}
+   given.most: how long the picture may get, given.many: how many steps the book has patience for, given.few: how much is shown of a page that never ends
    A beat is one step that one can look at: a line that was done, a question with its answer, a call (he goes in), a return (he comes back).
    Nothing is made up here: whatever is in a beat has happened. */
 const Run=(()=>{
@@ -2799,7 +2800,7 @@ function cover0(src){
     let i=m.index+m[0].length,k=1;while(i<b.length&&k){if(b[i]==='{')k++;if(b[i]==='}')k--;i++}const q=!k&&/(?:^|[;{}])\s*((?:void|int|double|bool|char|string|(?:vector|map|set|stack|queue)\s*<[^;(){}]*>)\s*&?\s+(\w+)\s*\([^;(){}]*\)\s*\{)/.exec(b.slice(m.index+m[0].length,i));if(q)return no(b.slice(0,m.index+m[0].length+q.index+q[0].indexOf(q[1])).split('\n').length-1,`A move cannot be written inside of \`main\`. Put \`${q[2]}\` above it.`)}
   return null}
 function go(src,{typed='',hedge=new Set(),sheep=null,given=null}={}){
-  const o=once(src,{typed,hedge,sheep,given});if(given)return o;
+  const o=once(src,{typed,hedge,sheep,given,most:given?.most||MOST});if(given)return o;
   // what a hedge or the sheep saves him is still a part of the garden: it is laid out as it would be without them
   if(o.tree&&o.asked.length&&(hedge.size||sheep!==null)){const f=once(src,{typed});if(f.ok&&f.tree){o.free={calls:f.count.calls,ends:f.count.ends,lines:f.lines.length};wider(o,f)}}
   if(!o.tree&&o.ok)ways(o);
@@ -2808,8 +2809,8 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   const{code:whole,main,world}=open(src),{code,known}=early(whole),t0=Date.now(),odd=cover0(src);globalThis.EAR=true;globalThis.KNOWN=known;globalThis.WORLD=world;
   const own=n=>new RegExp(`\\b(bool|void|int|string)\\s+${n}\\s*\\(`).test(blank(code));
   let drums=0;const G=given,had=G?wants(src,G.vars):[],env=G?{vars:structuredClone(Object.fromEntries(had.map(n=>[n,G.vars[n]]))),fns:Object.fromEntries(Object.entries(G.fns).filter(([n])=>!own(n)))}:{vars:{},fns:Object.fromEntries(NAT.filter(([n])=>!own(n)))},quiet=new Set(G?G.quiet.filter(n=>!own(n)):[]);
-  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,most:G?.count?4e6:MANY,ear:typed.split(/\s+/).filter(Boolean)});
-  const ev=r.events||[],o={ok:r.ok,main,src,ms:Date.now()-t0,err:r.ok?null:{msg:sharper(r,code,src),line:r.line,code:r.code},beats:[],tree:null,out:'',had,asks:r.tally?.asks??ev.reduce((n,e)=>n+(e.k==='ask'),0)};if(G?.count){o.drums=drums;o.steps=r.tally?.steps;return o}
+  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,most:G?.count?4e6:G?.many||MANY,ear:typed.split(/\s+/).filter(Boolean)});
+  const ev=r.events||[],o={ok:r.ok,main,src,ms:Date.now()-t0,err:r.ok?null:{msg:sharper(r,code,src,G?.many||MANY),line:r.line,code:r.code},beats:[],tree:null,out:'',had,asks:r.tally?.asks??ev.reduce((n,e)=>n+(e.k==='ask'),0)};if(G?.count){o.drums=drums;o.steps=r.tally?.steps;return o}
   /* which moves call themselves, perhaps by way of others? They lay out the garden */
   const again=new Set(),up=[];for(const e of ev){if(e.k==='call'&&!e.nat){const i=up.indexOf(e.name);if(i>=0)for(const n of up.slice(i))again.add(n);up.push(e.name)}else if(e.k==='back')up.pop()}
   // one that is written so that it calls itself is laid out as well, even if it did not come to it this time
@@ -2836,7 +2837,7 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
       case'at':cool();fill(e.jars);cool();pend=e;said='';heard=[];break;
       case'say':out+=e.s;said+=e.s;{const n=N[at[at.length-1]];n.say.push(e.s)}break;
       case'heard':heard.push(e.w);break;
-      case'did':{const l=fill(e.jars),w=[];if(heard.length)w.push(`cin hears ${heard.join(' ')}`);if(l.length)w.push(told(l));if(said)w.push(said==='\n'?'a new line':`says ${JSON.stringify(said.replace(/\n$/,'')).replace(/\\n/g,' / ')}`);if(w.length||ask.length)put(said&&!l.length?'say':'did',e.ln,w.join(',  '),{said,...(room.traded?{traded:true}:{})});else if(G&&!room.traded&&/^[^=!<>]*\]\s*=(?!=)/.test(blank(lines[e.ln-1]||'')))put('did',e.ln,'',{idle:true});if(room.traded){room={...room};delete room.traded}said='';heard=[];break}
+      case'did':{const pre=room,l=fill(e.jars),w=[];if(heard.length)w.push(`cin hears ${heard.join(' ')}`);if(l.length)w.push(told(l));if(said)w.push(said==='\n'?'a new line':`says ${JSON.stringify(said.replace(/\n$/,'')).replace(/\\n/g,' / ')}`);if(w.length||ask.length)put(said&&!l.length?'say':'did',e.ln,w.join(',  '),{said,...(said&&l.length?{pre}:{}),...(room.traded?{traded:true}:{})});else if(G&&!room.traded&&/^[^=!<>]*\]\s*=(?!=)/.test(blank(lines[e.ln-1]||'')))put('did',e.ln,'',{idle:true});if(room.traded){room={...room};delete room.traded}said='';heard=[];break}
       case'each':{const l=e.jars.slice(0,1);fill(e.jars);put('each',e.ln,told(l.map(j=>({j}))));break}
       case'home':{room={...room,jars:sorted(e.jars)};cool();const b=o.beats[o.beats.length-1];if(b?.k==='back')b.after=room;break}
       case'test':{fill(e.jars||room.jars);{const w=words(e.how);if(e.src)w.t=e.src;const bare=blank(w.t);
@@ -2863,7 +2864,7 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   o.drums=drums;
   o.out=r.ok?r.out:out;
   /* a page that would never end: nobody has to watch it go round and round. A few rounds, or a few rooms, and then the reason */
-  if(!r.ok){o.endless=r.code==='loop'&&!r.long||r.code==='deep';o.long=!!r.long;if(o.cut||o.endless||deep>=60){let n=o.beats.findIndex(b=>b.d>16);if(n<0||n>260)n=Math.min(o.beats.length,150);
+  if(!r.ok){o.endless=r.code==='loop'&&!r.long||r.code==='deep';o.long=!!r.long;if(r.code==='loop'&&!r.long){const w=why(code,r.line);if(w&&!o.err.msg.includes(w))o.err.msg+=' '+w}if((o.cut&&!(o.long&&G?.most))||o.endless||deep>=60){let n=o.beats.findIndex(b=>b.d>16);if(n<0||n>260)n=Math.min(o.beats.length,G?.few||150);
       if(o.beats.length>n+20){const tail=o.beats[o.beats.length-1];o.beats.length=n;o.out=o.out.slice(0,o.beats[n-1]?.out??0);o.skipped=true;if(!o.cut)room=tail.room}}
     o.cut=false;out=o.out;beat('slip',r.line,o.err.msg);const n=o.beats[o.beats.length-1];if(n)n.node=o.beats[o.beats.length-2]?.node??0}
   o.vars=room.jars;o.asked=asked;
@@ -2874,8 +2875,31 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   return o}
 // the book speaks for the whole game. Here is one page and one line, and one can say more exactly what is wrong with it
 const FOREIGN='INT_MIN INT_MAX pair greater less static_cast numeric_limits fixed setprecision sqrt pow abs rand srand priority_queue list deque array tuple make_pair accumulate count_if iota getline stoi stringstream optional'.split(' ');
-function sharper(r,code,this_=code){
-  const m=r.msg,L=code.split('\n'),l=L[r.line-1]||'',b=blank(code).split('\n'),say=/\bcout\b/.test(l);let k;
+// `for (...);`: the parentheses close, and right behind them stands the `;`
+const shutAt=x=>{const h=/\b(for|while)\s*\(/.exec(x);if(!h||/\}\s*while\b/.test(x))return false;let j=h.index+h[0].length,d=1;while(j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}return!d&&/^\s*;/.test(x.slice(j))};
+// why does this loop never end? Only what can be read on the page
+function why(code,ln){
+  const L=code.split('\n'),b=blank(code).split('\n'),x=b[ln-1]||'',f=/\bfor\s*\(\s*(?:int|double|char)\s+(\w+)[^;]*;([^;]*);\s*(?:(\w+)\s*(?:\+\+|--|[-+*\/]?=)|(?:\+\+|--)\s*(\w+))/.exec(x),s=f&&(f[3]||f[4]);
+  if(f&&s&&s!==f[1])return`This loop counts with \`${f[1]}\`, but its step changes \`${s}\`.`;
+  const q=/\b(?:if|while)\s*\((.*)\)/.exec(x)?.[1]??/\bfor\s*\([^;]*;([^;]*);/.exec(x)?.[1],one=q&&/(?:^|[^=!<>+\-*\/%])=(?!=)/.test(q)&&q.trim();if(one)return`\`${one}\` does not ask. It fills the jar, every single time. To ask, write \`==\` or \`<\`.`;
+  // somewhere below, inside of the loop
+  for(let i=ln-1;i<b.length;i++){const y=b[i],t=L[i].trim(),m=/^\s*(\w+)\s*([-+*\/%])\s*(\w+)\s*;\s*$/.exec(y);if(m)return`Line ${i+1} works out a number and throws it away. To keep it: \`${m[1]} = ${m[1]} ${m[2]} ${m[3]};\``;
+    if(/[^=!<>+\-*\/%]=!(?!=)\s*\w/.test(y))return`Line ${i+1} has \`=!\` in it. That is two signs: fill, and not. For "is not" write \`!=\`.`;
+    const a=/\bif\s*\((.*)\)/.exec(y)?.[1];if(a&&/(?:^|[^=!<>+\-*\/%])=(?!=)/.test(a)&&!/&&|\|\|/.test(a))return`Line ${i+1}: \`${a.trim()}\` does not ask. It fills the jar, every single time. To ask, write \`==\`.`;
+    if(i>=ln&&/^\}/.test(y))break;if(!t&&i>ln+12)break}
+  return''}
+function sharper(r,code,this_=code,many=MANY){
+  const L=code.split('\n'),l=L[r.line-1]||'',b=blank(code).split('\n'),say=/\bcout\b/.test(l),bl0=b[r.line-1]||'',m=r.msg.replace(/^After (\d{4,}) rounds/,(x,n)=>`After ${(+n).toLocaleString('en-US')} rounds`);let k;
+  // single bits: C++, but not in this book
+  if(r.code!=='loop'&&r.code!=='deep'&&(/[\w)]\s*\^\s*[\w(]/.test(bl0)||/[\w)]\s+&\s+[\w(]|[\w)]&[\w(]/.test(bl0.replace(/\b(?:int|double|bool|char|string|auto|[\w<>]+>)\s*&\s*\w+/g,''))||/\(\s*\w+\s*(?:<<|>>)\s*\w+\s*\)/.test(bl0)))return'`&`, `^` and `<<` can also work on the single bits of a number. That is C++, but it is not in this book.';
+  if(r.code!=='loop'&&r.code!=='deep'){const own=n=>new RegExp(`\\b(?:void|int|double|bool|char|string)\\s+${n}\\s*\\([^;{}]*\\)\\s*\\{`).test(blank(this_));
+    if(/^\s*cout\s*[^<>.,\s;]/.test(bl0))return`\`cout\` needs its arrows: \`cout << ${l.trim().replace(/^cout\s*/,'').replace(/;?\s*$/,';')}\``;
+    if(k=/^\s*(?:void|int|double|bool|char|string)\s+(\w+)\s*\(([^;{}]*)\)\s*;/.exec(bl0))if(own(k[1])&&/inside (?:of )?another move|cannot be written/.test(m))return`To call a move, leave out the word in front of it: \`${k[1]}(${k[2].trim()});\``;
+    if((k=/^\s*(\w+)\s+(\w+)\s*;\s*$/.exec(bl0))&&own(k[1]))return`To call a move you need parentheses: \`${k[1]}(${k[2]});\``;
+    if(/\)\s*then\b/.test(bl0))return'There is no `then` in C++. Right behind the question comes the `{`.';
+    if(k=/\b(if|while)\s*(\(.*)/.exec(bl0)){let j=0,d=0;do{if(k[2][j]==='(')d++;if(k[2][j]===')')d--;j++}while(j<k[2].length&&d);const w=/^\s*(&&|\|\|)/.exec(k[2].slice(j));if(!d&&w)return`The question ends at the \`)\` that belongs to its first \`(\`. Put one more pair around all of it: \`${k[1]} ((...) ${w[1]} (...))\`.`}
+    if((k=/\bfor\s*\(\s*(?:int|double|char)\s+\w+[^;,]*,\s*(\w+)\s*[=;,]/.exec(bl0)))return`C++ allows two jars in one \`for\`. This book takes one. Make \`${k[1]}\` above the loop, and change it at the end of the round.`;
+    if(/one `\}` too many/.test(m)&&!/further up/.test(m))return m+' Or a `{` is missing further up.'}
   // something from C++ that this book does not have. It says so, and does not call it a mistake
   if(/does not know anything called|cannot stand here|has written a move called|turns it into another type|cannot use `cin` as a question|`cin` is in a later part/.test(m)){const bl=b[r.line-1]||'',w=FOREIGN.find(x=>new RegExp(`\\b${x}\\b`).test(bl)&&!new RegExp(`\\b(int|double|bool|void|string|char)&?\\s+${x}\\b`).test(this_));
     if(/\bendline\b/.test(bl))return'Did you mean `endl`?';
@@ -2888,12 +2912,13 @@ function sharper(r,code,this_=code){
   // a size is never below zero
   if(r.code==='loop'&&/\.size\(\)\s*-\s*1/.test(l)){const e=(r.events||[]).find(e=>e.k==='test'&&e.ln===r.line&&(e.how?.r?.v>1e15||e.how?.l?.v>1e15));if(e){const v=/(\w+)\.size\(\)/.exec(l)[1];return`\`${v}.size()\` is 0 here, and 0 - 1 is not -1. A size is never below zero, so C++ makes a giant number out of it. Ask \`i + 1 < ${v}.size()\` instead.`}}
   // two rounds, and every jar is the same as before: then the next one will be the same as well, and that is certain
+  if(r.code==='loop'&&shutAt(bl0))return`There is a \`;\` right behind the parentheses of this loop. It goes around with nothing inside, and nothing ever changes. Take the \`;\` away.`;
   if(r.code==='loop'){const t=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&e.jars&&e.yes),key=e=>JSON.stringify(e.jars.map(j=>[j.n,j.v]));for(let i=2;i<Math.min(t.length,400);i++)if(key(t[i])===key(t[i-1])){const names=[...new Set([...(b[r.line-1].match(/[A-Za-z_]\w*/g)||[])])],j=t[i].jars.filter(x=>names.includes(x.n)&&typeof x.v==='number'&&x.t!=='bool').slice(0,2);if(!j.length)break;
-      return`After round ${i} nothing changes anymore: ${j.map(x=>`\`${x.n}\` is still ${x.v}`).join(', and ')}. So the next round is the same again, and so are all the others.`}}
+      return`${i===2&&key(t[1])===key(t[0])?'Nothing changes from round to round':`After round ${i} nothing changes anymore`}: ${j.map(x=>`\`${x.n}\` is still ${x.v}`).join(', and ')}. So the next round is the same again, and so are all the others.`}}
   // a move that calls itself for ever: only what is different, or should be
   if(r.code==='deep'&&/It was handed "\{/.test(m)){const c=(r.events||[]).filter(e=>e.k==='call'&&!e.nat),n=c.at(-1)?.name,t=c.filter(e=>e.name===n).slice(-3).map(e=>e.args.map((v,i)=>[e.names[i],v]).filter(([a,v])=>a&&typeof v==='number')),s=t.map(x=>x.map(([a,v])=>`\`${a}\` = ${v}`).join(', '));
     if(t.length>2&&t[0].length)return m.replace(/It was handed .*$/s,s[0]===s[2]?`Every time it is handed the same: ${s[0]}. What it hands on has to be a smaller part than the one it got.`:`In the end it was handed ${s.join('; then ')}. Where should it have stopped?`)+' A real computer gets further, runs out of memory, and crashes.'}
-  const shut=b.findIndex((x,i)=>i<r.line&&/\b(for|while)\s*\(.*\)\s*;\s*(\{\s*)?$/.test(x)&&!/^\s*\}/.test(x));
+  const shut=b.findIndex((x,i)=>i<r.line&&shutAt(x));
   if(shut>=0&&(r.code==='loop'||r.code==='gone'||/There was a jar called|knows no|does not know/.test(m))){r.line=shut+1;return`There is a \`;\` right behind the parentheses. The loop ends there, and what comes below does not belong to it. Take the \`;\` away.`}
   if(/^The jar that gets filled stands on the left/.test(m)&&/[%*\/+-]\s*\w+\s*=[^=]/.test(b[r.line-1]||''))return'One `=` fills a jar. To ask whether two things are the same, write two of them: `==`.';
   if(!say&&/^The book cannot add a number to words/.test(m))return'A number cannot be added to words. Turn it into words first: `to_string(3)`.';
@@ -2915,17 +2940,20 @@ function sharper(r,code,this_=code){
   if(r.code==='big')return m+' C++ would go on with a wrong number, and not tell you.';
   if(r.code==='zero')return'Dividing by zero. C++ makes no promise about what happens then. Most programs stop right there.';
   // a long loop is not an endless one: does what it asks about come closer to the end?
-  if(r.code==='loop'&&/does change, but does it move/.test(m)){const d=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&typeof e.how?.l?.v==='number'&&typeof e.how?.r?.v==='number').map(e=>Math.abs(e.how.l.v-e.how.r.v));if(d.length>9&&d[d.length-1]<d[d.length>>1]&&d.every((x,i)=>!i||x<=d[i-1])){r.long=true;return`This loop is not wrong, only very long. After ${(+/After (\d+)/.exec(m)[1]).toLocaleString('en-US')} rounds the book put its brush down. A real compiler would go on.`}}
-  if(r.code==='loop'&&/^The book writes and writes/.test(m)&&(r.long=true))return'This page may not be wrong, only very long. After 400,000 steps the book put its brush down. A real compiler would go on.';
+  if(r.code==='loop'&&/does change, but does it move/.test(m)){const n=+/^After ([\d,]+)/.exec(m)?.[1].replace(/,/g,'');
+    // this loop has come to its end before, and it is only one of many: the page is long, and that is all
+    if(n<20000&&(r.events||[]).some(e=>e.k==='test'&&e.ln===r.line&&!e.yes)&&!why(code,r.line)){r.long=true;return`This page is not wrong, only very long. After ${many.toLocaleString('en-US')} steps the book put its brush down. A real compiler would go on.`}
+    const d=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&typeof e.how?.l?.v==='number'&&typeof e.how?.r?.v==='number').map(e=>Math.abs(e.how.l.v-e.how.r.v));if(d.length>9&&d[d.length-1]<d[d.length>>1]&&d.every((x,i)=>!i||x<=d[i-1])){r.long=true;return`This loop is not wrong, only very long. After ${n.toLocaleString('en-US')} rounds the book put its brush down. A real compiler would go on.`}}
+  if(r.code==='loop'&&/^The book writes and writes/.test(m)&&(r.long=true))return'This page may not be wrong, only very long. After '+many.toLocaleString('en-US')+' steps the book put its brush down. A real compiler would go on.';
   if(r.code==='deep')return m+' A real computer gets further, runs out of memory, and crashes.';
   return m}
 // what a compiler would only whisper: a number worked out for nobody, and an answer nobody says out loud
 function notes(code,o){
-  const l=[],b=blank(code).split('\n');b.forEach((x,i)=>{if(/^\s*[\w.\[\]()]+\s*(?:[-+*\/%]|==)\s*[\w.\[\]()]+(\s*[-+*\/%]\s*[\w.\[\]()]+)*\s*;\s*$/.test(x)&&!/\b(return|cout|cin)\b/.test(x)&&!/^\s*(int|double|char|bool|string|auto|vector)\b/.test(x)&&!/^\s*\w[\w.\[\]]*\.\w+\s*\(.*\)\s*;\s*$/.test(x))l.push({ln:i+1,say:`Line ${i+1} works out a number and throws it away. To keep it: \`${code.split('\n')[i].trim().replace(/^(\w+)\s*([-+*\/%])/,'$1 = $1 $2').replace(/^([^=]*)==/,'$1=')}\``})});
+  const l=[],b=blank(code).split('\n');b.forEach((x,i)=>{if(/^\s*[\w.\[\]()]+\s*(?:[-+*\/%]|==)\s*[\w.\[\]()]+(\s*[-+*\/%]\s*[\w.\[\]()]+)*\s*;\s*$/.test(x)&&!/\b(return|cout|cin)\b/.test(x)&&!/^\s*\w+\s*\([^;]*\)\s*;\s*$/.test(x)&&!/^\s*(int|double|char|bool|string|auto|vector)\b/.test(x)&&!/^\s*\w[\w.\[\]]*\.\w+\s*\(.*\)\s*;\s*$/.test(x))l.push({ln:i+1,say:`Line ${i+1} works out a number and throws it away. To keep it: \`${code.split('\n')[i].trim().replace(/^(\w+)\s*([-+*\/%])/,'$1 = $1 $2').replace(/^([^=]*)==/,'$1=')}\``})});
   b.forEach((x,i)=>{const q=/\b(if|while)\s*\((.*)\)\s*(\{.*|[^;]*;)?\s*$/.exec(x)?.[2];if(!q)return;
     if(/(^|[^=!<>+\-*\/%])=(?!=)/.test(q)&&!/&&|\|\|/.test(q))l.push({ln:i+1,say:`Line ${i+1} has one \`=\` in its question, and that fills the jar. To ask whether two things are the same, write two of them: \`==\`.`});
     else if(/(\|\||&&)\s*\d+\s*(\)|\|\||&&|$)/.test(q)&&!/[<>=!]=?\s*[\w.\[\]]+\s*$/.test(q.split(/\|\||&&/).at(-1)))l.push({ln:i+1,say:`Line ${i+1}: a number alone behind \`${/\|\|/.test(q)?'||':'&&'}\` is no question. C++ takes every number except 0 as a yes. Write the whole question a second time: \`x == 3 || x == 4\`.`})});
-  b.forEach((x,i)=>{const h=/(^|[^}\s]\s*|\{\s*)\b(for|while)\s*\(/.exec(x);if(!h||/^\s*\}\s*while/.test(x))return;let j=h.index+h[0].length,d=1;while(j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}if(!d&&/^\s*;/.test(x.slice(j)))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the parentheses. The loop ends there, and what comes below is done only once.`})});
+  b.forEach((x,i)=>{if(shutAt(x)&&!/\}\s*$/.test(b[i-1]||'')&&!(/^\s*while/.test(x)&&/\bdo\b/.test(b.slice(0,i).join(' '))))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the parentheses. The loop ends there, and what comes below is done only once.`})});
   b.forEach((x,i)=>{if(/[^=!<>+\-*\/%]=!(?!=)\s*\w/.test(x))l.push({ln:i+1,say:`Line ${i+1} has \`=!\` in it. That is two signs: fill, and not. For "is not" write \`!=\`.`})});
   if(o.ok&&!o.out.trim()){const last=[...o.beats].reverse().find(q=>q.k==='back');const src=last&&(code.split('\n')[last.ln-1]||'').trim();if(last?.v&&src&&/^\w+\s*\([^;]*\)\s*;$/.test(src))l.push({ln:last.ln,say:`\`${last.v}\` came back, and nobody said it out loud. Try \`cout << ${src}\``})}
   return l}
@@ -3103,29 +3131,36 @@ return{ID:'garden',CH:4,FIRST:'right',KINDS,LIST,PAGES,SPARKS,DARES,OWN}})();
 
 </script><script>
 "use strict";
-/* ==== the moves of the first four chapters, as cards ====
+/* ==== the moves of the first five chapters, as cards ====
+   ch: only in the yards of these chapters. from: only from this chapter on, because nobody knows it before
    n: what stands on the card. zh, py, mean: the character, how it is said, and what it means, because nobody here has to know Chinese.
    on(b, o): is it on this page? b is the page with everything in quotes rubbed out, o what happened when it was carried out */
 const Cards=(()=>{
 const self=(b,o)=>{if(o?.selves?.size)return[...o.selves];const l=[...b.matchAll(/\b(?:void|int|double|bool|string|char)\s+(\w+)\s*\([^;{]*\)\s*\{/g)].map(m=>m[1]).filter(n=>n!=='main'&&(b.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>2);return l};
 const body=(b,n)=>{const m=new RegExp(`\\b${n}\\s*\\([^;{]*\\)\\s*\\{`).exec(b);if(!m)return'';let i=m.index+m[0].length,d=1;while(i<b.length&&d){if(b[i]==='{')d++;if(b[i]==='}')d--;i++}return b.slice(m.index+m[0].length,i-1)};
 const inSelf=(b,o,f)=>self(b,o).some(n=>f(body(b,n),n));
+// a loop that stands inside another one
+const inner=b=>{for(const m of b.matchAll(/\b(?:for|while)\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<b.length&&d){if(b[i]==='(')d++;if(b[i]===')')d--;i++}const r=b.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(0,j)}else t=/^\s*(for|while)\b/.test(r)?r:r.split(';')[0];if(/\b(for|while)\s*\(/.test(t))return true}return false};
 return[
+{id:'say',ch:[1],n:'cout',zh:'\u58f0',py:'sh\u0113ng',mean:'the voice',t:'The voice: `cout`',c:'cout << "wei" << endl;',say:'Between quotes: exactly these characters. Without quotes: what is in the jar. `endl` begins a new line.',on:b=>/\bcout\b/.test(b)},
 {id:'jar',n:'jar',zh:'坛子',py:'tánzi',mean:'a clay jar',t:'A jar: a variable',c:'int n = 4;\nn = 5;',say:'The type, the name, and what goes in. The type is said only once.',on:b=>/\b(int|double|char|bool|float|auto|string)\s+\w+\s*[=;]|>\s+\w+\s*[=;]/.test(b.replace(/>>/g,'  '))},
 {id:'move',n:'move',zh:'招式',py:'zhāoshì',mean:'a kung fu move',t:'A move of your own: a function',c:'int twice(int x) {\n    return x * 2;\n}',say:'In front, the type of what it hands back. In the parentheses, what it is handed.',on:b=>/\b(void|int|double|bool|string|char)\s+(?!main\b)\w+\s*\([^;{]*\)\s*\{/.test(b)},
 {id:'ask',n:'if',zh:'盘问',py:'pánwèn',mean:'to question somebody',t:'Asking: `if` and `else`',c:'if (n == 7) {\n    cout << "yes";\n} else {\n    cout << "no";\n}',say:'`==` asks. `=` fills a jar.',on:b=>/\bif\s*\(/.test(b)},
 {id:'again',n:'while',zh:'连敲',py:'lián qiāo',mean:'to strike again and again',t:'Until it is done: `while`',c:'while (n != 1) {\n    n = n / 2;\n}',say:'The question comes before every round. Something inside has to change the answer.',on:b=>/\bwhile\s*\(/.test(b)},
 {id:'times',n:'for',zh:'定数',py:'dìngshù',mean:'a number that is fixed',t:'A known number of times: `for`',c:'for (int i = 0; i < 5; i++) {\n    cout << i << endl;\n}',say:'Start; question; step.',on:b=>/\bfor\s*\([^)]*;/.test(b)},
-{id:'walk',n:'for each',zh:'遍',py:'biàn',mean:'once through all of them',t:'One after the other: `for ( : )`',c:"for (char c : word) {\n    cout << c << endl;\n}",say:'In every round, `c` is the next one.',on:b=>/\bfor\s*\([^;)]*:/.test(b)},
-{id:'ref',n:'&',zh:'真',py:'zhēn',mean:'real, not a copy',t:'The real one: `&`',c:'void clean(vector<int>& v) {\n    v[0] = 0;\n}',say:'Without the `&`, a move works on a copy, and the copy is thrown away.',on:b=>/[\w>]\s*&\s*\w+\s*[,):]/.test(b.replace(/&&/g,'  '))},
+{id:'both',ch:[1],n:'and, or',zh:'\u5e76',py:'b\u00ecng',mean:'together',t:'Two questions in one: `&&`, `||`, `!`',c:'if (i == 0 || i == 7) {\n    cout << "#";\n}',say:'`&&`: both have to be true. `||`: one of them is enough. `!` turns the answer around.',on:b=>/&&|\|\||!(?!=)/.test(b)},
+{id:'nest',ch:[1],fresh:true,n:'nested',zh:'\u5957',py:'t\u00e0o',mean:'one inside the other',t:'A loop inside a loop',c:'for (int i = 0; i < 3; i++) {\n    for (int k = 0; k < 5; k++) {\n        cout << "#";\n    }\n    cout << endl;\n}',say:'For every single round of the outer one, the inner one goes all the way through.',on:b=>inner(b)},
+{id:'rest',ch:[1],fresh:true,n:'%',zh:'\u4f59',py:'y\u00fa',mean:'what is left over',t:'What is left over: `%`',c:'cout << 17 % 5;  // 2\nif (n % 2 == 0) {\n    cout << "even";\n}',say:'17 is three times 5, and 2 are left over. An even number: take away all the twos, and nothing is left.',on:b=>/%/.test(b)},
+{id:'walk',from:3,n:'for each',zh:'遍',py:'biàn',mean:'once through all of them',t:'One after the other: `for ( : )`',c:"for (char c : word) {\n    cout << c << endl;\n}",say:'In every round, `c` is the next one.',on:b=>/\bfor\s*\([^;)]*:/.test(b)},
+{id:'ref',from:3,n:'&',zh:'真',py:'zhēn',mean:'real, not a copy',t:'The real one: `&`',c:'void clean(vector<int>& v) {\n    v[0] = 0;\n}',say:'Without the `&`, a move works on a copy, and the copy is thrown away.',on:b=>/[\w>]\s*&\s*\w+\s*[,):]/.test(b.replace(/&&/g,'  '))},
 {id:'text',ch:[4],n:'string',zh:'签',py:'qiān',mean:'a slip with writing on it',t:'A row of letters: `string`',c:'string s = "cold";\ns[0] = \'g\';\ns += "!";\ncout << s.size();',say:'One letter in single quotes, words in double quotes.',on:b=>/\bstring\b/.test(b)},
-{id:'row',n:'vector',zh:'屉',py:'tì',mean:'a drawer',t:'A row of drawers: `vector`',c:'vector<int> row = {3, 8};\nrow.push_back(5);\ncout << row[0] << row.size();',say:'The numbers begin at 0.',on:b=>/\bvector\s*</.test(b)},
+{id:'row',from:3,n:'vector',zh:'屉',py:'tì',mean:'a drawer',t:'A row of drawers: `vector`',c:'vector<int> row = {3, 8};\nrow.push_back(5);\ncout << row[0] << row.size();',say:'The numbers begin at 0.',on:b=>/\bvector\s*</.test(b)},
 {id:'pile',ch:[4],n:'stack',zh:'叠',py:'dié',mean:'to pile things up',t:'Last in, first out: `stack`',c:'stack<int> pile;\npile.push(4);\ncout << pile.top();\npile.pop();',say:'`top()` looks, `pop()` takes away. Ask `empty()` first.',on:b=>/\bstack\s*</.test(b)},
 {id:'line',ch:[4],n:'queue',zh:'队',py:'duì',mean:'a line of people',t:'First in, first out: `queue`',c:'queue<int> line;\nline.push(4);\ncout << line.front();\nline.pop();',say:'Whoever came first is at the `front()`.',on:b=>/\bqueue\s*</.test(b)},
-{id:'once',n:'set',zh:'一',py:'yī',mean:'one',t:'Nobody twice: `set`',c:'set<int> seen;\nseen.insert(7);\nif (seen.find(7) != seen.end()) {\n    cout << "seen it";\n}',say:'If it is already in the set, it does not go in again.',on:b=>/\b(unordered_)?set\s*</.test(b)},
+{id:'once',from:3,n:'set',zh:'一',py:'yī',mean:'one',t:'Nobody twice: `set`',c:'set<int> seen;\nseen.insert(7);\nif (seen.find(7) != seen.end()) {\n    cout << "seen it";\n}',say:'If it is already in the set, it does not go in again.',on:b=>/\b(unordered_)?set\s*</.test(b)},
 {id:'tags',ch:[4],n:'map',zh:'账',py:'zhàng',mean:'an account book',t:'A label for everything: `map`',c:'map<string, int> bowls;\nbowls["soup"]++;\nfor (auto& b : bowls) {\n    cout << b.first << b.second;\n}',say:'Behind each label stands one thing. `[ ]` makes a new label, with a 0 behind it.',on:b=>/\b(unordered_)?map\s*</.test(b)},
-{id:'self',n:'recursion',zh:'自唤',py:'zì huàn',mean:'to call oneself',t:'A move that calls itself: recursion',c:'void down(int n) {\n    if (n == 0) { return; }\n    cout << n << endl;\n    down(n - 1);\n}',say:'Every call gets a room of its own. Whoever calls waits until it is done.',on:(b,o)=>self(b,o).length>0},
-{id:'stop',n:'base case',zh:'止',py:'zhǐ',mean:'to stop',t:'Where it stops: the base case',c:'if (n == 0) { return; }',say:'It stands at the top, and every call has to come closer to it.',on:(b,o)=>inSelf(b,o,(x,n)=>{for(const m of x.matchAll(/\bif\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(k[0].length,j-1)}else t=r.split(';')[0]+';';if(/\breturn\b/.test(t)&&!new RegExp(`\\b${n}\\s*\\(`).test(t))return true}return false})},
+{id:'self',from:2,n:'recursion',zh:'自唤',py:'zì huàn',mean:'to call oneself',t:'A move that calls itself: recursion',c:'void down(int n) {\n    if (n == 0) { return; }\n    cout << n << endl;\n    down(n - 1);\n}',say:'Every call gets a room of its own. Whoever calls waits until it is done.',on:(b,o)=>self(b,o).length>0},
+{id:'stop',from:2,n:'base case',zh:'止',py:'zhǐ',mean:'to stop',t:'Where it stops: the base case',c:'if (n == 0) { return; }',say:'It stands at the top, and every call has to come closer to it.',on:(b,o)=>inSelf(b,o,(x,n)=>{for(const m of x.matchAll(/\bif\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(k[0].length,j-1)}else t=r.split(';')[0]+';';if(/\breturn\b/.test(t)&&!new RegExp(`\\b${n}\\s*\\(`).test(t))return true}return false})},
 {id:'fork',ch:[4],n:'fork',zh:'岔',py:'chà',mean:'a fork in the road',t:'A fork is two calls: the decision tree',c:'walk(forks - 1, path + "L");\nwalk(forks - 1, path + "R");',say:'The first call goes all the way to the end and comes back. Only then does the second one start.',on:(b,o)=>o?.info&&!o.endless&&o.count?.calls>2?o.tree.nodes.some(n=>n.id&&n.kids.length>1):inSelf(b,o,(x,n)=>(x.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>1||new RegExp(`\\b(for|while)\\s*\\([\\s\\S]*\\b${n}\\s*\\(`).test(x))},
 {id:'undo',ch:[4],n:'undo',zh:'返',py:'fǎn',mean:'to go back',t:'Choose, explore, undo',c:'path += turn;\nwalk(forks - 1, path);\npath.pop_back();',say:'Everybody shares one slip. If you write on it, you wipe it off again.',on:(b,o)=>inSelf(b,o,(x,n)=>new RegExp(`\\b${n}\\s*\\([^;]*;[^}]*(pop_back|erase|swap)\\s*\\(`).test(x))},
 {id:'prune',ch:[4],n:'turn back',zh:'听',py:'tīng',mean:'to listen',t:'Turning back early',c:'if (forks == 0 || hedge(path)) { return; }',say:'Listen first. If the beginning already sounds wrong, turn back. No end can save it.',on:(b,o)=>inSelf(b,o,x=>/\bif\s*\([^{;]*\|\|[^{;]*\)\s*\{?\s*return\b/.test(x)||/\bif\s*\(\s*(hedge|sheep)\s*\(/.test(x))},
@@ -3708,7 +3743,9 @@ const PENTA=[262,294,330,392,440,523,587,659];
    begin(seed or null)  opts() what goes along to Run  sig() what stands where, as a word; sig0(seed) the same for the beginning of an idea
    has(o) can this run be shown there?  ready(o) look at a new run once  raw(b) how long a step takes  sound(b)  count(o,last,home,b) the words at the upper right
    num(kind,o) the number somebody has guessed  about(o)  same(o,goal)  paint(g,W,H,t,{o,idx,frac,home})  view(name) another picture is shown  say() the line below the picture
-   drop() put down what is in one's hand  hover(null)  forget()  old, tap: words   and only where it is needed: words(o,idx,end)  after(o,base,x)  fx(b)  cut(o)  arg(p)  more */
+   drop() put down what is in one's hand  hover(null)  forget()  old, tap: words   and only where it is needed: words(o,idx,end)  after(o,base,x)  fx(b)  cut(o)  arg(p)  more
+   weigh(guess,o,seed) it judges a guess itself  room how long a run may last  kept(o), hangs(o) what is said when a page is kept  order(d) a dare that is something to look at
+   Two things are there if the page has them: #fin, the button to the end, and #nudge, minus and plus beside the number in which the cursor stands */
 /* ---- where we are ---- */
 let seed=null,kind='turn',cur=null,last=null,base='',ran='',view='pic',spark=null;
 let idx=0,frac=1,playing=false,stopAt=-1,verdict=null,judged=false,lost=null;
@@ -3722,7 +3759,7 @@ function ink(){
   const s=src.value,L=s.split('\n'),B=ran?ran.split('\n'):null,html=paintCode(s).split('\n'),fresh=B?changed(B,L):new Set();
   $('hue').innerHTML=html.map((h,i)=>{const n=i+1,c=[lit.has(n)&&s===seedCode()?'look':'',n===nowLn?'now':'',waits.has(n)&&n!==nowLn?'wait':'',n===bad?'bad':''].filter(Boolean).join(' ');return`<span class="${c}">${h||' '}</span>`}).join('');
   $('gut').innerHTML=L.map((_,i)=>`<span class="${fresh.has(i)?'new':''}">${i+1}</span>`).join('');
-  const h=Math.max(6,L.length);src.parentElement.style.setProperty('--n',h);let w=0;for(const l of L)w=Math.max(w,l.length);src.parentElement.style.setProperty('--c',w+2)}
+  const h=Math.max(6,L.length);src.parentElement.style.setProperty('--n',h);$('pen').style.setProperty('--m',h);let w=0;for(const l of L)w=Math.max(w,l.length);src.parentElement.style.setProperty('--c',w+2)}
 // which lines are not the same as when the page was carried out the last time
 function changed(a,b){let i=0,j=a.length-1,k=b.length-1;while(i<=j&&i<=k&&a[i]===b[i])i++;while(j>=i&&k>=i&&a[j]===b[k]){j--;k--}const o=new Set();const had=new Set(a.slice(i,j+1));for(let n=i;n<=k;n++)if(b[n].trim()&&!had.has(b[n]))o.add(n);return o}
 const seedCode=()=>seed?seed.code:null;
@@ -3737,7 +3774,7 @@ src.addEventListener('keydown',e=>{
   leave=false});
 src.addEventListener('blur',()=>leave=false);
 function typed(){
-  if(playing)halt();bad=nowLn=0;waits=new Set();$('slip').hidden=true;verdict=null;kept.src[seed?seed.id:'own']=src.value;keep();stale();ink();ears();shelf();P.say();$('said').hidden=true;
+  if(playing)halt();bad=nowLn=0;waits=new Set();$('slip').hidden=true;verdict=null;kept.src[seed?seed.id:'own']=src.value;keep();stale();ink();ears();shelf();P.say();$('said').hidden=true;dial();
   if(seed)quick(seed.qb[1]);else if(ran!==src.value&&(quickOwn.at!==ran||!src.value.trim())){quickOwn.at=ran;quickOwn()}$('go').textContent=label();roomy();
   // the picture belongs to a page. When the page is another one, it says so
   if(cur&&src.value!==cur.src)offer('You changed the page. The picture still shows the old one.');else if(cur&&asking){asking=false;if(cur.beats[idx])caption(cur.beats[idx])}}
@@ -3746,9 +3783,18 @@ function stale(){if(judged){judged=false;$('guess').value=''}}
 let asking=false;function offer(t,w='Try it'){asking=true;$('cap').innerHTML=`<span class="fx">${t} <button class="link" id="goo">${w}</button></span>`;$('goo').onclick=()=>$('go').click()}
 src.addEventListener('input',typed);
 const slid=()=>{$('gut').style.transform=`translateY(${-$('field').scrollTop}px)`};$('field').addEventListener('scroll',slid);
+/* minus and plus beside a number: every click carries the whole page out at once, and one sees what this number does.
+   In an idea they are only there after the first try, because there one guesses first */
+const nudge=$('nudge');let num=null;
+function dial(){if(!nudge)return;num=null;const p=src.selectionStart,s=src.value;if(document.activeElement===src&&p===src.selectionEnd&&!playing&&(!seed||cur&&cur.src!==seed.code)){const a=s.lastIndexOf('\n',p-1)+1,z=s.indexOf('\n',p)<0?s.length:s.indexOf('\n',p),l=Run.blank(s).slice(a,z);
+    for(const m of l.matchAll(/(?<![\w.])\d{1,5}(?![\w.])/g)){const neg=/(?:^|[=(<>,;*\/%+])\s*-$/.test(l.slice(0,m.index));if(p-a>=m.index-(neg?1:0)&&p-a<=m.index+m[0].length){num={a:a+m.index-(neg?1:0),b:a+m.index+m[0].length,v:(neg?-1:1)*+m[0]};const n=s.slice(0,a).split('\n').length-1;nudge.style.top=n*lineH()+8+'px';nudge.style.left=`calc(12px + ${l.length+1.5}ch)`;break}}}
+  nudge.hidden=!num}
+function turn(d){dial();if(!num)return;const t=String(num.v+d);src.setSelectionRange(num.a,num.b);if(!document.execCommand('insertText',false,t))src.setRangeText(t,num.a,num.b,'end');src.setSelectionRange(num.a+t.length,num.a+t.length);typed();run({silent:true,mine:true,turn:true});dial();const f=$('field'),r=nudge.offsetLeft+nudge.offsetWidth+6-f.clientWidth;if(r>f.scrollLeft)f.scrollLeft=r}
+if(nudge){let h=0;const off=()=>{clearTimeout(h);h=0};nudge.addEventListener('pointerdown',e=>{const d=+e.target.closest('[data-d]')?.dataset.d;if(!d)return;e.preventDefault();turn(d);const again=()=>{turn(d);h=setTimeout(again,150)};off();h=setTimeout(again,480)});for(const n of['pointerup','pointercancel','pointerleave'])nudge.addEventListener(n,off);nudge.addEventListener('mousedown',e=>e.preventDefault());
+  nudge.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();src.focus();turn(+e.target.dataset.d)});for(const n of['keyup','click','focus','blur'])src.addEventListener(n,()=>setTimeout(dial));}
 const ears=()=>{$('typed').hidden=!/\bcin\b/.test(Run.blank(src.value))};
 const hasSelf=()=>/\bwalk\s*\(/.test(src.value);
-const label=()=>src.value===ran?'Watch it again':'Try it';
+const label=()=>$('fin')&&playing&&src.value===cur?.src?'Show me the end':src.value===ran?'Watch it again':'Try it';
 
 /* ================= five ways to begin ================= */
 function kinds(){
@@ -3770,7 +3816,7 @@ const lineH=()=>parseFloat(getComputedStyle(src).lineHeight)||22;
 function todo(){
   const s=seed;if(!s)return;const l=Seeds.LIST.filter(x=>x.q===s.q),i=l.indexOf(s);
   $('todo').innerHTML=`<p class="why">${esc(Seeds.KINDS.find(k=>k.id===s.q).tip)}</p><p>${code(s.todo)}</p><p class="more"><button class="link" id="wayb">Show me one way</button><button class="link" id="other">Another idea (${i+1} of ${l.length})</button></p><pre id="way" hidden></pre>`;
-  $('wayb').onclick=()=>{const w=$('way');w.hidden=!w.hidden;w.innerHTML=(s.where?'':`<i>${litSay(s)}</i>\n`)+esc(s.way);$('wayb').textContent=w.hidden?'Show me one way':'Hide it again'};
+  $('wayb').onclick=()=>{const w=$('way');w.hidden=!w.hidden;w.innerHTML=(s.where?'':`<i>${s.gone||litSay(s)}</i>\n`)+esc(s.way);$('wayb').textContent=w.hidden?'Show me one way':'Hide it again'};
   $('other').onclick=()=>begin(l[(i+1)%l.length])}
 /* what Quickbrush says beside the page: a guess, or only something */
 function quick(t,guess=true){$('qb').innerHTML=code(t);$('qbt').textContent=guess?'Master Quickbrush guesses':'Master Quickbrush'}
@@ -3778,16 +3824,18 @@ const HISGUESS=['7. It is 7 more often than you would think.','10. A number that
 const quickOwn=()=>src.value.trim()?quick(HISGUESS[(hg=(hg+1)%HISGUESS.length)]):quick('An empty page? Shall I write something on it? No? Really not?',false);
 /* a page of one's own */
 function own(which,note,world){
-  seed=null;spark=null;lost=null;judged=false;P.drop();$('back0').textContent='Empty this page';$('ahalab').innerHTML=note?`You wrote: <i>${esc(note)}</i>`:KEEPIT;
+  seed=null;spark=null;lost=null;judged=false;P.drop();$('back0').textContent='Empty this page';$('ahalab').innerHTML=note?`You wrote: <i>${esc(note)}</i>`:KEEPIT;if(note&&P.hangs)offLine(which,note,world);
   kind='own';kept.seed='own';keep();P.begin(world||null);lit=new Set();kinds();document.body.classList.add('blank');
   $('title').textContent='What do you want to know?';$('askfor').textContent=Seeds.ASK||'What comes out first?';$('line').value='';
   const w0=which??kept.src.own??'',from=w0.trim()?[...Seeds.PAGES,...mineToo(),...kept.pages.map(p=>({name:p.t,code:p.src}))].find(p=>p.code===w0)?.name:'';
   const mine=kept.pages.map((p,i)=>`<option value="k${i}">${esc(p.t)}</option>`).join(''),told=mineToo().map((p,i)=>`<option value="s${i}">${esc(p.name)}</option>`).join('');
   $('todo').innerHTML=`<p>Write whatever you like. Master Quickbrush does it, line by line, and you watch.</p><p class="more"><label>Start from <select id="from"><option value="now">${esc(from||'Choose a page')}</option><option value="new">an empty page</option><optgroup label="From this chapter">${Seeds.PAGES.map((p,i)=>`<option value="p${i}">${esc(p.name)}</option>`).join('')}</optgroup>${told?`<optgroup label="Written by you, in the story">${told}</optgroup>`:''}${mine?`<optgroup label="Pages you kept">${mine}</optgroup>`:''}</select></label><button class="link" id="sparkb">I have no idea. Give me two moves</button></p><p id="spark" hidden></p>`;
   $('from').onchange=e=>{const v=e.target.value;e.target.value='now';if(v==='now')return;const p=v==='new'?null:(v[0]==='p'?Seeds.PAGES:v[0]==='s'?mineToo():kept.pages)[+v.slice(1)],was=src.value;own(p?p.code??p.src:'',p?.t,p?.world);if(was.trim()&&was!==src.value&&!known(was))gone(was,'Your page from before is put away.');if(!touch())src.focus()};
-  $('sparkb').onclick=()=>{const l=Seeds.SPARKS;spark=l[(l.indexOf(spark)+1)%l.length];const c=spark.m.map(id=>Cards.find(c=>c.id===id).n);$('spark').hidden=false;$('spark').innerHTML=`<b>${esc(c[0])} + ${esc(c[1])}.</b> ${code(spark.t)}`;$('sparkb').textContent='Give me two others';shelf();pluck(PENTA[4]);pluck(PENTA[6],.09)};
+  $('sparkb').onclick=()=>{const l=Seeds.SPARKS;spark=l[(l.indexOf(spark)+1)%l.length];const c=spark.m.map(id=>Cards.find(c=>c.id===id).n);$('spark').hidden=false;$('spark').innerHTML=`<b>${esc(c[0])} + ${esc(c[1])}.</b> ${code(spark.t)}`;$('sparkb').textContent='Give me two more';shelf();pluck(PENTA[4]);pluck(PENTA[6],.09)};
   cur=last=null;ran='';src.value=which??kept.src.own??'';$('guess').value='';quickOwn();$('field').scrollTop=$('field').scrollLeft=0;
   if(src.value.trim())run({silent:true});else idle();typed();$('go').textContent='Try it';strip()}
+// a cloth that hangs there by mistake can be taken down again
+function offLine(s,t,world){const b=document.createElement('button');b.className='link';b.textContent=P.hung1(s)?'Take it down':'Do not keep it';$('ahalab').append(' ',b);b.onclick=()=>{const i=kept.pages.findIndex(p=>p.src===s);if(i<0)return;const p=kept.pages[i];kept.pages.splice(i,1);keep();const a=$('ahalab');a.innerHTML=`${P.hung1(s)?'It is off the line, and':'It is not kept anymore, and'} the page is still here. `;const c=document.createElement('button');c.className='link';c.textContent=P.hung1(s)?'Hang it up again':'Keep it after all';a.append(c);c.onclick=()=>{kept.pages.splice(i,0,p);keep();own(s,t,world)}}}
 const KEEPIT='Did you find something out? Write one line and press Enter, and the page is kept with it.';
 // what he wrote in the story himself. There it was one move in the middle of a scene; here it gets the lines around it that make it run by itself. A page that does not run is not offered
 let own_=null;const mineToo=()=>own_??=(Seeds.OWN||[]).flatMap(o=>{const s=IN?.own?.[o.k];if(typeof s!=='string'||!s.trim()||s.length>6000)return[];try{const code=o.page(s.replace(/\s+$/,''));return code&&Run.go(code,P.opts(o.world||{})).ok?[{name:o.name,code,world:o.world}]:[]}catch(e){return[]}});
@@ -3798,19 +3846,19 @@ function gone(was,t){lost=was;const w0=P.world;$('slip').hidden=false;$('slip').
 function idle(){cur=null;idx=0;setView('pic');$('count').textContent='';$('cap').innerHTML='Nothing has happened yet.';$('rows').hidden=true;$('was').innerHTML=$('now').innerHTML='<i>nothing yet</i>';$('bead').max=1;$('bead').value=0;asking=false;dare();draw()}
 
 /* ================= carrying it out ================= */
-function run({silent=false,mine=false,stay=false}={}){
+function run({silent=false,mine=false,stay=false,turn=false}={}){
   const o=Run.go(src.value,{typed:$('ear').value,...P.opts()}),before=cur;bad=0;$('slip').hidden=true;
   if(!o.ok&&!o.beats.some(b=>b.k!=='slip')&&!o.cut){if(silent&&!mine){idle();return}bad=o.err.line;slip(o.err);ink();asking=false;$('cap').innerHTML=`<span class="fx">He cannot read this page yet.${cur&&P.has(cur)?P.old:''}</span>`;if(!silent)pluck(140,0,.3,.06,'sawtooth');return}
   if(o.ok&&!o.beats.length){if(silent&&!mine){idle();return}idle();$('slip').hidden=false;$('slip').className='calm';$('slip').innerHTML=code(uncalled(src.value));return}
   if(before&&(before.src!==o.src||before.typed!==$('ear').value||before.sig!==P.sig()))last=before;o.typed=$('ear').value;o.sig=P.sig();o.world=P.opts();cur=o;asking=false;ran=o.src;P.forget();P.ready(o);
-  const pic=P.has(o);setView(pic?(stay&&view==='more'?'more':view==='jars'&&!silent&&last&&P.has(last)?'jars':'pic'):'jars');$('tpic').hidden=!pic;if($('tmore'))$('tmore').hidden=!pic;
+  const pic=P.has(o);setView(pic?(stay&&view==='more'?'more':view==='jars'&&!silent&&last&&P.has(last)?'jars':'pic'):'jars');$('tpic').hidden=!pic;if($('tmore'))$('tmore').hidden=!pic&&!P.more?.always;
   $('bead').max=Math.max(1,o.beats.length-1);
   verdict=null;$('said').hidden=true;stopAt=-1;
   // the lines below the picture get their height once, for the whole run, so that the picture stays as large as it is
   $('was').style.height=$('now').style.height='';idx=o.beats.length-1;voices(true);for(const e of[$('was'),$('now')])e.style.height=e.offsetHeight+'px';
-  if(silent){idx=o.beats.length-1;frac=1;show();$('cap').innerHTML=stay?'<span class="fx">The same page, and now they stand in another way. <button class="link" id="see">Watch him</button></span>':mine?'<span class="fx">This is your page, the way you left it. <button class="link" id="see">Watch him</button></span>':P.has(o)||o.beats.length>1?'<span class="fx"><button class="link" id="see">Watch him</button> once, then '+(seed?.where?`change ${esc(seed.where)}`:'change a line')+'.</span>':'';if($('see'))$('see').onclick=()=>{if(stay)setView('pic');idx=0;frac=0;play();reveal()};voices(true);draw();P.say();if(stay)$('go').textContent=label();dare();return}
+  if(silent){idx=o.beats.length-1;frac=1;show();$('cap').innerHTML=turn?'<span class="fx">The whole cloth, at once. <button class="link" id="see">Watch him weave it</button></span>':stay?'<span class="fx">The same page, and now they stand in another way. <button class="link" id="see">Watch him</button></span>':mine?'<span class="fx">This is your page, the way you left it. <button class="link" id="see">Watch him</button></span>':P.has(o)||o.beats.length>1?'<span class="fx"><button class="link" id="see">Watch him</button> once, then '+(seed?.where?`change ${esc(seed.where)}`:'change a line')+'.</span>':'';if($('see'))$('see').onclick=()=>{if(stay)setView('pic');idx=0;frac=0;play();reveal()};voices(true);draw();P.say();if(stay)$('go').textContent=label();if(turn){$('go').textContent=label();const h=parseFloat($('slot').style.minHeight)||0;o.turned=true;keepRoom(o,null);$('slot').style.minHeight=Math.max(h,parseFloat($('slot').style.minHeight)||0)+'px';if(o.close)sayEnd(o.close);dares();return}dare();return}
   // was the guess right?
-  const g=$('guess').value;judged=true;if(g.trim()){verdict=weigh(g,o);if(verdict&&!verdict.ok&&!verdict.num){stopAt=o.beats.findIndex(b=>b.out>verdict.at);if(stopAt<0)stopAt=o.beats.length-1}}
+  const g=$('guess').value;judged=true;o.none='';if(g.trim()){verdict=weigh(g,o);if(verdict?.none){o.none=verdict.none;verdict=null}if(verdict&&!verdict.ok&&!verdict.num){stopAt=o.beats.findIndex(b=>b.out>verdict.at);if(stopAt<0)stopAt=o.beats.length-1}}
   $('ahalab').innerHTML=seed?SURPRISE:KEEPIT;face2(false);keepRoom(o,verdict);$('go').textContent=label();P.say();idx=0;frac=0;play();reveal()}
 // on a small window the picture is below the page: bring it into view whenever something is about to be watched
 function reveal(){const r=$('tabs').getBoundingClientRect(),b=$('cap').getBoundingClientRect().bottom;if(r.top<0||b>innerHeight)slide(Math.min(r.top-6,Math.max(b-innerHeight+8,innerHeight<900?r.top-6:0)))}
@@ -3820,15 +3868,15 @@ const n1=(n,w)=>`${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
 const lastWord=(g,o)=>{const w=o.out.trim().split(/\s+/),x=g.trim().split(/[\s,]+/).at(-1),y=w.at(-1);return x===y?{ok:true,last:true}:{ok:false,last:true,want:x,got:y||null,at:o.out.replace(/\s+$/,'').length-1}};
 /* a guess: a number of ends or lines where that was the question, a word, the last word, or "he never stops" */
 function weigh(g,o){
-  if(/\b(never|forever|for ever|endless(ly)?|infinit\w*|always|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};
-  const n=/^[~\s]*(\d[\d,. ]*)\s*(ends?|tunes?|lines?|times?|questions?|pebbles?|people)?\W*$/i.exec(g);const by=seed?seed.count:o.asks?Seeds.COUNT:'';if(by&&n){const real=P.num(by,o),x=+n[1].replace(/\D/g,'');return{ok:x===real,num:true,want:x.toLocaleString('en-US'),got:real.toLocaleString('en-US')}}
+  if(/\b(never|forever|for ever|endless(ly)?|infinit\w*|always|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};if(P.weigh)return P.weigh(g,o,seed);
+  const n=/^[~\s]*(\d[\d,. ]*)\s*(ends?|tunes?|lines?|times?|questions?|pebbles?|people|stitch(?:es)?|rows?|colou?rs?|signs?|waves?|blossoms?|#|\*)?\W*$/i.exec(g);const by=seed?seed.count:o.asks?Seeds.COUNT:'';if(by&&n){const real=P.num(by,o),x=+n[1].replace(/\D/g,'');return{ok:x===real,num:true,want:x.toLocaleString('en-US'),got:real.toLocaleString('en-US')}}
   return seed?.askLast?lastWord(g,o):Run.compare(g,o)}
 // a page that does nothing at all: most of the time a move is written down, and nobody calls it
 function uncalled(s){const b=Run.blank(s),m=[...b.matchAll(/\b(?:void|bool|int|double|char|string|>)\s*&?\s+(\w+)\s*\(([^;{}]*)\)\s*\{/g)].filter(m=>m[1]!=='main').at(-1);if(!m)return'He has done everything that is on this page. It was nothing.';
   const eg=m[2].trim()?m[2].split(/,(?![^<]*>)/).map(p=>P.arg?.(p)||(/&|</.test(p)?null:/string/.test(p)?'"go"':/char/.test(p)?"'a'":/bool/.test(p)?'true':'3')):[];return`\`${m[1]}\` is written down, but nobody has called it. `+(eg.includes(null)?`Make what it wants first, and then call it by its name.`:`Try a line below it: \`${m[1]}(${eg.join(', ')});\``)}
 function slip(e){$('slip').hidden=false;$('slip').className='';$('slip').innerHTML=`<b>Line ${e.line}.</b> ${code(e.msg)}`}
 $('go').onclick=()=>{if(!src.value.trim()){src.focus();$('slip').hidden=false;$('slip').innerHTML='There is nothing on the page yet. One line is enough: <code>cout &lt;&lt; "hello";</code>';return}
-  const g=$('guess').value.trim(),same=seed&&src.value===seed.code&&P.sig()===P.sig0(seed);
+  if($('fin')&&playing&&src.value===cur?.src){finish();return}const g=$('guess').value.trim(),same=seed&&src.value===seed.code&&P.sig()===P.sig0(seed);
   // nothing is changed yet, and somebody has answered the question for the changed page: that is not a wrong guess
   if(same&&g&&!judged){$('slip').hidden=false;$('slip').className='calm';$('slip').innerHTML=`${P.same0||'Your page is still the old one, so he would still walk the old way.'} Look at ${litSay(seed)} first, and then we will see about your <code>${esc(g)}</code>.`;for(const e of $('hue').querySelectorAll('.look')){e.classList.remove('wink');void e.offsetWidth;e.classList.add('wink')}if(seed.where){P.wink?.();return}const f=$('field'),y=(seed.lit[0]-1)*lineH();if(y<f.scrollTop||y>f.scrollTop+f.clientHeight-30)f.scrollTop=Math.max(0,y-f.clientHeight*.4);{const b=$('pen').getBoundingClientRect();if(b.top<0)slide(b.top-60)}return}
   if(src.value===ran&&cur&&(judged||!g)&&cur.typed===$('ear').value&&cur.sig===P.sig()){if(same)quick('You have not changed anything yet. I like that. That way I am right.',false);verdict=null;$('slip').hidden=true;idx=0;frac=0;stopAt=-1;judged=true;$('go').textContent=label();play();reveal();return}run()};
@@ -3837,17 +3885,19 @@ $('take').onclick=async()=>{const t=Run.cover(src.value,P.opts());let ok=false;t
 
 /* ================= watching ================= */
 /* how long every step takes. The first few seconds one can read along. If the page is long, he then gets quicker and quicker, so that nobody has to sit there for ten minutes */
-const ROOM=[[1.6,40000,150000],[1,11000,32000],[.38,11000,32000]];
-function pace(o){const[m,warm,most]=ROOM[kept.pace],k=kept.pace+(view==='jars'?'j':'p');if(o.pk===k)return o.pf;const r=o.beats.map(raw),A=r.reduce((a,b)=>a+b,0),soft=6000,to=f=>{let c=0,sum=0;for(let i=0;i<r.length;i++){const q=c<=warm?1:Math.max(f,Math.exp((warm-c)/soft));sum+=r[i]*q;c+=r[i];if(to.out)to.out[i]=Math.max(1,r[i]*q*m),to.rate[i]=q}return sum};
-  let f=1;if(A>most){let a=0,b=1;for(let i=0;i<22;i++){f=(a+b)/2;if(to(f)>most)b=f;else a=f}}to.out=new Float64Array(r.length);to.rate=new Float64Array(r.length);to(f);o.pk=k;o.pf=to.out;o.pr=to.rate;return o.pf}
+const ROOM=P0=>P0.room||[[1.6,40000,150000],[1,11000,32000],[.38,11000,32000]];
+function pace(o){const[m,warm,most]=ROOM(P)[kept.pace],s0=Math.min(o.from0||0,o.beats.length-1),k=kept.pace+(view==='jars'?'j':'p');if(o.pk===k)return o.pf;const r=o.beats.map(raw),A=r.reduce((a,b,i)=>i<s0?a:a+b,0),soft=6000,to=f=>{let c=0,sum=0;for(let i=s0;i<r.length;i++){const q=c<=warm?1:Math.max(f,Math.exp((warm-c)/soft));sum+=r[i]*q;c+=r[i];if(to.out)to.out[i]=Math.max(P.room?.15:1,r[i]*q*m),to.rate[i]=q}return sum};
+  let f=1;if(A>most){let a=0,b=1;for(let i=0;i<22;i++){f=(a+b)/2;if(to(f)>most)b=f;else a=f}}to.out=Float64Array.from(r);to.rate=new Float64Array(r.length).fill(1);to(f);o.pk=k;o.pf=to.out;o.pr=to.rate;return o.pf}
 const span=()=>pace(cur)[idx]??100,rate=()=>{pace(cur);return cur.pr[idx]??1};
 const raw=b=>view==='jars'?(b.k==='slip'?900:b.k==='ask'?430:560):P.raw(b);
 let t0=0;
-function play(){if(!cur||!cur.beats.length)return;if(!$('said').hidden){$('said').hidden=true;verdict=null}if(idx>=cur.beats.length-1&&frac>=1){idx=0;frac=0}cur.pk=null;capAt=0;playing=true;t0=performance.now();$('pp').textContent='Pause';$('pp').setAttribute('aria-label','Pause');show();tick()}
-function halt(){playing=false;$('pp').textContent='Play';$('pp').setAttribute('aria-label','Play')}
+function play(){if(!cur||!cur.beats.length)return;if(!$('said').hidden){$('said').hidden=true;verdict=null}if(idx>=cur.beats.length-1&&frac>=1){idx=0;frac=0}cur.pk=null;cur.from0=idx;capAt=0;playing=true;t0=performance.now();if($('fin'))$('go').textContent=label();$('pp').textContent='Pause';$('pp').setAttribute('aria-label','Pause');show();tick()}
+function halt(){playing=false;if($('fin')&&cur)$('go').textContent=label();$('pp').textContent='Play';$('pp').setAttribute('aria-label','Play')}
 $('pp').onclick=()=>{if(playing)halt();else if(!cur||!cur.beats.length||src.value!==cur.src||cur.sig!==P.sig()||cur.typed!==$('ear').value)$('go').click();else play()};
 $('next').onclick=()=>{if(!cur)return;halt();if(idx<cur.beats.length-1){idx++;frac=0;glide()}else frac=1;show();arrived()};
 $('prev').onclick=()=>{if(!cur)return;halt();idx=Math.max(0,idx-1);frac=1;show();draw()};
+// whoever has seen enough
+function finish(){if(!cur||!cur.beats.length)return;halt();idx=cur.beats.length-1;frac=1;stopAt=-1;show();draw();arrived()}if($('fin'))$('fin').onclick=finish;
 $('bead').oninput=e=>{if(!cur)return;halt();idx=+e.target.value;frac=1;show();draw();arrived()};
 // at the end, no matter how: what there is to say about this page is said then, once
 const arrived=()=>{if(cur&&idx>=cur.beats.length-1&&!cur.over&&src.value===cur.src&&cur.sig===P.sig()&&$('said').hidden)done()};
@@ -3867,7 +3917,7 @@ function note(b){if(quiet()||rate()<.25)return;if(b.said&&b.said.trim()){const w
 function show(){
   const o=cur;if(!o)return;const b=o.beats[idx];if(!b){voices(true);return}
   $('bead').value=idx;const room=b.k==='back'&&frac>=1&&b.after?b.after:b.room;asking=false;nowLn=b.ln&&src.value===o.src?b.ln:0;waits=new Set();if(src.value===o.src)for(let r=room?.up;r;r=r.up)if(r.ln)waits.add(r.ln);if(b.k==='call'&&b.room.up)waits.delete(b.ln);
-  if(b.k==='slip'){bad=nowLn;slip(o.err)}else{if(bad){bad=0;$('slip').hidden=true}}
+  if(b.k==='slip'){bad=nowLn;slip(o.err)}else if(src.value===o.src){if(bad){bad=0;$('slip').hidden=true}}
   if(!playing||span()>18||idx%4===0)ink();roomy();follow();caption(b);voices();counted();if(view==='jars'){Jars.draw($('jars'),room,idx>=o.beats.length-1,P.look?.(o,room));trail(room)}}
 // while he walks, one counts along. How many it is in the end one learns when he is home
 const home=()=>cur&&idx>=cur.beats.length-1&&frac>=1;
@@ -3920,25 +3970,26 @@ function voices(all){
   if(P.lab){const l=P.lab(!!W||!!last&&!!P.words?.(last,0,true));for(const[e,t]of[[$('voice').children[0],l[0]],[$('voice').children[2],l[1]]])if(e.firstChild.data!==t)e.firstChild.data=t}
   $('was').innerHTML=V?row(V,(x,i)=>end&&F?.was.has(i)?'gone':'')+(end&&F?.was.size&&V.length>1?'<i class="leg">crossed out: gone</i>':''):'<i>nothing to compare with yet</i>';const w=$('now');w.innerHTML=row(L,(x,i)=>F?.now.has(i)?'dif':'')+(end&&F?.now.size&&L.length>1?'<i class="leg">red: new</i>':'');$('voice').classList.toggle('first',!V);w.scrollTop=end&&!playing?0:1e5}
 $('rows').onclick=()=>{kept.rows=!kept.rows;keep();for(const e of[$('was'),$('now')])e.style.height='';voices(true);for(const e of[$('was'),$('now')])e.style.height=e.offsetHeight+'px';voices();if(view!=='jars'){P.forget(true);draw()}};
-const his=()=>{const o=cur;return seed?seed.count||seed.askLast?weigh(seed.qb[0],o):Run.compare(seed.qb[0],o):/^\d+\. /.test($('qb').textContent)?weigh(/^\d+/.exec($('qb').textContent)[0],o):null};
+const his=()=>{const o=cur;if(P.weigh){const t=seed?seed.qb[0]:/^[\d,]+(?=\. )/.exec($('qb').textContent)?.[0];return t?P.weigh(t,o,seed):null}return seed?seed.count||seed.askLast?weigh(seed.qb[0],o):Run.compare(seed.qb[0],o):/^\d+\. /.test($('qb').textContent)?weigh(/^\d+/.exec($('qb').textContent)[0],o):null};
 const turnsOf=l=>{let i=-1;return()=>l[i=(i+1)%l.length]};
 const seen=turnsOf(['Master Quickbrush did not, and he was the one walking.','He says he was just about to say that.','He would like to know how you do it.','He asks you not to tell anybody.']);
 const both=turnsOf(['So did Master Quickbrush, and he is very surprised.','Master Quickbrush said the same. He calls it teamwork.']);
+const SAME='That was his guess, too. He would rather not talk about it. ';
 const amazed=turnsOf(['He is as surprised as you are.','His own guess was wrong, too.','He had bet on something else as well.']);
 // he has just said something else than one had thought: he stops right there
 function judge(){
   const v=verdict;if(!v||v.ok)return;const e=$('said'),q=his(),w=`<code>${esc(v.want)}</code>`,g=v.got===null?null:`<code>${esc(v.got)}</code>`;
-  const s=g?`${v.i&&!v.last?'Up to here you were right. Then you':'You'} said ${w}, and he said ${g}.`:v.i?`Up to here you were right. Then you said ${w}, and nothing more came out.`:`You said ${w}, and he said nothing at all.`;
+  const s=v.say||(g?`${v.i&&!v.last?'Up to here you were right. Then you':'You'} said ${w}, and he said ${g}.`:v.i?`Up to here you were right. Then you said ${w}, and nothing more came out.`:`You said ${w}, and he said nothing at all.`);
   asking=true;$('cap').innerHTML=`<span class="fx">${s}</span>`;
-  e.innerHTML=`${!q?'':q.ok?'His own guess was right, for once. He would like that in writing. ':amazed()+' '}Press <b>&#8249;</b> and see how he got there. <button class="link" id="on">Go on</button>`;show1(e);$('on').onclick=()=>{verdict=null;e.hidden=true;if(home())done();else play()}}
+  e.innerHTML=`${!q?'':q.ok?'His own guess was right, for once. He would like that in writing. ':q.want===v.want?SAME:amazed()+' '}${v.say&&idx<6?'':'Press <b>&#8249;</b> and see how he got there. '}<button class="link" id="on">Go on</button>`;show1(e);$('on').onclick=()=>{verdict=null;e.hidden=true;if(home())done();else play()}}
 function show1(e){e.hidden=false;const b=e.getBoundingClientRect().bottom-innerHeight+10;if(b>0)slide(Math.min(b,$('tabs').getBoundingClientRect().top-4))}
 /* he is home: what to say now depends on what really came out, never only on the idea one began with */
 const about=o=>{const bare=Run.blank(o.src);return{o,bare,lines:o.lines.length,words:o.out.trim().split(/\s+/),moved:o.sig!==P.sig0(seed),there:o.sig===P.sig0({...seed,...seed.goal}),asks:n=>new RegExp(`\\b${n}\\s*\\(`).test(bare),same:o.out===plain(seed).base.out,...P.about(o)}};
 const plain=s=>{if(!s.known){const p=P.opts(s),q=s.goal?P.opts({...s,...s.goal}):p;s.known={base:Run.go(s.code,p),goal:Run.go(s.test,q)}}return s.known};
 function after(o){
-  o.tell=null;o.odd=false;if(!seed)return o.right?'If you want to keep this page, write one line and press Enter.':KEEPIT;const{base,goal}=plain(seed),x=about(o);
+  o.tell=o.more=null;o.odd=false;if(!seed)return o.right?'If you want to keep this page, write one line and press Enter.':KEEPIT;const{base,goal}=plain(seed),x=about(o);
   if(o.src===seed.code&&!x.moved)return`That was the page as it is. Now it is your turn: look at ${litSay(seed)}.`;
-  if(x.there&&o.out===goal.out&&P.same(o,goal)&&(!seed.only||seed.only(x))){o.tell=seed.tell;return seed.then}
+  if(x.there&&o.out===goal.out&&P.same(o,goal)&&(!seed.only||seed.only(x))){o.tell=seed.tell;o.more=seed.more;return seed.then}
   for(const[f,s,t]of seed.next||[])if(f(x)){const w=typeof s==='function'?s(x):s;if(w){o.tell=t;o.odd=/\?$/.test(w);return w}break}
   o.odd=true;return P.after?.(o,base,x)||neutral(o,base)}
 function neutral(o,b){
@@ -3950,16 +4001,16 @@ function neutral(o,b){
   return k===n?`${n1(n,'line')}, and ${n===1?'it was':'none of them was'}${n===1?' not':''} there at first.`:`${n.toLocaleString('en-US')} lines, and ${k===1?'one of them is':k.toLocaleString('en-US')+' of them are'} new.`}
 // what is said when he is home. A text that gives an answer has it behind a button: whoever would like to find it out alone does not have to see it
 function closing(o,v){const q=v&&his();let s='',odd=false;
-  if(v?.ok)s=`<b>You saw it coming.</b> ${!q?'':q.ok?both()+' ':seen()+' '}`;
+  if(v?.ok)s=`<b>You saw it coming.</b> ${!q?'':q.ok?both()+' ':seen().replace('walking',P.doing||'walking')+' '}`;
   else if(v?.ever)s='You said that he never stops, and he is home already. ';
   else if(v?.num&&near(v))s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> That is close. `;
-  else if(v?.num)s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> ${q?.ok?'Master Quickbrush was right, for once. ':amazed()+' '}`;
+  else if(v?.num)s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> ${q?.ok?'Master Quickbrush was right, for once. ':q&&q.want===v.want?SAME:amazed()+' '}`;else if(v?.say)s=v.say+' ';if(o.none)s=o.none+' ';
   o.right=!!v?.ok;const w=o.notes?.[0];if(w)return{v,html:s+`<b class="off">Look here.</b> ${code(w.say)}`,odd:true};
   let t=after(o);const tell=o.tell,first=v?.num&&!v.ever?`${v.got}. `:null;if(first&&t.startsWith(first)&&t.length>first.length)t=t.slice(first.length);
   // a bare number: a number of what?
   else if(seed?.count==='asks')t=t.replace(/^([\d,]+)\. /,(m,n)=>`${n} question${n==='1'?'':'s'}. `);
-  return{v,html:s+code(t),tell,odd:o.odd&&!v?.ok}}
-function sayEnd(c){$('ahalab').innerHTML=c.html+(c.tell?' <button class="link" id="tell">Tell me</button>':'');if(c.tell)$('tell').onclick=()=>{const b=$('tell'),e=document.createElement('span');e.className='told';e.innerHTML=code(c.tell);b.replaceWith(e)};face2(c.odd)}
+  return{v,html:s+code(t),tell,more:o.more,odd:o.odd&&!v?.ok}}
+function sayEnd(c){$('ahalab').innerHTML=c.html+(c.tell?' <button class="link" id="tell">Tell me</button>':'')+(c.more?' '+code(c.more):'');if(c.tell)$('tell').onclick=()=>{const b=$('tell'),e=document.createElement('span');e.className='told';e.innerHTML=code(c.tell);b.replaceWith(e)};face2(c.odd)}
 // something came out that nobody had in mind: that is not an "aha", it is a "huh?"
 const face2=odd=>{const b=$('aha').querySelector('.zh');b.dataset.tip=odd?'huh':'aha';b.textContent=odd?'\u54a6\uff1f':'\u554a\uff01'};
 // the room below the picture is as high from the start as it has to be in the end, so that the picture never changes its size while he works
@@ -3969,37 +4020,37 @@ function done(){
   frac=1;const o=cur,v=verdict;o.over=true;if(!o.ok)bad=o.err.line;
   voices(true);counted();show();
   if(!o.ok){if(!v?.ok)judged=false;// the reason stands beside the page. Where that is out of sight, it stands here, too
-    const r=$('slip').getBoundingClientRect(),off=r.top<0||r.bottom>innerHeight,e=$('said'),yes=v?.ok&&(v.ever||v.num)?'<b>You saw it coming.</b> ':'';$('ahalab').innerHTML=yes+(seed&&o.src!==seed.code&&about(o).there&&o.out===plain(seed).goal.out?code(seed.then):yes?'':seed?SURPRISE:KEEPIT);
+    const r=$('slip').getBoundingClientRect(),off=r.top<0||r.bottom>innerHeight,e=$('said'),yes=v?.ok&&(v.ever||v.num)?'<b>You saw it coming.</b> ':v?.still?`You said ${esc(v.want)}. He is still ${P.doing||'at it'}. `:'';{const hit=seed&&o.src!==seed.code&&about(o).there&&o.out===plain(seed).goal.out;if(hit&&seed.tell)sayEnd({html:yes+code(seed.then),tell:seed.tell,odd:true});else $('ahalab').innerHTML=yes+(hit?code(seed.then):yes?'':seed?SURPRISE:KEEPIT)}
     if(off){e.innerHTML=`<b>Line ${o.err.line}.</b> ${code(o.err.msg)} <button class="link" id="toit">Back to the page</button>`;show1(e);$('toit').onclick=toPage}}
   else{
     const c=o.close?.v===v?o.close:closing(o,v);if(v?.ok)[4,5,6,7].forEach((n,i)=>pluck(PENTA[n],i*.08,.7,.05));sayEnd(c)
     const un=P.unseen?.(o);if(un&&view==='pic')$('cap').innerHTML=`<span class="fx">${un}</span>`;
-    else{const tap=P.tapOf?P.tapOf(o):P.tap;if(tap&&(kept.tap||0)<3&&P.has(o)&&!o.cut&&!v){kept.tap=(kept.tap||0)+1;keep();$('cap').innerHTML=`<span class="fx">${tap}</span>`}}}
+    else{const tap=P.tapOf?P.tapOf(o):P.tap;if(tap&&(kept.tap||0)<3&&P.has(o)&&!o.cut&&(!v||P.hint)){kept.tap=(kept.tap||0)+1;keep();$('cap').innerHTML=`<span class="fx">${tap}</span>`}}}
   verdict=null;if(!seed)quick(QB[(qbn=(qbn+1)%QB.length)],false);
   dares()}
 const toPage=()=>slide($('pen').getBoundingClientRect().top-70);$('up').onclick=toPage;
 let qbn=-1;const QB=['I would have done exactly the same, only faster.','Beautiful. What does it do?','I wrote ten pages this morning. None of them did anything.','Interesting. And with a bigger number?','I say it does the same again next time. I always say that.','I had the same idea once. I was four.'];
 /* dares */
-function dares(){const all=Seeds.DARES,mine=cur&&!Seeds.PAGES.some(p=>p.code===cur.src)&&!Seeds.LIST.some(p=>p.code===cur.src),hit=cur&&all.find(d=>!kept.dares.includes(d.id)&&(mine||d.given&&!seed)&&d.ok(cur));if(hit){kept.dares.push(hit.id);keep();$('dare').innerHTML=`<b class="won">${hit.id===shownDare?'Done.':'A dare, and you did it without being asked:'}</b> ${code(hit.t)} Master Quickbrush counted twice, because he did not believe it. <button class="link" id="nd">Another dare</button>`;[0,2,4,7].forEach((n,i)=>pluck(PENTA[n],i*.1,.9,.06));$('nd').onclick=()=>dare();return}
-  const d=all.find(d=>d.id===shownDare),but=d&&(mine||d.given&&!seed)&&cur.ok&&!kept.dares.includes(d.id)&&d.but?.(cur);dare(false,but)}
-let dn=0,shownDare=null;function dare(turn,but){const l=Seeds.DARES.filter(d=>!kept.dares.includes(d.id));if(!l.length){$('dare').textContent='You have done every dare there is. Now make one up yourself.';return}if(turn)dn++;const d=l[dn%l.length];shownDare=d.id;$('dare').innerHTML=`<b>A dare, if you like:</b> ${code(d.t)}${but?` <b class="but">${code(but)}</b>`:''}${l.length>1?' <button class="link" id="nd">Another one</button>':''}`;const b=$('nd');if(b)b.onclick=()=>dare(true)}
+function dares(){const all=Seeds.DARES,mine=cur&&!Seeds.PAGES.some(p=>p.code===cur.src)&&!(seed&&Seeds.LIST.some(p=>p.code===cur.src)),hit=cur&&all.find(d=>!kept.dares.includes(d.id)&&(mine||d.given&&!seed)&&d.ok(cur));if(hit){kept.dares.push(hit.id);keep();$('dare').innerHTML=`<b class="won">${hit.cloth?'An order from Mother Qiu, and it is done.':hit.id===shownDare?'Done:':'A dare, and you did it without being asked:'}</b> ${hit.cloth?'She holds the two side by side and cannot say which one is hers.':`${code(hit.t)} ${code(hit.won?.(cur)||'Master Quickbrush counted twice, because he did not believe it.')}`} <button class="link" id="nd">Another dare</button>`;[0,2,4,7].forEach((n,i)=>pluck(PENTA[n],i*.1,.9,.06));$('nd').onclick=()=>{P.order?.(null);dare()};return}
+  const d=all.find(d=>d.id===shownDare),but=d&&(!Seeds.SHY||!seed||d.cloth)&&(mine||d.given&&!seed)&&cur.ok&&!kept.dares.includes(d.id)&&d.but?.(cur);dare(false,but)}
+let dn=0,shownDare=null;function dare(turn,but){const l=Seeds.DARES.filter(d=>!kept.dares.includes(d.id));if(!l.length){P.order?.(null);$('dare').textContent='You have done every dare there is. Now make one up yourself.';return}if(turn)dn++;const d=l[dn%l.length];shownDare=d.id;if(P.order&&P.hung()&&P.hung()!==d.id)P.order(null);const up=d.cloth&&P.hung?.()===d.id;$('dare').innerHTML=`<b>${d.cloth?'An order from Mother Qiu:':'A dare, if you like:'}</b> ${code(d.t)}${but?` <b class="but">${code(but)}</b>`:''}${d.cloth?` <button class="link" id="order">${up?'Take hers down':'Hang hers beside the loom'}</button>`:''}${l.length>1?' <button class="link" id="nd">Another one</button>':''}`;const b=$('nd');if(b)b.onclick=()=>dare(true);if(d.cloth)$('order').onclick=()=>{P.order(up?null:d);dare();if(!up){setView('pic');const r=$('tabs').getBoundingClientRect();if(r.top<0)slide(r.top-6)}draw()}}
 /* one line for oneself */
-$('line').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const t=e.target.value.trim(),at=kept.pages.findIndex(p=>p.src===src.value);const p={t,src:src.value,...(P.world?{world:P.world}:{})};if(at>=0)kept.pages[at]=p;else kept.pages.unshift(p);kept.pages.length=Math.min(kept.pages.length,40);keep();e.target.value='';$('ahalab').textContent='Written down. You will find this page again under "My own idea", in the list.';pluck(PENTA[3]);pluck(PENTA[5],.1);pluck(PENTA[7],.2,.9);if(kind==='own'){const s=src.value;own(s,t,P.world)}});
+$('line').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const t=e.target.value.trim(),at=kept.pages.findIndex(p=>p.src===src.value);const p={t,src:src.value,...(P.world?{world:P.world}:{}),...(P.save?.(cur)||{})};if(at>=0)kept.pages[at]=p;else kept.pages.unshift(p);kept.pages.length=Math.min(kept.pages.length,40);keep();e.target.value='';$('ahalab').textContent=P.kept?.(cur)||'Written down. You will find this page again under "My own idea", in the list.';pluck(PENTA[3]);pluck(PENTA[5],.1);pluck(PENTA[7],.2,.9);if(kind==='own'){const s=src.value,h=P.hangs?.(cur);own(s,t,P.world);if(h)$('ahalab').firstChild.data=h+' '}});
 
 /* ================= the picture ================= */
-const P=Place({$,esc,code,kept,keep,pluck,PENTA,calm,src,n1:(n,w)=>n1(n,w),home:()=>home(),draw:()=>draw(),show:()=>show(),halt:()=>halt(),tick:()=>tick(),stale:()=>stale(),again:()=>run({silent:true,mine:true,stay:true}),go:()=>$('go').click(),offer:(t,w)=>offer(t,w),setView:v=>setView(v),
+const P=Place({$,esc,code,kept,keep,pluck,PENTA,calm,src,n1:(n,w)=>n1(n,w),home:()=>home(),draw:()=>draw(),show:()=>show(),halt:()=>halt(),tick:()=>tick(),stale:()=>stale(),again:()=>run({silent:true,mine:true,stay:true}),go:()=>$('go').click(),offer:(t,w)=>offer(t,w),setView:v=>setView(v),open:(s,t)=>{setView('pic');own(s,t)},
   seek(i){idx=i;frac=1;show()},words(){voices(true);counted()},rest(){idx=0;frac=1;gliding=0;nowLn=0;waits=new Set();$('bead').value=0;ink()},label(t){$('go').textContent=t},get cur(){return cur},get last(){return last},get idx(){return idx},get frac(){return frac},get playing(){return playing},get seed(){return seed},get view(){return view},get W(){return CW},get H(){return CH}});
 const cv=$('pic'),gx=cv.getContext('2d');let CW=0,CH=0,DPR=1,face=null;
-function fit(){const r=$('view').getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return;DPR=Math.min(2.2,window.devicePixelRatio||1);if(w!==CW||h!==CH||cv.width!==Math.round(w*DPR)){CW=w;CH=h;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);P.forget(true)}}
+function fit(){const e=$('view'),r=e.getBoundingClientRect(),w=P.inner?e.clientWidth:Math.round(r.width),h=P.inner?e.clientHeight:Math.round(r.height);if(!w||!h)return;DPR=Math.min(2.2,window.devicePixelRatio||1);if(w!==CW||h!==CH||cv.width!==Math.round(w*DPR)){CW=w;CH=h;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);P.forget(true)}}
 function draw(t=performance.now()){
   if(view==='jars')return;fit();if(!CW)return;gx.setTransform(DPR,0,0,DPR,0,0);
   try{(view==='more'&&P.more?P.more:P).paint(gx,CW,CH,t/1000,{o:cur&&P.has(cur)?cur:null,idx,frac,home:home()})}catch(e){if(!draw.told){draw.told=1;console.error(e)}}}
 const ease=k=>k<=0?0:k>=1?1:k<.5?2*k*k:1-2*(1-k)*(1-k);
-function setView(v){view=v;cv.hidden=v==='jars';$('jars').hidden=v!=='jars';for(const n of['pic','jars','more'])$('t'+n)?.setAttribute('aria-selected',v===n);document.body.dataset.view=v;P.hover(null);P.view(v);if(v!=='jars')tick()}
+function setView(v){view=v;cv.hidden=v==='jars';$('jars').hidden=v!=='jars';for(const n of['pic','jars','more'])$('t'+n)?.setAttribute('aria-selected',v===n);document.body.dataset.view=v;P.hover(null);P.view(v);counted();if(v!=='jars')tick()}
 for(const n of['pic','jars','more'])if($('t'+n))$('t'+n).onclick=()=>{setView(n);if(cur){cur.pk=null;if(n==='jars')show()}draw()};
 
 /* ================= the cards, and every word that is not English ================= */
-function shelf(){const b=Run.blank(src.value),o=cur&&cur.src===src.value?cur:null;$('moves').innerHTML=Cards.filter(c=>!c.ch||c.ch.includes(Seeds.CH)).map(c=>{let on=false;try{on=c.on(b,o)}catch(e){}return`<button data-c="${c.id}" class="${on?'on':''}${spark?.m.includes(c.id)?' pick':''}"><b lang="zh" class="${c.zh.length>1?'two':''}">${c.zh}</b><span>${esc(c.n)}</span></button>`}).join('')}
+function shelf(){const b=Run.blank(src.value),o=cur&&cur.src===src.value?cur:null;$('moves').innerHTML=Cards.filter(c=>(!c.ch||c.ch.includes(Seeds.CH))&&!(c.from>Seeds.CH)).map(c=>{let on=false;try{on=c.on(b,o)}catch(e){}return`<button data-c="${c.id}" class="${on?'on':''}${spark?.m.includes(c.id)?' pick':''}${c.fresh?' fresh':''}"><b lang="zh" class="${c.zh.length>1?'two':''}">${c.zh}</b><span>${esc(c.n)}</span></button>`}).join('')}
 const tip=$('tip');let tipOf=null,tipT=0;
 function tell(el){clearTimeout(tipT);if(!el){tip.hidden=true;tipOf=null;return}tipOf=el;const c=el.dataset.c&&Cards.find(c=>c.id===el.dataset.c),w=c||TIPS[el.dataset.tip];if(!w)return;
   tip.innerHTML=`<p class="big"><b lang="zh">${w.zh}</b><span><em>${w.py}</em> ${esc(w.mean)}</span></p>${c?`<p class="t">${code(c.t)}</p><pre>${paintCode(c.c)}</pre>`:''}<p>${code(w.say)}</p>`;tip.hidden=false;const r=el.getBoundingClientRect(),W=tip.offsetWidth,H=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px';tip.style.top=(r.top-H-10>6?r.top-H-10:Math.min(innerHeight-H-6,r.bottom+10))+'px'}
@@ -4012,7 +4063,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')tell(null)});addEventListener
 /* ---- the rest ---- */
 // on a phone the garden begins below the first screen. So that one knows what this is about, a strip of it stands at the top
 addEventListener('resize',()=>{clearTimeout(strip.t);strip.t=setTimeout(strip,160)});
-function strip(){const c=$('strip');if(!c||getComputedStyle(c).display==='none')return;requestAnimationFrame(()=>{draw();const w=c.clientWidth*DPR,h=c.clientHeight*DPR;if(!w||!cv.width||view!=='pic')return;c.width=w;c.height=h;const k=w/cv.width,y=Math.max(0,cv.height*(P.band??.6)-h/k/2);c.getContext('2d').drawImage(cv,0,y,cv.width,h/k,0,0,w,h)})}
+function strip(){const c=$('strip');if(!c||getComputedStyle(c).display==='none')return;requestAnimationFrame(()=>{draw();const w=c.clientWidth*DPR,h=c.clientHeight*DPR;if(!w||!cv.width||view!=='pic')return;c.width=w;c.height=h;const k=w/cv.width,y=Math.max(0,cv.height*((typeof P.band==='function'?P.band():P.band)??.6)-h/k/2);c.getContext('2d').drawImage(cv,0,y,cv.width,h/k,0,0,w,h)})}
 $('strip').onclick=()=>{const b=$('see');if(b)b.click();else{play();reveal()}};
 // iPhones pull a small field up close and do not let go again. The page is made for the hand as it is
 if(/iP(hone|od|ad)/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
@@ -4022,7 +4073,7 @@ addEventListener('resize',()=>{fit();ink();draw()});
 new ResizeObserver(()=>{fit();draw()}).observe($('view'));
 document.fonts?.ready.then(()=>{brush();draw();strip()});brush();
 $('ear').oninput=()=>{$('go').textContent='Try it'};$('guess').oninput=()=>{judged=false};$('guess').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});$('ear').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
-window.Yard={place:P,get s(){return{seed:seed?.id,kind,idx,n:cur?.beats.length,playing,view,verdict,cur,last,sig:P.sig()}},run:o=>run(o),begin:id=>begin(Seeds.LIST.find(s=>s.id===id)),own,type(t){src.value=t;typed()},jump(i,f=1){halt();idx=i;frac=f;show();draw()}};
+window.Yard={place:P,get s(){return{seed:seed?.id,kind,idx,n:cur?.beats.length,playing,view,verdict,cur,last,sig:P.sig()}},run:o=>run(o),turn:d=>turn(d),dial:()=>{dial();return num},finish:()=>finish(),begin:id=>begin(Seeds.LIST.find(s=>s.id===id)),own,type(t){src.value=t;typed()},jump(i,f=1){halt();idx=i;frac=f;show();draw()}};
 const go0=Seeds.LIST.find(s=>s.id===kept.seed);if(kept.seed==='own')own();else begin(go0||Seeds.LIST.find(s=>s.id===Seeds.FIRST));tick();
 if(IN){$('home').hidden=false;$('home').onclick=()=>{if(playing)halt();keep();call('leave')};document.body.classList.add('in');call('ready')}})();
 
