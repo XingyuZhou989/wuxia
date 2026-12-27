@@ -2015,7 +2015,7 @@ function parse(src,known=[],high=false,links=false){
     const a=[kind(true)];while(at(',')){p++;a.push(kind(true))}
     if(at('>>'))T.splice(p,1,{...T[p],v:'>'},{...T[p],v:'>'});if(at('>='))T.splice(p,1,{...T[p],v:'>'},{...T[p],v:'='});
     if(!at('>'))slip(t.line,`The \`<\` after \`${t.v}\` never closes: \`${eg}\`.`,'inner');p++;
-    if(a.length!==n)slip(t.line,n>1?`A \`${t.v}\` needs two types: one for the label, and one for what is behind it. \`${eg}\`.`:`A \`${t.v}\` takes only one type: \`${eg}\`.`,'inner');
+    if(a.length!==n)slip(t.line,n>1?`A \`${t.v}\` needs two types: one for the label, and one for what stands next to it. \`${eg}\`.`:`A \`${t.v}\` takes only one type: \`${eg}\`.`,'inner');
     return`${t.v}<${a.join()}>`}
   // words in { }: what goes into a container at once
   function list(){const line=T[p++].line,l=[];while(!at('}')){if(T[p].k==='end'||at(';'))slip(line,'A `{` opens here and never closes.','brace');l.push(some());if(at(','))p++;else if(!at('}'))slip(T[p].line,`Between the things in \`{ }\` stands a \`,\`. The book did not expect \`${show(T[p])}\`.`,'comma')}p++;return{k:'list',l,line}}
@@ -2057,7 +2057,7 @@ function parse(src,known=[],high=false,links=false){
         p++;const to=[];if(!at('>>'))slip(line,at('<<')?'The arrows point the wrong way. What you type goes into the jar: `cin >> x;`.':'`cin` listens, and what it hears goes into a jar: `cin >> x;`.','arrow');while(at('>>')){p++;to.push(high?expr():expr())}semi();return{k:'cin',line,to:to.flatMap(function f(e){return e.k==='bin'&&e.op==='>>'?[...f(e.l),...f(e.r)]:[e]})}}
       if(t.v==='this')slip(line,THIS,'later');if(LATE.includes(t.v))slip(line,`The book turns the page over and over. \`${t.v}\` is further on, in a part it has not opened yet.`,'later');
       if(t.v==='if'){p++;const q=ask('if'),n={k:'if',...q,line,then:body()};cut=n.then.k==='none';if(T[p].k==='id'&&T[p].v==='else'){p++;if(at('(')&&!cut)slip(T[p].line,'`else` takes everybody who is left, so it has no question. With a question of its own it is `else if (...)`.','else');n.other=body()}return n}
-      if(t.v==='else')slip(line,'There is an `else` here, and no `if` right in front of it.'+(cut?' The `;` behind the parentheses of the `if` ended it too early.':''),'else');
+      if(t.v==='else')slip(line,'There is an `else` here, and no `if` right in front of it.'+(cut?' The `;` after the parentheses of the `if` ended it too early.':''),'else');
       if(t.v==='while'){p++;loops++;const q=ask('while'),n={k:'while',...q,line,body:body()};loops--;return n}
       if(t.v==='for')return round();
       if(t.v==='break'||t.v==='continue'){p++;if(!loops)slip(line,`\`${t.v}\` belongs inside a loop.${t.v==='break'?' To leave a move, write \`return\`.':''}`);semi();return{k:t.v,line}}
@@ -2065,7 +2065,7 @@ function parse(src,known=[],high=false,links=false){
       if(t.v==='public'||t.v==='private')slip(line,`\`${t.v}:\` belongs into a drawing, between the \`{ }\` of a \`class\`.`);
       if(t.v==='new')slip(line,links?'`new` hands an address back. If nobody writes it down, nobody will ever find it again. '+(T[p+1]?.v==='TreeNode'?'Some hook has to hold it: `... = new TreeNode(...);`.':'`Node* temp = new Node(5);`.'):'`new` hands an address back. If nobody writes it on a slip, it is lost at once: `int* beds = new int[3];`.','new');
       if((t.v==='void'||TYPES.includes(t.v))&&T[p+1]?.k==='id'&&CLS.has(T[p+1].v)&&(at('.',2)||at(':',2)))slip(line,`Between \`${T[p+1].v}\` and the name of its move stand two colons: \`${T[p+1].v}::${T[p+3]?.k==='id'?T[p+3].v:'...'}\`.`,'colons');
-      if(t.v==='delete'){p++;if(links&&!at('[')){if(at(';'))slip(line,'Give back what? Behind `delete` stands the slip with the address.','hole');const e=expr();semi();return{k:'delete',one:true,e,line}}if(!at('[')){let j=p;while(T[j].k!=='end'&&!(T[j].k==='op'&&T[j].v===';'))j++;if(T[j-1]?.v===']'&&T[j-2]?.v==='[')slip(line,`The \`[ ]\` stand right behind the \`delete\`: \`delete[] ${T[p].k==='id'?T[p].v:'beds'};\`.`,'delete');slip(line,at(';')?'Give back what? Behind `delete[]` stands the slip with the address.':'`delete` alone is for one single bed. What has been rented with `[ ]` goes back with `[ ]`, all of it at once: `delete[]`. (C++ would let you write it, and then nobody knows what happens.)','delete')}p++;if(!at(']'))slip(line,'Between the `[ ]` of `delete[]` stands nothing. How long the row is, the cliff knows by itself.','delete');p++;const e=expr();semi();return{k:'delete',e,line}}
+      if(t.v==='delete'){p++;if(links&&!at('[')){if(at(';'))slip(line,'Give back what? After `delete` stands the slip with the address.','hole');const e=expr();semi();return{k:'delete',one:true,e,line}}if(!at('[')){let j=p;while(T[j].k!=='end'&&!(T[j].k==='op'&&T[j].v===';'))j++;if(T[j-1]?.v===']'&&T[j-2]?.v==='[')slip(line,`The \`[ ]\` stand right after the \`delete\`: \`delete[] ${T[p].k==='id'?T[p].v:'beds'};\`.`,'delete');slip(line,at(';')?'Give back what? After `delete[]` stands the slip with the address.':'`delete` alone is for one single bed. What has been rented with `[ ]` goes back with `[ ]`, all of it at once: `delete[]`. (C++ would let you write it, and then nobody knows what happens.)','delete')}p++;if(!at(']'))slip(line,'Between the `[ ]` of `delete[]` stands nothing. How long the row is, the cliff knows by itself.','delete');p++;const e=expr();semi();return{k:'delete',e,line}}
       if(at('::',1)&&T[p+2]?.k==='id'&&T[p+2].v!==t.v&&at('(',3)){let d=0,j=p+3;do{if(T[j].k==='op'&&T[j].v==='(')d++;if(T[j].k==='op'&&T[j].v===')')d--;j++}while(d&&T[j].k!=='end');if(T[j].k==='op'&&T[j].v===';'&&(!top||!T.slice(p+3,j).some(x=>TYPES.includes(x.v))))slip(line,`\`${t.v}::\` is only for writing down how it goes. Whoever wants to use it needs ${an(t.v)} first, and then a dot: \`${t.v==='RandomBag'?'bag':'box'}.${T[p+2].v}(...)\`.`,'drawing')}
       if(at('::',1)){if(!top)slip(line,'A move cannot be written inside another move. Close the first one with `}`.');if(!at('~',2)&&T[p+2]?.v!==t.v)slip(line,CLS.has(t.v)||at('(',3)?`What does \`${t.v}::${T[p+2]?.v}\` hand back? The type goes in front of it, exactly as in the drawing.`:`The book does not know \`${t.v}::\`.`,'rettype');return func('void',true)}
       if(CLS.has(t.v)&&at('.',1))slip(line,`\`${t.v}\` is only the drawing. Nothing can be put into a drawing. Make one first: \`${t.v} bag;\`, and then ask \`bag\`.`,'drawing');
@@ -2116,7 +2116,7 @@ function parse(src,known=[],high=false,links=false){
   function brackets(n){
     const line=n.line;p++;
     while(!at(')')){if(T[p].k==='end')slip(line,'The `(` after the name never closes.');if(!isType()&&!n.cls&&['int','dbl','str','char'].includes(T[p].k)&&n.ret)slip(T[p].line,`To call a move, leave out the \`${n.ret}\` in front of it: \`${n.name}(${show(T[p])});\`. With \`${n.ret}\` in front, a new move begins.`,'param');if(!isType())slip(T[p].line,`Say which type \`${n.name}\` takes, as in \`int x\`.`,'param');
-      const con=T[p].v==='const',t=kind();if(t==='auto')slip(T[p].line,`Say which type \`${n.name}\` takes. \`auto\` does not work there.`,'param');let ref=false,amp=false;if(at('&')){ref=!con||CLS.has(t);amp=true;p++;if(at('*'))slip(T[p].line,`The other way around: first the \`*\`, and behind it the \`&\`. \`${t}*&\` is a hook (\`${t}*\`), and the real one (\`&\`), not a copy.`,'param')}
+      const con=T[p].v==='const',t=kind();if(t==='auto')slip(T[p].line,`Say which type \`${n.name}\` takes. \`auto\` does not work there.`,'param');let ref=false,amp=false;if(at('&')){ref=!con||CLS.has(t);amp=true;p++;if(at('*'))slip(T[p].line,`The other way around: first the \`*\`, and then the \`&\`. \`${t}*&\` is a hook (\`${t}*\`), and the real one (\`&\`), not a copy.`,'param')}
       const q={t,ref,name:''};if(con&&!(links&&ptr(t)))q.con=true;if(amp&&!ref)q.amp=true;if(!at(')')&&!at(','))q.name=name('The name of what it takes');n.params.push(q);if(at(','))p++;else if(!at(')'))slip(T[p].line,`Between the parentheses the book did not expect \`${show(T[p])}\`.`)}
     p++}
   // X::f(...) is a move that belongs to the drawing X. X::X makes one, X::~X clears up behind it
@@ -2125,7 +2125,7 @@ function parse(src,known=[],high=false,links=false){
     if(at('::',1)){n.cls=T[p].v;p+=2;const wave=at('~');if(wave)p++;n.short=(wave?'~':'')+name('The name of the move');n.name=n.cls+'::'+n.short;if(!maker&&(wave||n.short===n.cls))slip(line,`\`${n.short}\` hands nothing back, not even \`void\`. Leave out the type in front of it.`,'maker');if(!at('('))slip(line,`After \`${n.name}\` come parentheses.`)}
     else n.name=name('The name of the move');brackets(n);
     if(front)n.front=true;
-    if(T[p].k==='id'&&T[p].v==='const'){if(!n.cls)slip(line,`The \`const\` behind the parentheses is a promise about the thing the move belongs to, and this \`${n.name}\` belongs to nobody. Does \`${[...CLS][0]||'RandomBag'}::\` go in front of its name?`,'lonely');n.con=true;p++}
+    if(T[p].k==='id'&&T[p].v==='const'){if(!n.cls)slip(line,`The \`const\` after the parentheses is a promise about the thing the move belongs to, and this \`${n.name}\` belongs to nobody. Does \`${[...CLS][0]||'RandomBag'}::\` go in front of its name?`,'lonely');n.con=true;p++}
     if(at(':')&&n.cls)slip(line,'What stands after a `:` here is a short way to fill the jars. This book wants to see it between the `{ }`.');
     if(at(';')){if(n.cls)slip(line,`That only says once more what the drawing says already. After \`${n.name}(...)\` comes a \`{\`, and then how it goes.`,'nobody');p++;return{k:'none',line}}
     need('{',`After \`${n.name}(...)\` comes a \`{\`, and then what the move does.`);n.body=block();if(at(';'))p++;return n;
@@ -2144,7 +2144,7 @@ function parse(src,known=[],high=false,links=false){
       if(t.k==='id'&&t.v==='protected')slip(t.line,'`protected` is C++, but it is only of use when one drawing grows out of another. This book knows `public` and `private`.','later');
       if(t.k==='id'&&(t.v==='public'||t.v==='private')){p++;if(!at(':'))slip(t.line,`After \`${t.v}\` comes a \`:\`.`,'colon');p++;pub=t.v==='public';continue}
       const w=t.k==='id'&&['public','private'].find(x=>near(t.v,x));if(w)slip(t.line,`\`${t.v}\` is not \`${w}\`. The book reads every letter, capitals too.`);
-      if(at('~')){p++;const m=name('The name behind the `~`');if(m!==n.name)slip(t.line,`Behind the \`~\` stands the name of the drawing: \`~${n.name}();\`.`);if(!at('('))slip(t.line,`\`~${n.name}\` needs parentheses.`);const q={name:'~'+m,line:t.line,params:[],ret:'void',pub};brackets(q);if(q.params.length)slip(t.line,`Nobody hands \`~${n.name}\` anything. Leave its parentheses empty.`);n.dtor={pub};promise(q,'~'+m);continue}
+      if(at('~')){p++;const m=name('The name after the `~`');if(m!==n.name)slip(t.line,`After the \`~\` stands the name of the drawing: \`~${n.name}();\`.`);if(!at('('))slip(t.line,`\`~${n.name}\` needs parentheses.`);const q={name:'~'+m,line:t.line,params:[],ret:'void',pub};brackets(q);if(q.params.length)slip(t.line,`Nobody hands \`~${n.name}\` anything. Leave its parentheses empty.`);n.dtor={pub};promise(q,'~'+m);continue}
       if(t.k==='id'&&t.v!==n.name&&CLS.has(t.v)&&at('(',1))slip(t.line,`This drawing is called \`${n.name}\`, and whoever makes one has the same name: \`${n.name}(...)\`. \`${t.v}\` is another drawing.`,'rettype');
       if(t.k==='id'&&t.v===n.name&&at('(',1)){p++;const q={name:t.v,line:t.line,params:[],ret:'void',pub};brackets(q);n.ctor={pub,params:q.params};promise(q,t.v);continue}
       const like=!isType()&&t.k==='id'&&T[p+1]?.k==='id'&&[...TYPES,...Object.keys(BOX),...CLS].find(x=>near(t.v,x));if(like)slip(t.line,`\`${t.v}\` is not \`${like}\`. The book reads every letter, capitals too.`);
@@ -2152,9 +2152,9 @@ function parse(src,known=[],high=false,links=false){
       const ret=kind();if(ret==='auto')slip(t.line,'Say which type it is. `auto` leaves it open.');if(CLS.has(ret)&&at('<'))slip(t.line,`\`${ret}\` has nothing in \`< >\`. It only knows whole numbers: \`${ret} elems;\`.`,'inner');
       if(T[p].k==='id'&&at('::',1))slip(t.line,`Inside of the drawing everybody knows whose move it is. Leave \`${T[p].v}::\` out here.`);
       const m=name(ret==='void'?'The name of the move':'The name'),l=T[p-1].line;taken(m,l);n.order.push(m);
-      if(at('(')){const q={name:m,line:l,params:[],ret,pub};brackets(q);if(!q.params.length&&at(';')&&(CLS.has(ret)||box(ret)&&m==='elems'))slip(l,`With parentheses behind it C++ takes \`${m}\` for something that the thing can do. What lies in it has none: \`${ret.replace(',',', ')} ${m};\`.`);if(t.v==='const')q.front=true;n.methods[m]=q;promise(q,m)}
+      if(at('(')){const q={name:m,line:l,params:[],ret,pub};brackets(q);if(!q.params.length&&at(';')&&(CLS.has(ret)||box(ret)&&m==='elems'))slip(l,`With parentheses after it, C++ takes \`${m}\` for something that the thing can do. What lies in it has none: \`${ret.replace(',',', ')} ${m};\`.`);if(t.v==='const')q.front=true;n.methods[m]=q;promise(q,m)}
       else{if(ret==='void')slip(l,'`void` means nothing at all, and nobody makes a jar for that. If it should be a move, it needs parentheses.');const q=n.members[m]={t:ret,pub,line:l};if(at('['))slip(l,high?`How long that row is would have to be known before the page begins. A row from the cliff is only a slip in here: \`int* ${m};\`.`:`A row in square brackets has a fixed length, and this book does not take it here. \`vector<int> ${m};\` can grow.`,'fixed');if(at('=')){p++;q.init=some()}else if(at('{'))q.init=list();else if(t.v==='const')slip(l,`With a \`const\` in front nobody can ever put anything into \`${m}\` again, not even the thing itself. Leave it out.`,'const');while(at(',')){p++;if(links&&ret.endsWith('*')){if(at('*'))p++;else slip(l,`Only \`${m}\` is a slip here. The \`*\` belongs to one single name, so every one of them needs its own: \`${ret.slice(0,-1)} *${m}, *${T[p].k==='id'?T[p].v:'...'};\`.`,'star')}const o=name('The name');taken(o,l);n.order.push(o);n.members[o]={t:ret,pub,line:l}}semi()}}
-    p++;if(!at(';'))slip(prev().line,'Behind the last `}` of a drawing stands a `;`. Everybody forgets it once.','classend');p++;return n}
+    p++;if(!at(';'))slip(prev().line,'After the last `}` of a drawing stands a `;`. Everybody forgets it once.','classend');p++;return n}
   const fnames=new Set(T.filter((t,i)=>t.k==='id'&&T[i-1]&&(TYPES.includes(T[i-1].v)||T[i-1].v==='>')&&T[i+1]?.v==='(').map(t=>t.v));
   /* what is worked out first: ++ and calls, then * / %, + -, <<, comparing, && ||, and = last */
   const LV=[['||'],['&&'],['==','!='],['<','>','<=','>='],['<<','>>'],['+','-'],['*','/','%']];
@@ -2209,14 +2209,15 @@ const ALIAS={push:'push_back',append:'push_back',add:'push_back',push_front:'ins
 const REAL={vector:['resize','reserve','capacity','emplace_back','emplace','assign','swap','data','rbegin','rend','shrink_to_fit','max_size'],string:['resize','reserve','capacity','assign','swap','c_str','data','find_first_of','find_last_of','rbegin','rend'],map:['emplace','lower_bound','upper_bound','equal_range','swap','contains','rbegin','rend','merge','extract'],stack:['emplace','swap'],queue:['emplace','swap']};
 function noSuch(h,m,n){
   const d=DOES[h],all=Object.keys(d),g=all.find(x=>near(m,x)),a=h==='string'||h==='vector'?`a \`${h}\``:h==='unordered_set'||h==='unordered_map'?`an \`${h}\``:`a \`${h}\``,A=a[0].toUpperCase()+a.slice(1);
-  if(g)return`\`${m}\` is not \`${g}\`. The book reads every letter, capitals too.`;
+  const real=REAL[isMap(h)||h.endsWith('set')?'map':h]?.includes(m);
+  if(g&&!real)return`\`${m}\` is not \`${g}\`. The book reads every letter, capitals too.`;
   if(REAL[isMap(h)||h.endsWith('set')?'map':h]?.includes(m))return`C++ knows \`${m}\`, but it is not in this book. ${h==='vector'&&/emplace/.test(m)?'Take `push_back`.':h==='vector'&&m==='resize'?'Things go in with `push_back`.':`What there is: ${all.filter(x=>!['begin','end','compare','rfind','count','at'].includes(x)).map(x=>`\`${x}\``).join(', ')}.`}`;
   if(h==='stack'&&['front','back','at','begin','end','find','insert','erase','clear'].includes(m)||h==='queue'&&['at','begin','end','find','insert','erase','clear'].includes(m))
     return m==='clear'?`${A} has no \`clear\`. Take one after the other away with \`pop()\`, until it is \`empty()\`.`:h==='stack'?`In a \`stack\` you only get at the top one: \`${n}.top()\`. Everything else is underneath.`:`In a \`queue\` you only get at the two ends: \`${n}.front()\` and \`${n}.back()\`.`;
   if(h==='queue'&&(m==='top'||m==='peek'))return`A queue has no top. Whoever is next stands at the front: \`${n}.front()\`.`;
   if(h==='vector'&&m==='find')return'A `vector` cannot look for something by itself. You have to walk along it, with a loop.';
   if(h.endsWith('set')&&['front','back','top','at','push','push_back'].includes(m))return m.startsWith('push')?`Nothing is put at the end of a set, because it has no end. It is \`${n}.insert(...)\`.`:'A set has no numbers, and no way to ask for the first one or the last one. You can only ask whether something is in it.';
-  if(isMap(h)&&m.startsWith('push'))return`A map has no end where you could put something. Write it behind its label: \`${n}[...] = ...\`.`;
+  if(isMap(h)&&m.startsWith('push'))return`A map has no end where you could put something. Write it next to its label: \`${n}[...] = ...\`.`;
   let w=ALIAS[m];if(h==='stack'||h==='queue')w={push_back:'push',append:'push',add:'push',push_front:'push',pop_back:'pop',first:'front',last:'back'}[m]||(m==='peek'?'top':w);if((h.endsWith('set')||isMap(h))&&['add','append'].includes(m))w='insert';
   return w&&w in d?`${A} does not know \`${m}\`. Here it is called \`${w}\`.`:`${A} does not know \`${m}\`. What it can do: ${all.filter(x=>!['begin','end','compare','rfind','count','at'].includes(x)).map(x=>`\`${x}\``).join(', ')}.`}
 // what goes into a move and what comes out, written the way it stands in a drawing
@@ -2230,7 +2231,7 @@ function check(tree,env){
   for(const s of tree)if(s.k==='func'&&s.cls)fns[s.name]={ret:s.ret,params:s.params,body:s.body,line:s.line,mine:true,cls:s.cls,short:s.short,...(s.con?{con:true}:{})};
   for(const s of tree)if(s.k==='func'&&!s.cls)fns[s.name]={ret:s.ret,params:s.params,body:s.body,line:s.line,mine:true};
   const later=new Set(tree.filter(s=>s.k==='func'&&!s.cls&&!env.fns[s.name]&&!globalThis.KNOWN?.has(s.name)).map(s=>s.name));
-  let inFn=null;const gone={},loose=[],leave=sc=>{for(const n in sc.v)gone[n]=/\*$/.test(String(sc.v[n]))?2:1},lost=(n,line)=>{if(gone[n]&&inFn?.cls)for(const q of loose)if(q===n)slip(line,`Look one line further up: the \`;\` behind the parentheses of the \`for\` ends it at once. What stands below it does not belong to it anymore, and there is no \`${n}\` there.`,'gone');if(gone[n]===2)slip(line,`The slip \`${n}\` was written between the \`{ }\`, and at the \`}\` it is thrown away, with the address on it. Out here nobody knows it anymore. What you want to do with it has to happen inside, before the \`}\`.`,'gone');if(gone[n])slip(line,`There was a jar called \`${n}\`, but it was made inside a loop or between \`{ }\`, and at the end of that it was thrown away. Make it before, outside.`,'gone')};
+  let inFn=null;const gone={},loose=[],leave=sc=>{for(const n in sc.v)gone[n]=/\*$/.test(String(sc.v[n]))?2:1},lost=(n,line)=>{if(gone[n]&&inFn?.cls)for(const q of loose)if(q===n)slip(line,`Look one line further up: the \`;\` after the parentheses of the \`for\` ends it at once. What stands below it does not belong to it anymore, and there is no \`${n}\` there.`,'gone');if(gone[n]===2)slip(line,`The slip \`${n}\` was written between the \`{ }\`, and at the \`}\` it is thrown away, with the address on it. Out here nobody knows it anymore. What you want to do with it has to happen inside, before the \`}\`.`,'gone');if(gone[n])slip(line,`There was a jar called \`${n}\`, but it was made inside a loop or between \`{ }\`, and at the end of that it was thrown away. Make it before, outside.`,'gone')};
   const look=(sc,n)=>{for(;sc;sc=sc.up)if(n in sc.v)return sc.v[n]};
   const firm=(e,sc)=>{const n=base(e);for(;sc;sc=sc.up)if(n in sc.v)return!!sc.con?.[n]},change=(e,sc)=>{let o=sc;while(o&&!(base(e)in o.v))o=o.up;if(o?.mem&&o.con[base(e)])slip(e.line,`\`${inFn.short}\` has promised with its \`const\` that it only looks, and here it changes \`${base(e)}\`.`,'promise');if(firm(e,sc))slip(e.line,`\`${base(e)}\` came with a \`const\` in front. It may be looked at, but not changed.`,'const')};
   const lval=e=>e.k==='name'&&!['cout','endl'].includes(e.v)||e.k==='at'||e.k==='field'||e.k==='deref'||e.k==='method'&&['front','back','top','at'].includes(e.m);
@@ -2239,7 +2240,7 @@ function check(tree,env){
   function goes(e,t,sc,where){
     if(e.k!=='list'){const f=type(e,sc);if(f==='void')slip(e.line,nothing(e,'to put in'),'void');if(!fits(f,t))mis(e.line,f,t,where);return}
     const h=holds(t),b=box(t);
-    if(b?.c==='pair'){if(e.l.length!==2)slip(e.line,'A pair has two halves: `{label, what is behind it}`.');e.l.forEach((x,i)=>goes(x,b.a[i],sc,`The ${i?'second':'first'} half is`));return}
+    if(b?.c==='pair'){if(e.l.length!==2)slip(e.line,'A pair has two halves: `{label, what stands next to it}`.');e.l.forEach((x,i)=>goes(x,b.a[i],sc,`The ${i?'second':'first'} half is`));return}
     if(!h)slip(e.line,`${where} for ${say(t)}, and in \`{ }\` stands a whole list.`,'kind');
     if(h==='stack'||h==='queue')slip(e.line,`A \`${h}\` starts empty. Things go in one after the other, with \`push\`.`);
     for(const x of e.l){if(isMap(h)&&x.k!=='list')slip(e.line,'Into a map go pairs, and each pair has its own `{ }`: `{{"tea", 0}, {"rope", 1}}`.');goes(x,elem(t),sc,`\`${wide(t)}\` is`)}}
@@ -2361,7 +2362,7 @@ function check(tree,env){
         slip(e.line,`On one side there is only a slip with an address, and not what lies in the bed. For that it is \`${sh(ptr(l)?e.l:e.r)}${far(ptr(l)?l:r)?`->${Object.keys(def((ptr(l)?l:r).slice(0,-1))?.members||{data:1})[0]}`:'[0]'}\`.`,'mix')}
       if(isCls(l)||isCls(r))slip(e.line,`The book cannot do \`${o}\` with ${say(l)}. It can only do what stands in its drawing.`,'mix');
       if(box(l)||box(r)){const it=t=>box(t)?.c==='iter';if((o==='+'||o==='-')&&it(l)&&isNum(r))return l;if((o==='=='||o==='!=')&&l===r&&box(l).c!=='pair')return'bool';
-        slip(e.line,it(l)||it(r)?`\`find\`, \`begin\` and \`end\` give a place, and a place can only be compared with a place: \`... == ${sh(it(l)&&e.l.k==='method'?e.l.o:it(r)&&e.r.k==='method'?e.r.o:{k:'name',v:'x'})}.end()\`.`:`The book cannot do \`${o}\` with ${say(l)} and ${say(r)}. Take one out first.`,'mix')}
+        slip(e.line,l===r&&it(l)&&/^[<>]=?$/.test(o)?`Two places are compared with \`==\` or \`!=\`: \`${sh(e.l)} != ${sh(e.r)}\`.`:it(l)||it(r)?`\`find\`, \`begin\` and \`end\` give a place, and a place can only be compared with a place: \`... == ${sh(it(l)&&e.l.k==='method'?e.l.o:it(r)&&e.r.k==='method'?e.r.o:{k:'name',v:'x'})}.end()\`.`:`The book cannot do \`${o}\` with ${say(l)} and ${say(r)}. Take one out first.`,'mix')}
       if(isNum(l)&&isNum(r)){if(['&&','||','==','!=','<','>','<=','>='].includes(o))return'bool';if(o==='%'){if(l==='double'||r==='double')slip(e.line,'`%` is the rest of a division of whole numbers. This is not a whole number.');return l==='size'||r==='size'?'size':'int'}return l==='double'||r==='double'?'double':l==='size'||r==='size'?'size':'int'}
       const s=t=>t==='string'||t==='text';
       if((s(l)||s(r))&&(l==='string'||r==='string')){if(o==='+'&&(s(l)||l==='char')&&(s(r)||r==='char'))return'string';if(['==','!=','<','>','<=','>='].includes(o)&&s(l)&&s(r))return'bool'}
@@ -2381,7 +2382,7 @@ function check(tree,env){
       return f.ret}
     }
   }
-  function yesno(s,w,sc){const t=type(s.cond,sc);if(t==='void')slip(s.line,nothing(s.cond,'to ask about'),'void');if(!isNum(t)&&!ptr(t))slip(s.line,`The question behind \`${w}\` has to be true or false, and this is ${say(t)}.`,'cond')}
+  function yesno(s,w,sc){const t=type(s.cond,sc);if(t==='void')slip(s.line,nothing(s.cond,'to ask about'),'void');if(!isNum(t)&&!ptr(t))slip(s.line,`The question after \`${w}\` has to be true or false, and this is ${say(t)}.`,'cond')}
   const one=(s,sc,head)=>{const q={up:sc,v:{},head};run(s.k==='block'?s.body:[s],q);leave(q)};
   function run(list,sc){for(const s of list)switch(s.k){
     case'decl':
@@ -2390,8 +2391,8 @@ function check(tree,env){
       if(isCls(s.t)&&!s.ref){born(s,sc);sc.v[s.name]=s.t;(sc.con??={})[s.name]=!!s.con;break}
       if(s.t==='auto'){if(!s.init||s.init.k==='list')slip(s.line,'`auto` takes its type from what goes in, and here it cannot tell.');const t=type(s.init,sc);if(t==='void')slip(s.line,nothing(s.init,`to put into \`${s.name}\``),'void');s.t=t==='text'?'string':t}
       if(s.con&&!s.init)slip(s.line,`\`${s.name}\` can never be filled later, because of the \`const\`. Fill it right here.`);
-      if(s.ref&&s.con)s.ref=false;
-      if(s.ref){if(!s.init)slip(s.line,`\`${s.name}\` with a \`&\` is a second name for a jar that is there already. Which one?`);if(!lval(s.init)||type(s.init,sc)!==s.t)slip(s.line,`\`${s.name}\` with a \`&\` is a second name for a jar of the type \`${wide(s.t)}\`, and this is none.`,'kind');change(s.init,sc)}
+      if(s.ref&&s.con){s.ref=false;s.amp=true}
+      if(s.ref){if(!s.init)slip(s.line,`\`${s.name}\` with a \`&\` is a second name for a jar that is there already. Which one?`);if(box(s.t)?.c==='iter')slip(s.line,`\`${s.init.m||'find'}\` hands back a place, and not a jar. Leave the \`&\` out: \`auto ${s.name} = ...\`.`,'kind');if(!lval(s.init)||type(s.init,sc)!==s.t)slip(s.line,`\`${s.name}\` with a \`&\` is a second name for a jar of the type \`${wide(s.t)}\`, and this is none.`,'kind');change(s.init,sc)}
       if(s.init?.k==='list')goes(s.init,s.t,sc,`\`${s.name}\` is`);
       else if(s.init){const t=type(s.init,sc);
         if(t==='void')slip(s.line,s.init.k==='method'?nothing(s.init,`to put into \`${s.name}\``):`That move hands back nothing (\`void\`), so there is nothing to put into \`${s.name}\`.`,'void');
@@ -2412,13 +2413,13 @@ function check(tree,env){
         const h={up:sc,v:{[s.name]:s.t},con:{[s.name]:s.con}};one(s.body,h,h.v);leave(h);break}
       const o=type(s.over,sc),w=holds(o),n=sh(s.over);
       if(w==='stack'||w==='queue')slip(s.line,`Nobody can walk through a \`${w}\`. You only see the ${w==='stack'?'top':'front'} one: look at it, \`pop()\`, and again, until \`${n}.empty()\`.`,'nowalk');
-      if(!w)slip(s.line,`Behind the \`:\` stands something with many things in it, and \`${n}\` is ${say(o)}.${isNum(o)?' To count, use the three parts: start; question; step.':''}`,'nowalk');
+      if(!w)slip(s.line,`After the \`:\` stands something with many things in it, and \`${n}\` is ${say(o)}.${isNum(o)?' To count, use the three parts: start; question; step.':''}`,'nowalk');
       const el=elem(o);if(s.t==='auto')s.t=el;else if(isMap(w)&&s.t!==el)slip(s.line,`Out of a map comes a pair every time: \`for (auto& ${s.name} : ${n})\`, and then \`${s.name}.first\` and \`${s.name}.second\`.`,'kind');
       else if(s.ref&&!s.con?s.t!==el:!fits(el,s.t))slip(s.line,`Out of \`${n}\` comes ${say(el)} every time, and \`${s.name}\` is for ${say(s.t)}.`,'kind');
       const h={up:sc,v:{[s.name]:s.t},con:{[s.name]:s.con||s.ref&&(w.endsWith('set')||firm(s.over,sc))}};one(s.body,h,h.v);leave(h);break}
     case'ret':{const f=inFn;if(!f)slip(s.line,'`return` goes back to whoever has called. Here nobody has called: this line does not stand inside a move.','noreturn');if(s.e?.k==='list'&&f.ret!=='void'){goes(s.e,f.ret,sc,`\`${f.name}\` promised something`);s.t=f.ret;break}const t=s.e?type(s.e,sc):'void';
-      if(f.ret==='void'&&s.e&&s.e.line>s.line)slip(s.line,'Behind this `return` there is no `;`. So it takes the next line along, and wants to hand it back.','rettype');
-      if(f.ret==='void'&&s.e)slip(s.line,`\`void ${f.name}\` promised to hand back nothing, and here it hands something back. ${/"k":"ret","line":\d+,"e":\{"k":"(?!lit|name)/.test(JSON.stringify(f.body))?'If it should hand something back, write its type instead of `void`, for example `int`.':s.e.k==='name'?`To say it, use \`cout\`.`:'Write `return;`, with nothing behind it.'}`,'rettype');
+      if(f.ret==='void'&&s.e&&s.e.line>s.line)slip(s.line,'After this `return` there is no `;`. So it takes the next line along, and wants to hand it back.','rettype');
+      if(f.ret==='void'&&s.e)slip(s.line,`\`void ${f.name}\` promised to hand back nothing, and here it hands something back. ${/"k":"ret","line":\d+,"e":\{"k":"(?!lit|name)/.test(JSON.stringify(f.body))?'If it should hand something back, write its type instead of `void`, for example `int`.':s.e.k==='name'?`To say it, use \`cout\`.`:'Write `return;`, with nothing after it.'}`,'rettype');
       if(far(f.ret)&&s.e?.k==='lit'&&s.e.v===0&&t==='int')slip(s.line,'C++ would take the 0 here. But whoever reads it sees a number. Say what you mean: `return nullptr;`.','slip');
       if(f.ret!=='void'&&(!s.e||!fits(t,f.ret)&&!(f.ret==='string'&&t==='text')))slip(s.line,s.e?`\`${f.name}\` promised ${say(f.ret)}, and this is ${say(t)}.`:`\`${f.name}\` promised ${say(f.ret)} and hands back nothing.`,'rettype');break}
     case'expr':{const t=type(s.e,sc);if(s.e.k==='name'&&s.e.v==='cout')slip(s.line,'The voice opens, and there is nothing to say. Give it something with `<<`.','hole');if(t==='endl')slip(s.line,'`endl` needs the voice in front of it: `cout << endl;`.','nocout');break}
@@ -2428,7 +2429,7 @@ function check(tree,env){
     case'func':{
       if(s.cls){const d=def(s.cls),g=!d&&Object.keys(fns).filter(k=>k.startsWith('class ')).map(k=>k.slice(6)).find(x=>near(s.cls,x));if(!d)slip(s.line,g?`\`${s.cls}\` is not \`${g}\`. The book reads every letter, capitals too.`:`There is no drawing called \`${s.cls}\`. Without \`class ${s.cls} { ... };\` nobody knows whose move this is.`,'nodrawing');
         const maker=s.short===s.cls,q=maker?d.ctor&&{ret:'void',params:d.ctor.params,maker}:s.short[0]==='~'?d.dtor&&{ret:'void',params:[]}:d.methods[s.short],n=s.short;if(!q){const g=[...Object.keys(d.methods),d.name,'~'+d.name].find(x=>near(n,x)&&x!==n);slip(s.line,g?`The drawing of \`${s.cls}\` knows \`${g}\`, and not \`${n}\`.`:`There is no \`${n}\` in the drawing of \`${s.cls}\`. What it can do has to be promised there first.`,'unpromised')}
-        const bare=h=>h.replace(/ \w+(?=[,)])/g,'');if(bare(head(q,n))!==bare(head({...s,maker},n)))slip(s.line,`The drawing says \`${head(q,n)};\`, and here stands \`${head({...s,maker},n)}\`. They have to be the same.${(s.front||q.front)&&!(s.con&&q.con)?' And a `const` in front says something else. The promise to only look stands behind the parentheses.':''}`,'differs')}
+        const bare=h=>h.replace(/ \w+(?=[,)])/g,'');if(bare(head(q,n))!==bare(head({...s,maker},n)))slip(s.line,`The drawing says \`${head(q,n)};\`, and here stands \`${head({...s,maker},n)}\`. They have to be the same.${(s.front||q.front)&&!(s.con&&q.con)?' And a `const` in front says something else. The promise to only look stands after the parentheses.':''}`,'differs')}
       for(const q of s.params)if(isCls(q.t)&&!q.ref&&heavy(q.t))slip(s.line,twin(q.t),'twin');if(isCls(s.ret)&&heavy(s.ret))slip(s.line,`What \`${s.name}\` hands back would be a copy. ${twin(s.ret)}`,'twin');
       if(s.name in page.v)slip(s.line,`\`${s.name}\` is already the name of a jar.`);
       const v={};for(const q of s.params){if(q.name in v)slip(s.line,`Two things called \`${q.name}\` in the same parentheses.`);if(q.name)v[q.name]=q.t}
@@ -2476,7 +2477,7 @@ function endless(l,n){
   const names=(o,k,f=[])=>{if(o&&typeof o==='object'){if(k.includes(o.k)){if(o.k!=='method'||MUTE.includes(o.m))f.push(o.k==='name'||o.k==='call'?o.v:base(o.k==='set'?o.l:o.k==='method'?o.o:o.e))}for(const i in o)names(o[i],k,f)}return f};
   const q=l.src||'nothing',seen=names(l.cond,['name']),done=names([l.body,l.step],['set','inc','method']),head=l.src?`The answer to \`${q}\` is always yes, so it goes round and round.`:'There is no question, so it goes round and round.';
   if(l.k==='range')return`\`${sh(l.over)}\` gets longer while you are walking through it, so the end keeps moving away.`;
-  if(l.body.k==='none')return`${head} Look behind the parentheses: the \`;\` there ends the \`${l.k}\` at once, and what stands below no longer belongs to it.`;
+  if(l.body.k==='none')return`${head} Look after the parentheses: the \`;\` there ends the \`${l.k}\` at once, and what stands below no longer belongs to it.`;
   const fill=[];(function f(o){if(o&&typeof o==='object'){if(o.k==='if'&&o.cond.k==='set'&&o.cond.op==='='&&seen.includes(o.cond.l.v))fill.push(o);for(const i in o)f(o[i])}})(l.body);
   if(fill.length)return`${head} The \`if\` inside fills \`${fill[0].cond.l.v}\` again in every round: \`${fill[0].src}\`. One \`=\` fills, two ask.`;
   if(seen.length&&!seen.some(n=>done.includes(n)))return`${head} Nothing inside the loop ever changes \`${seen[0]}\`.${l.body.k!=='block'?' Without `{ }` only one single sentence belongs to it.':''}`;
@@ -2504,6 +2505,9 @@ const DEEP=globalThis.DEEPER||200;
 function act(tree,env,fns,nat,eye){
   const tally={visits:0,asks:0},CMP=['==','!=','<','>','<=','>='];let lately=null,since=-1;
   // somebody in a row is asked for their number
+  tally.look=tally.find=tally.move=0;let pen=0;const LOOK=['at','each','front','back','top'],poke=(how,r,i,x)=>{if(!eye?.touch||!r?.c)return;if(!x?.pen){if(LOOK.includes(how))tally.look++;else if(how==='find')x?.seen?tally.look+=x.seen:tally.find++}if(events.length<eye.touch)events.push({k:'touch',how,id:whoIs(r.c),...(i==null?{}:{path:[...(r.path||[]),i]}),...x,deep})};
+  // a copy carries every single thing over, and a sum of two strings is a new string, letter by letter
+  const bulk=(t,v)=>{const b=box(t),i=b?.a[b.a.length-1];return!b||!Array.isArray(v)?0:i!=='string'&&holds(i)?v.reduce((a,x)=>a+bulk(i,b.a.length>1?x[1]:x),0):v.length},carry=n=>{if(!eye?.touch||!(n>0))return;tally.move+=n;if(events.length<eye.touch)events.push({k:'touch',how:'copy',n,deep})},lies=e=>['name','at','field','deref'].includes(e.k)||e.k==='method'&&['front','back','top','at'].includes(e.m),carried=(t,v,e)=>{if(eye?.touch&&e)carry(t==='string'?e.k==='bin'?v.length:0:box(t)&&lies(e)?bulk(t,v):0)};
   const visit=(root,i,x)=>{if(!eye||!root?.c||i==null||lately===root.c&&since===i)return;lately=root.c;since=i;tally.visits++;if(++shots<(eye?.shots||6000))events.push({k:'read',i,x,of:root.n,page:here.get(root.c),deep})};
   const vars=structuredClone(env.vars),wide=Object.values(vars).some(c=>Array.isArray(c.v)&&c.v.length>5000),events=Object.defineProperty([],'push',{value(e){e.ln??=now;return Array.prototype.push.call(this,e)}}),around=[],here=new Map(Object.keys(vars).map(n=>[vars[n],n])),brief=new Set(),own=new Set(tree.filter(s=>s.k==='func').map(s=>s.name));let now=0,out='',steps=0,deep=0,shots=0,heap=env.heap?structuredClone(env.heap):null,me=null;
   // whose: the thing that a jar is in. home: the brackets in which a thing was made. When they close, it is over
@@ -2517,79 +2521,82 @@ function act(tree,env,fns,nat,eye){
   const peek=(c,e)=>{if(c.niche==null)return c;const bad=fault(c.niche);cold=ptr(c.t)&&bad==='cold';if(++shots<(eye?.shots||6000))events.push({k:'peek',at:c.niche,v:c.v,bad,stale:!heap.cells[c.niche].set,via:sh(e),deep,...(c.m?{m:c.m}:{})});return c};
   const tired=line=>{const l=around.reduce((a,b)=>!a||b.n>a.n?b:a,null),e=new Slip(l?l.s.line:line,l?endless(l.s,l.n):'The book writes and writes and does not stop.','loop');e.events=events;throw e};
   // what can be seen from here: the jars of this room, the inner ones first
-  const cid=new Map(),whoIs=c=>{if(!cid.has(c))cid.set(c,cid.size+1);return cid.get(c)};const see=sc=>{const o=[],had=new Set();for(let s=sc;s;s=s.up)for(const n in s.v){if(had.has(n))continue;had.add(n);const c=s.v[n];if(!c||String(c.t).startsWith('iter<'))continue;const h=holds(c.t)&&c.t!=='string';o.push({n,t:c.t,id:whoIs(c),...(c.root&&c.at!=null&&typeof c.v==='number'?{mem:c.mem?1:0,of:[whoIs(c.root.c),c.at]}:{}),v:isCls(c.t)?tell(c.t,c.v):h?copy(c.v.slice(0,40)):Array.isArray(c.v)?JSON.parse(JSON.stringify(c.v)):c.v,...(h?{len:c.v.length}:{})})}return o};
-  let marks=0;const mark=(k,s,sc)=>{if(eye?.trace&&++marks<=eye.trace)events.push({k,ln:s.line||now,of:s.k,deep,jars:see(sc)})};
+  const cid=new Map(),whoIs=c=>{if(!cid.has(c))cid.set(c,cid.size+1);return cid.get(c)};const see=sc=>{const o=[],had=new Set();for(let s=sc;s;s=s.up)for(const n in s.v){if(had.has(n))continue;had.add(n);const c=s.v[n];if(!c||String(c.t).startsWith('iter<'))continue;const h=holds(c.t)&&c.t!=='string';o.push({n,t:c.t,id:whoIs(c),...(c.root&&c.at!=null&&typeof c.v==='number'?{mem:c.mem?1:0,of:[whoIs(c.root.c),c.at]}:{}),...(eye?.touch&&c.root&&c.path&&!c.mem?{tie:{id:whoIs(c.root.c),path:c.path}}:{}),v:isCls(c.t)?tell(c.t,c.v):h?copy(eye?.touch&&holds(c.t)==='stack'?c.v.slice(-40):c.v.slice(0,40)):Array.isArray(c.v)?JSON.parse(JSON.stringify(c.v)):c.v,...(h?{len:c.v.length}:{})})}return o};
+  let marks=0;const mark=(k,s,sc)=>{born=null;if(eye?.trace&&++marks<=eye.trace)events.push({k,ln:s.line||now,of:s.k,deep,jars:see(sc)})};
   const recall=(c,x)=>{if(eye?.trace==null)return;if(x?.root&&x.at!=null&&typeof c.v==='number'&&typeof x.v==='number'&&x.v===c.v){c.at=x.at;c.root=x.root;c.mem=1}else if(c.mem){delete c.at;delete c.root;delete c.mem}};
   const human=r=>{if(!r)return false;const S=eye?.people;if(!S||r.c===vars.line)return true;let l=r.c.v;if(!Array.isArray(l))return false;l=/map</.test(r.c.t)?l.map(x=>x?.[1]):l.flat();const d=Math.max(1,Math.floor(l.length/16));let n=0,y=0;for(let i=0;i<l.length;i+=d){n++;if(S.has(l[i]))y++}return y*2>n};
+  const heavy_=(t,x,e)=>{if(eye?.touch&&t!=='string'&&holds(t)&&lies(e))carry(bulk(t,x)-1)},alike=(a,b)=>{if(!eye?.touch||!holds(a.t)||a.t==='string'||!Array.isArray(b.v))return;let i=0;while(i<a.v.length&&i<b.v.length&&JSON.stringify(a.v[i])===JSON.stringify(b.v[i]))i++;const n=Math.min(i+1,Math.max(1,Math.min(a.v.length,b.v.length)));tally.look+=n;if(events.length<eye.touch)events.push({k:'touch',how:'same',n,deep})};
   const step=line=>{now=line;if(++steps>(eye?.most||150000))tired(line)};
   const find=(sc,n)=>{for(;sc;sc=sc.up)if(n in sc.v)return sc.v[n]};
   const read=(c,n,line)=>{if(c.v===undefined&&ptr(c.t))slip(line,`\`${n}\` is a slip, and nobody has written an address on it. In C++ something is on it all the same: whatever was there before. Whoever follows it ends up anywhere at all.`,'empty');if(c.v===undefined)slip(line,`\`${n}\` is there, but nobody has put anything in it. In C++ you would read whatever was left in that place before.`,'empty');return c};
   // something changed inside a container. page: the name of the jar on the table, when it is one of those
-  const changed=(r,op,x)=>{if(!r?.c||++shots>6000)return;const v=r.c.v,w=whose.get(r.c);events.push({k:'box',op,name:w?w.m:r.n,page:here.get(r.c),t:r.c.t,v:copy(v.slice(0,60)),n:v.length,...(v.length>60?{last:copy(v[v.length-1])}:{}),deep,...part(r.c),...x})};
+  let born=null;const changed=(r,op,x)=>{if(!r?.c)return;if(eye?.touch){{const first=born&&born.c===r.c&&(op==='fill'||op==='new')&&(x?.path?x.path.at(-1):x?.i)===born.i;if(first)x={...x,first:true};if(op==='missing'||op==='twice')tally.find++;else tally.move+=first?0:op==='clear'?x?.cut??1:1+(x?.moved||0);born=op==='born'?{c:r.c,i:x.i}:null}}if(++shots>(eye?.touch>1?eye.shots:6000))return;const v=r.c.v,w=whose.get(r.c);events.push({k:'box',op,name:w?w.m:r.n,page:here.get(r.c),t:r.c.t,v:copy(v.slice(0,60)),n:v.length,...(v.length>60?{last:copy(v[v.length-1])}:{}),deep,...part(r.c),...x,...(eye?.touch?{id:whoIs(r.c),path:x?.path||(x?.i==null?[]:[...(r.path||[]),x.i])}:{})})};
   const nil=t=>t==='string'?'':box(t)?[]:0;
-  const trunk=(o,e)=>o.root||{c:o,n:base(e)};
+  const trunk=(o,e)=>o.root?o.path?{c:o.root.c,n:o.root.n,path:o.path}:o.root:{c:o,n:base(e)};
   // the value of e as a thing of the kind t. This is where lists in { } become something
   let handed=null;function give(e,t,sc){if(e.k!=='list'){const x=val(e,sc);handed=x;return into(x,t,e.line).v}handed=null;const b=box(t);if(b?.c==='pair')return e.l.map((x,i)=>give(x,b.a[i],sc));const l=e.l.map(x=>give(x,elem(t),sc)),h=holds(t);return h==='string'?l.map(x=>String.fromCharCode(x)).join(''):h==='vector'?l:l.reduce((a,x)=>{const[i,hit]=spot(a,isMap(h)?x[0]:x,h);if(!hit)a.splice(i,0,x);return a},[])}
-  const few=(n,o,i,line)=>slip(line,`\`${n}\` has ${o.v.length?o.v.length===1?'one thing in it, and that has the number 0':`${o.v.length} things in it, and their numbers are 0 to ${o.v.length-1}`:'nothing in it yet'}. There is no number ${i>=2**63?'below 0':i}. C++ does not stop you there: it takes whatever happens to lie in that place.${o.v.length&&i===o.v.length&&around.length?' Does the loop go one too far?':''}`,'range');
-  const bare=(o,e)=>{if(!o.v.length)slip(e.line,`There is nothing in \`${sh(e.o)}\`, and \`${e.m}()\` wants ${{top:'the top one',front:'the front one',back:'the last one'}[e.m]||'to take one away'}. C++ would fall over here. Ask \`${sh(e.o)}.empty()\` first.`,'bare')};
+  const few=(n,o,i,line)=>poke('off',o.root?trunk(o):{c:o},i)||slip(line,`\`${n}\` has ${o.v.length?o.v.length===1?`one ${o.t==='string'?'letter':'thing'} in it, and that has the number 0`:`${o.v.length} ${o.t==='string'?'letters':'things'} in it, and their numbers are 0 to ${o.v.length-1}`:'nothing in it yet'}. There is no number ${i>=2**63?'below 0':i}. C++ does not stop you there: it takes whatever happens to lie in that place.${o.v.length&&i===o.v.length&&around.length?' Does the loop go one too far?':''}`,'range');
+  const bare=(o,e)=>{if(!o.v.length)poke('bare',trunk(o,e.o))||slip(e.line,`There is nothing in \`${sh(e.o)}\`, and \`${e.m}()\` wants ${{top:'the top one',front:'the front one',back:'the last one'}[e.m]||'to take one away'}. C++ would fall over here. Ask \`${sh(e.o)}.empty()\` first.`,'bare')};
   // the place itself, not a copy of what is in it: something that can be filled
   function ref(e,sc){switch(e.k){
-    case'name':return e.v==='cout'||e.v==='endl'?val(e,sc):find(sc,e.v);
-    case'at':{const o=ref(e.o,sc);if(ptr(o.t)){step(e.line);return cave(read(o,sh(e.o),e.line).v+4*val(e.i,sc).v,e,o.t.slice(0,-1))}const h=holds(o.t),root=trunk(o,e.o);step(e.line);
-      if(isMap(h)){const b=box(o.t),k=give(e.i,b.a[0],sc);let[i,hit]=spot(o.v,k,h);if(!hit){o.v.splice(i,0,[k,nil(b.a[1])]);changed(root,'born',{key:k,i})}const p=o.v[i];return{t:b.a[1],get v(){return p[1]},set v(x){p[1]=x},root,at:o.root?o.at:i}}
-      const x=val(e.i,sc),i=x.t==='size'&&x.v<0?-1:Math.trunc(x.v);if(h==='string'&&i===o.v.length)return{t:'char',v:0};if(i<0||i>=o.v.length)few(sh(e.o),o,i,e.line);return cell(o,i,root)}
-    case'field':{const o=ref(e.o,sc),i=+(e.m==='second');if(isCls(o.t))return o.v[e.m];return{t:box(o.t).a[i],get v(){return o.v[i]},set v(x){o.v[i]=x},root:o.root,at:o.at}}
-    case'deref':{const q=val(e.e,sc),p=q.v;if(ptr(q.t)){step(e.line);return cave(p,e,q.t.slice(0,-1))}if(p.i<0||p.i>=p.o.v.length)slip(e.line,'That is `end()`: the place behind the last one. There is nothing in it. Compare with `end()` before you open it.','range');return cell(p.o,p.i,p.root)}
-    case'method':if(['front','back','top','at'].includes(e.m)){const o=ref(e.o,sc),h=holds(o.t),root=trunk(o,e.o);if(isCls(o.t))return val(e,sc);step(e.line);
-      if(isMap(h)){const b=box(o.t),k=give(e.args[0],b.a[0],sc),[i,hit]=spot(o.v,k,h);if(!hit)slip(e.line,`There is no label ${tell(b.a[0],k)} in \`${sh(e.o)}\`, and \`at\` stops everything when it finds nothing.`,'range');const p=o.v[i];return{t:b.a[1],get v(){return p[1]},set v(x){p[1]=x},root,at:i}}
-      if(e.m==='at'){const i=val(e.args[0],sc).v;if(i<0||i>=o.v.length)few(sh(e.o),o,i,e.line);return cell(o,i,root)}bare(o,e);return cell(o,e.m==='front'?0:o.v.length-1,root)}}
+    case'name':return e.v==='cout'||e.v==='endl'?val(e,sc):sure(find(sc,e.v),e.v,e.line);
+    case'at':{const w=pen;pen=2;const o=ref(e.o,sc);pen=0;const P=w?{pen:w}:{};if(ptr(o.t)){step(e.line);return cave(read(o,sh(e.o),e.line).v+4*val(e.i,sc).v,e,o.t.slice(0,-1))}const h=holds(o.t),root=trunk(o,e.o);step(e.line);
+      if(isMap(h)){const b=box(o.t),k=give(e.i,b.a[0],sc);let[i,hit]=spot(o.v,k,h);if(!hit){o.v.splice(i,0,[k,nil(b.a[1])]);changed(root,'born',{key:k,i})}else if(w===1){}else poke('find',root,i,{key:k,hit:true});const p=o.v[i];return{t:b.a[1],get v(){return p[1]},set v(x){p[1]=x},root,at:o.root?o.at:i,get path(){return[...(root.path||[]),o.v[i]===p?i:o.v.indexOf(p)]},get gone(){return o.v[i]===p||o.v.includes(p)?'':'out'}}}
+      const x=val(e.i,sc),i=x.t==='size'&&x.v<0?-1:Math.trunc(x.v);if(h==='string'&&i===o.v.length)return{t:'char',v:0};if(i<0||i>=o.v.length)few(sh(e.o),o,i,e.line);poke('at',root,i,P);return cell(o,i,root)}
+    case'field':{const o=ref(e.o,sc),i=+(e.m==='second');if(isCls(o.t))return o.v[e.m];return{t:box(o.t).a[i],get v(){return o.v[i]},set v(x){o.v[i]=x},root:o.root,at:o.at,path:o.path}}
+    case'deref':{const q=val(e.e,sc),p=q.v;if(ptr(q.t)){step(e.line);return cave(p,e,q.t.slice(0,-1))}if(p.i<0||p.i>=p.o.v.length)slip(e.line,'That is `end()`: the place after the last one. There is nothing in it. Compare with `end()` before you open it.','range');poke('at',p.root,p.i,pen?{pen}:{});return cell(p.o,p.i,p.root)}
+    case'method':if(['front','back','top','at'].includes(e.m)){const w=pen;pen=2;const o=ref(e.o,sc);pen=0;const P=w?{pen:w}:{},h=holds(o.t),root=trunk(o,e.o);if(isCls(o.t))return val(e,sc);step(e.line);
+      if(isMap(h)){const b=box(o.t),k=give(e.args[0],b.a[0],sc),[i,hit]=spot(o.v,k,h);if(!hit)poke('find',root,null,{key:k,hit:false})||slip(e.line,`There is no label ${tell(b.a[0],k)} in \`${sh(e.o)}\`, and \`at\` stops everything when it finds nothing.`,'range');poke('find',root,i,{key:k,hit:true});const p=o.v[i];return{t:b.a[1],get v(){return p[1]},set v(x){p[1]=x},root,at:i,get path(){return[...(root.path||[]),o.v[i]===p?i:o.v.indexOf(p)]},get gone(){return o.v[i]===p||o.v.includes(p)?'':'out'}}}
+      if(e.m==='at'){const i=val(e.args[0],sc).v;if(i<0||i>=o.v.length)few(sh(e.o),o,i,e.line);poke('at',root,i,P);return cell(o,i,root)}bare(o,e);poke(e.m,root,e.m==='front'?0:o.v.length-1,P);return cell(o,e.m==='front'?0:o.v.length-1,root)}}
     return val(e,sc)}
-  const cell=(o,i,root)=>o.t==='string'?{t:'char',get v(){return o.v.charCodeAt(i)},set v(x){o.v=o.v.slice(0,i)+String.fromCharCode(x)+o.v.slice(i+1)},root,at:i}:{t:elem(o.t),get v(){return o.v[i]},set v(x){o.v[i]=x},root,at:o.root?o.at:i};
+  const wider=l=>{if(!eye?.touch)return;const c=l.cap??l.length;if(l.length>=c){l.cap=Math.max(1,2*c);l.gen=(l.gen||0)+1}else l.cap=c};
+  const sure=(c,n,line)=>{const g=eye?.touch&&c?.root&&c.gone;if(g)slip(line,g==='moved'?`\`${c.root.n}\` had no room left, and so all of it has moved to a bigger place. \`${n}\` is still the name of the old drawer, and C++ makes no promise about what is in there now. Make \`${n}\` after the last \`push_back\`.`:g==='out'?`\`${n}\` was a second name for a line that has been crossed out. There is nothing behind it anymore.`:`\`${n}\` was a second name for a drawer that is gone. There is nothing behind it anymore.`,'stale');return c};
+  const cell=(o,i,root)=>o.t==='string'?{t:'char',get v(){return o.v.charCodeAt(i)},set v(x){o.v=o.v.slice(0,i)+String.fromCharCode(x)+o.v.slice(i+1)},root,at:i,path:[...(root?.path||[]),i]}:(row=>{const gen=row?.gen||0;return{t:elem(o.t),get v(){return o.v[i]},set v(x){o.v[i]=x},root,at:o.root?o.at:i,path:[...(root?.path||[]),i],get gone(){const A=o.v;return A===row&&(A.gen||0)!==gen?'moved':i>=A.length?'empty':''}}})(o.v);
   // what a container does when it is asked with a dot
   function does(e,sc,loose){
-    const it=ref(e.o,sc);if(isCls(it.t))return summon(fns[it.t+'::'+e.m],it.t+'::'+e.m,e,sc,loose,it);
+    pen=2;const it=ref(e.o,sc);pen=0;if(isCls(it.t))return summon(fns[it.t+'::'+e.m],it.t+'::'+e.m,e,sc,loose,it);
     const o=it,h=holds(o.t),root=trunk(o,e.o),m=e.m,el=elem(o.t),a=e.args,none={t:'void'},n=o.v.length,b=box(o.t),str=h==='string',num=k=>huge(val(a[k],sc).v),place=(i,w='')=>{if(i<0||i>n)slip(e.line,`\`${sh(e.o)}\` has ${n===1?'one letter':n?`${n} letters`:'no letters at all'}, and \`${m}\` should begin at number ${i>=2**63?'-1':i}. The program stops here.${w}`,'range');return i};
     step(e.line);
     switch(m){
-    case'size':case'length':return{t:'size',v:n};
-    case'empty':return{t:'bool',v:+!n};
+    case'size':case'length':poke('size',root);return{t:'size',v:n};
+    case'empty':poke('empty',root);return{t:'bool',v:+!n};
     case'begin':case'end':return{t:`iter<${o.t}>`,v:{o,i:m==='end'?n:0,root}};
-    case'clear':o.v=str?'':[];changed(root,'clear');return none;
-    case'push_back':case'push':{const x=give(a[0],el,sc);if(str)o.v+=String.fromCharCode(x);else o.v.push(x);changed(root,'push',{i:n});return none}
+    case'clear':o.v=str?'':[];changed(root,'clear',eye?.touch?{cut:n}:undefined);return none;
+    case'push_back':case'push':{const x=give(a[0],el,sc);if(str)o.v+=String.fromCharCode(x);else{if(h==='vector')wider(o.v);o.v.push(x)}changed(root,'push',{i:n});heavy_(el,x,a[0]);return none}
     case'pop_back':case'pop':bare(o,e);if(str)o.v=o.v.slice(0,-1);else if(h==='queue')o.v.shift();else o.v.pop();changed(root,'pop',{i:h==='queue'?0:n-1});return none;
     case'front':case'back':case'top':case'at':{const r=ref(e,sc);if(eye&&typeof r.v==='number'){visit(r.root,r.at,r.v);return{t:r.t,v:r.v,at:r.at,of:r.root?.n,root:r.root}}return{t:r.t,v:r.v}}
     case'insert':
-      if(str&&a.length===2){const w=val(a[0],sc);if(box(w.t)?.c!=='iter'){const i=place(huge(w.v));o.v=o.v.slice(0,i)+give(a[1],'string',sc)+o.v.slice(i);changed(root,'insert',{i});return none}const i=w.v.i,c=String.fromCharCode(give(a[1],'char',sc));if(i<0||i>n)few(sh(e.o),o,i,e.line);o.v=o.v.slice(0,i)+c+o.v.slice(i);changed(root,'insert',{i});return none}
-      if(str){const i=place(num(0)),more=a.length===3?String.fromCharCode(give(a[2],'char',sc)).repeat(Math.max(0,Math.min(200,num(1)))):give(a[1],'string',sc);o.v=o.v.slice(0,i)+more+o.v.slice(i);changed(root,'insert',{i});return none}
-      if(h==='vector'){const i=val(a[0],sc).v.i,x=give(a[1],el,sc);if(i<0||i>n)few(sh(e.o),o,i,e.line);o.v.splice(i,0,x);changed(root,'insert',{i,moved:n-i});return none}
+      if(str&&a.length===2){const w=val(a[0],sc);if(box(w.t)?.c!=='iter'){const i=place(huge(w.v));const more=give(a[1],'string',sc);o.v=o.v.slice(0,i)+more+o.v.slice(i);changed(root,'insert',{i,moved:n-i});carry(more.length-1);return none}const i=w.v.i,c=String.fromCharCode(give(a[1],'char',sc));if(i<0||i>n)few(sh(e.o),o,i,e.line);o.v=o.v.slice(0,i)+c+o.v.slice(i);changed(root,'insert',{i,moved:n-i});return none}
+      if(str){const i=place(num(0)),more=a.length===3?String.fromCharCode(give(a[2],'char',sc)).repeat(Math.max(0,Math.min(200,num(1)))):give(a[1],'string',sc);o.v=o.v.slice(0,i)+more+o.v.slice(i);changed(root,'insert',{i,moved:n-i});carry(more.length-1);return none}
+      if(h==='vector'){const i=val(a[0],sc).v.i,x=give(a[1],el,sc);if(i<0||i>n)few(sh(e.o),o,i,e.line);wider(o.v);o.v.splice(i,0,x);changed(root,'insert',{i,moved:n-i});heavy_(el,x,a[1]);return none}
       {const x=give(a[0],el,sc),k=isMap(h)?x[0]:x,[i,hit]=spot(o.v,k,h);if(!hit)o.v.splice(i,0,x);changed(root,hit?'twice':'insert',{i,key:k});return none}
     case'erase':{
-      if(str){const p=a.map(x=>val(x,sc)),it=box(p[0].t)?.c==='iter',i=it?p[0].v.i:place(huge(p[0].v)),l=it?p[1]?p[1].v.i-i:1:p[1]?huge(p[1].v):1/0;if(it&&(i<0||i+l>n||l<0))slip(e.line,n?'That is `end()`, the place behind the last letter. The last letter itself is at `end() - 1`.':`There is nothing in \`${sh(e.o)}\`, so there is nothing to take away.`,'range');o.v=o.v.slice(0,i)+(i+l<n?o.v.slice(i+l):'');changed(root,'erase',{i});return it?none:{t:'string',v:o.v}}
-      if(h==='vector'){const i=val(a[0],sc).v.i,j=a[1]?val(a[1],sc).v.i:i+1;if(i<0||j>n||j<i)few(sh(e.o),o,i,e.line);o.v.splice(i,j-i);changed(root,'erase',{i,moved:n-j});return none}
+      if(str){const p=a.map(x=>val(x,sc)),it=box(p[0].t)?.c==='iter',i=it?p[0].v.i:place(huge(p[0].v)),l=it?p[1]?p[1].v.i-i:1:p[1]?huge(p[1].v):1/0;if(it&&(i<0||i+l>n||l<0))slip(e.line,n?'That is `end()`, the place after the last letter. The last letter itself is at `end() - 1`.':`There is nothing in \`${sh(e.o)}\`, so there is nothing to take away.`,'range');o.v=o.v.slice(0,i)+(i+l<n?o.v.slice(i+l):'');changed(root,'erase',{i,moved:Math.max(0,n-i-l)});carry(Math.min(l,n-i)-1);return it?none:{t:'string',v:o.v}}
+      if(h==='vector'){const i=val(a[0],sc).v.i,j=a[1]?val(a[1],sc).v.i:i+1;if(i<0||j>n||j<i)few(sh(e.o),o,i,e.line);o.v.splice(i,j-i);changed(root,'erase',{i,moved:n-j});carry(j-i-1);return none}
       const x=a[0].k==='list'?null:val(a[0],sc);let i,hit=true;if(box(x?.t)?.c==='iter'){i=x.v.i;if(i>=n)slip(e.line,'That is `end()`, and there is nothing there that could be taken away.','range')}else[i,hit]=spot(o.v,into(x,b.a[0],e.line).v,h);if(hit)o.v.splice(i,1);changed(root,hit?'erase':'missing',{i});return none}
     case'find':case'rfind':{
-      if(!str){const k=give(a[0],b.a[0],sc),[i,hit]=spot(o.v,k,h);return{t:`iter<${o.t}>`,v:{o,i:hit?i:n,root}}}
-      const x=val(a[0],sc),w=x.t==='string'||x.t==='text'?x.v:String.fromCharCode(x.v),from=a[1]?num(1):0;return{t:'size',v:m==='rfind'?o.v.lastIndexOf(w):from>n?-1:o.v.indexOf(w,from)}}
-    case'count':return{t:'size',v:+spot(o.v,give(a[0],b.a[0],sc),h)[1]};
+      if(!str){const k=give(a[0],b.a[0],sc),[i,hit]=spot(o.v,k,h);poke('find',root,hit?i:null,{key:k,hit});return{t:`iter<${o.t}>`,v:{o,i:hit?i:n,root}}}
+      const x=val(a[0],sc),w=x.t==='string'||x.t==='text'?x.v:String.fromCharCode(x.v),from=a[1]?num(1):0;{const v=m==='rfind'?o.v.lastIndexOf(w):from>n?-1:o.v.indexOf(w,from);poke('find',root,v<0?null:v,{key:w,hit:v>=0,seen:Math.max(1,v<0?m==='rfind'?n:n-from:m==='rfind'?n-v:v-from+w.length)});return{t:'size',v}}}
+    case'count':{const k=give(a[0],b.a[0],sc),[i,hit]=spot(o.v,k,h);poke('find',root,hit?i:null,{key:k,hit});return{t:'size',v:+hit}}
     case'append':o.v+=give(a[0],'string',sc);changed(root,'push',{i:n});return none;
     case'compare':{const w=give(a[0],'string',sc);return{t:'int',v:o.v<w?-1:+(o.v>w)}}
     case'replace':{const i=place(num(0)),l=num(1);o.v=o.v.slice(0,i)+give(a[2],'string',sc)+(i+l<n?o.v.slice(i+l):'');changed(root,'fill',{i});return none}
-    case'substr':{const i=place(num(0)),l=a[1]?num(1):1/0;return{t:'string',v:o.v.slice(i,Math.min(n,i+l))}}}}
+    case'substr':{const i=place(num(0)),l=a[1]?num(1):1/0;poke('cut',root,i,{l:Math.min(n,i+l)-i});if(eye?.touch)tally.move+=Math.min(n,i+l)-i;return{t:'string',v:o.v.slice(i,Math.min(n,i+l))}}}}
   function made(e,sc){const h=holds(e.t),a=e.args;if(!a.length)return nil(e.t);if(a.length===1&&a[0].k==='list')return give(a[0],e.t,sc);
-    const x=val(a[0],sc);if(box(x.t)?.c==='iter'){const y=val(a[1],sc),l=[];for(let i=x.v.i;i<y.v.i;i++)l.push({k:'lit',t:elem(x.v.o.t),v:cell(x.v.o,i).v,line:e.line});return give({k:'list',l},e.t,sc)}
-    if(!isNum(x.t))return into(x,e.t,e.line).v;const n=huge(x.v),w=a[1]?give(a[1],elem(e.t),sc):nil(elem(e.t));if(n>100000)slip(e.line,'That many? The book has no room for it.','big');return h==='string'?String.fromCharCode(w).repeat(n):Array.from({length:n},()=>copy(w))}
+    const x=val(a[0],sc);if(box(x.t)?.c==='iter'){const y=val(a[1],sc),l=[];for(let i=x.v.i;i<y.v.i;i++)l.push({k:'lit',t:elem(x.v.o.t),v:cell(x.v.o,i).v,line:e.line});carry(l.length);return give({k:'list',l},e.t,sc)}
+    if(!isNum(x.t))return into(x,e.t,e.line).v;const n=huge(x.v),w=a[1]?give(a[1],elem(e.t),sc):nil(elem(e.t));if(n>100000)slip(e.line,'That many? The book has no room for it. C++ has.','room');return h==='string'?String.fromCharCode(w).repeat(n):Array.from({length:n},()=>copy(w))}
   const given=(e,sc)=>{if(e.v==='rand')return{t:'int',v:nat?.rand?nat.rand():Math.floor(Math.random()*2147483648)};const x=val(e.args[0],sc),v=x.v,c=String.fromCharCode(v);switch(e.v){
     case'to_string':return{t:'string',v:x.t==='double'?v.toFixed(6):print(x.t==='char'||x.t==='bool'?'int':x.t,v)};
     case'stoi':{const m=/^\s*[-+]?\d+/.exec(v);if(!m)slip(e.line,`\`stoi\` makes a number out of words, and "${v}" does not begin with a digit. The program stops here.`,'stoi');return{t:'int',v:whole(+m[0],e.line)}}
     case'tolower':return{t:'int',v:/[A-Z]/.test(c)?v+32:v};case'toupper':return{t:'int',v:/[a-z]/.test(c)?v-32:v};
     default:return{t:'bool',v:+{isdigit:/\d/,isalpha:/[A-Za-z]/,isalnum:/[A-Za-z\d]/,islower:/[a-z]/,isupper:/[A-Z]/,isspace:/\s/,ispunct:/[!-\/:-@[-`{-~]/}[e.v].test(c)}}};
-  function put(c,n,x,line){const y=into(x,c.t,line),old=c.v;if(c.niche!=null&&!c.whole){const bad=fault(c.niche);c.v=y.v;if(++shots<(eye?.shots||6000))events.push({k:'put',at:c.niche,v:y.v,old,bad,via:n,deep,...(c.m?{m:c.m}:{})});return c}if(isCls(c.t)){for(const m in c.v)c.v[m].v=y.v[m].v;events.push({k:'set',name:n,t:c.t,v:clone(c.v),deep});return c}if(box(c.t)){c.v=y.v;if(holds(c.t))changed(c.root||{c,n},'new',{i:c.at});return c}if(c.root){c.v=y.v;changed(c.root,'fill',{i:c.at});return c}if(x.t==='double'&&c.t==='int'&&y.v!==x.v)events.push({k:'lost',name:n,had:x.v,kept:y.v});c.v=y.v;if(y.from)c.from=y.from;else delete c.from;{const q=deep&&/\*$/.test(c.t||'')?Object.keys(vars).find(k=>vars[k]===c):null;events.push({k:'set',name:n,old,t:c.t,v:c.v,from:c.from,deep,...part(c),...(q?{up:q}:{})})}return c}
+  function put(c,n,x,line){const y=into(x,c.t,line),old=c.v;if(c.niche!=null&&!c.whole){const bad=fault(c.niche);c.v=y.v;if(++shots<(eye?.shots||6000))events.push({k:'put',at:c.niche,v:y.v,old,bad,via:n,deep,...(c.m?{m:c.m}:{})});return c}if(isCls(c.t)){for(const m in c.v)c.v[m].v=y.v[m].v;events.push({k:'set',name:n,t:c.t,v:clone(c.v),deep});return c}if(box(c.t)){c.v=y.v;if(holds(c.t))changed(c.root||{c,n},'new',{i:c.at,...(eye?.touch&&c.path?{path:c.path}:{})});return c}if(c.root&&!(c.mem&&eye?.touch)){c.v=y.v;changed(c.root,'fill',{i:c.at,...(eye?.touch&&c.path?{path:c.path}:{})});return c}if(x.t==='double'&&c.t==='int'&&y.v!==x.v)events.push({k:'lost',name:n,had:x.v,kept:y.v});c.v=y.v;if(y.from)c.from=y.from;else delete c.from;{const q=deep&&/\*$/.test(c.t||'')?Object.keys(vars).find(k=>vars[k]===c):null;events.push({k:'set',name:n,old,t:c.t,v:c.v,from:c.from,deep,...part(c),...(q?{up:q}:{})})}return c}
   function math(o,a,b,line){
     if(ptr(a.t)||ptr(b.t)||a.t==='null'){if(o==='+'||o==='-'){if(ptr(b.t)&&ptr(a.t))return{t:'int',v:(a.v-b.v)/4};return ptr(a.t)?{t:a.t,v:a.v+(o==='+'?4:-4)*b.v}:{t:b.t,v:b.v+4*a.v}}const x=a.v,y=b.v;return{t:'bool',v:+({'==':x===y,'!=':x!==y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y})[o]}}
     if(box(a.t)||box(b.t)){if(o==='+'||o==='-')return{t:a.t,v:{...a.v,i:a.v.i+(o==='+'?b.v:-b.v)}};const same=box(a.t).c==='iter'?a.v.i===b.v.i&&a.v.o===b.v.o:JSON.stringify(a.v)===JSON.stringify(b.v);return{t:'bool',v:+(same===(o==='=='))}}
     const sz=(a.t==='size'||b.t==='size')&&typeof a.v!=='string'&&a.t!=='double'&&b.t!=='double';if(sz&&(o==='%'||o==='/')&&(a.v<0||b.v<0)&&b.v!==0){const U=x=>BigInt.asUintN(64,BigInt(Math.trunc(x))),q=o==='%'?U(a.v)%U(b.v):U(a.v)/U(b.v);return{t:'size',v:Number(q)}}
     if(sz&&!['+','-','*'].includes(o)){a={t:'size',v:huge(a.v)};b={t:'size',v:huge(b.v)}}
-    if(o==='+'&&(typeof a.v==='string'||typeof b.v==='string'))return{t:'string',v:print(a.t,a.v)+print(b.t,b.v)};
+    if(o==='+'&&(typeof a.v==='string'||typeof b.v==='string')){const w=print(a.t,a.v)+print(b.t,b.v);if(w.length>200000)slip(line,'This word has more than 200,000 letters by now. The book has no room for it. C++ has.','room');return{t:'string',v:w}}
     if(['==','!=','<','>','<=','>='].includes(o)){const x=a.v,y=b.v;return{t:'bool',v:+({'==':x===y,'!=':x!==y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y})[o]}}
     const d=a.t==='double'||b.t==='double';if((o==='/'||o==='%')&&b.v===0&&!d)slip(line,'Dividing by zero. The page goes white and nothing more happens.','zero');
     const v={'+':a.v+b.v,'-':a.v-b.v,'*':a.v*b.v,'/':a.v/b.v,'%':a.v%b.v}[o];return d?{t:'double',v}:sz?{t:'size',v:Math.trunc(v)||0}:{t:'int',v:whole(Math.trunc(v),line)||0}}
@@ -2605,14 +2612,14 @@ function act(tree,env,fns,nat,eye){
       if(at<0){events.push({k:'none',n,deep});slip(e.line,`There are no longer ${n} free beds next to each other in this cliff.${h.rents.length>2?` ${h.rents.length} rows have been given out, and nobody has brought them back.`:''}`,'full')}
       h.rents.push({at,n});for(let i=at;i<at+n;i++)delete h.cells[i].set;events.push({k:'new',at,n,deep});return{t:'int*',v:address(at)}}
     case'make':return{t:e.t,v:made(e,sc)};
-    case'name':if(e.v==='cout')return{t:'voice'};if(e.v==='endl')return{t:'endl',v:'\n'};{const c=read(find(sc,e.v),e.v,e.line);if(c.m)peek(c,e);return isCls(c.t)?{t:c.t,v:c.v}:c.m?{t:c.t,v:c.v}:{...c}}
+    case'name':if(e.v==='cout')return{t:'voice'};if(e.v==='endl')return{t:'endl',v:'\n'};{const c=read(sure(find(sc,e.v),e.v,e.line),e.v,e.line);if(c.m)peek(c,e);return isCls(c.t)?{t:c.t,v:c.v}:c.m?{t:c.t,v:c.v}:{...c}}
     case'un':{const a=val(e.e,sc);return e.op==='!'?{t:'bool',v:+!a.v}:{t:a.t==='double'?'double':'int',v:e.op==='-'?(a.t==='double'?-a.v:0-a.v):a.v}}
-    case'inc':{const n=sh(e.e),c=read(ref(e.e,sc),n,e.line),old={t:c.t,v:c.v};put(c,n,math(e.op[0],c,{t:'int',v:1},e.line),e.line);if(c.mem)recall(c,null);return e.pre?{t:c.t,v:c.v}:old}
-    case'set':{const many=e.r.k==='list',r=many?null:val(e.r,sc),c=ref(e.l,sc),n=sh(e.l);put(c,n,many?{t:c.t,v:give(e.r,c.t,sc)}:e.op==='='?r:math(e.op[0],read(c,n,e.line),r,e.line),e.line);if(c.mem||!c.root&&r?.root)recall(c,e.op==='='?r:null);return{t:c.t,v:c.v}}
+    case'inc':{const n=sh(e.e);pen=1;const q=ref(e.e,sc);pen=0;const c=read(q,n,e.line),old={t:c.t,v:c.v};put(c,n,math(e.op[0],c,{t:'int',v:1},e.line),e.line);if(c.mem)recall(c,null);return e.pre?{t:c.t,v:c.v}:old}
+    case'set':{const many=e.r.k==='list',r=many?null:val(e.r,sc);pen=1;const c=ref(e.l,sc),n=sh(e.l),len=c.t==='string'?(c.v||'').length:many&&eye?.touch&&holds(c.t)?bulk(c.t,c.v||[]):0;pen=0;put(c,n,many?{t:c.t,v:give(e.r,c.t,sc)}:e.op==='='?r:math(e.op[0],read(c,n,e.line),r,e.line),e.line);if(eye?.touch){if(e.op!=='=')carry(c.t==='string'?c.v.length-len:0);else if(many){if(holds(c.t)&&c.t!=='string')carry(len+bulk(c.t,c.v)-1)}else carry(c.t==='string'?e.r.k==='bin'?c.v.length:0:box(c.t)&&lies(e.r)?bulk(c.t,c.v)-1:0)}if(c.mem||!c.root&&r?.root)recall(c,e.op==='='?r:null);return{t:c.t,v:c.v}}
     case'bin':{
       if(e.op==='&&'||e.op==='||'){const a=val(e.l,sc).v,stop=e.op==='&&'?!a:!!a;return{t:'bool',v:stop?+!!a:+!!val(e.r,sc).v}}
-      if(e.op==='<<'){val(e.l,sc);const b=val(e.r,sc),s=b.t==='endl'?'\n':print(b.t,b.v);out+=s;if(deep||++shots<(eye?.shots||6000))events.push({k:'say',s,deep});if(out.length>(wide?250000:globalThis.DEEPER?90000:20000)){if(around.length)tired(e.line);slip(e.line,'That is more than anybody can say in one breath.','loop')}return{t:'voice'}}
-      let a=val(e.l,sc),b=val(e.r,sc);const m=math(e.op,a,b,e.line);if(eye?.trace!=null&&!CMP.includes(e.op)&&e.op!=='&&'&&e.op!=='||'){const via=[...(a.at!=null?[a]:a.via||[]),...(b.at!=null?[b]:b.via||[])].filter(x=>typeof x.v==='number'&&x.t==='int');if(via.length&&m&&typeof m==='object')m.via=via.slice(0,2)}if(eye?.trace!=null&&CMP.includes(e.op)&&(a.via||b.via)){const l=a.at!=null?[a]:a.via||[],q=b.at!=null?[b]:b.via||[];if(l.length+q.length){if(l.length>1&&!q.length){a=l[0];b=l[1]}else if(q.length>1&&!l.length){a=q[0];b=q[1]}else{if(l.length)a=l[0];if(q.length)b=q[0]}}}if(eye&&CMP.includes(e.op)&&(a.at!=null||b.at!=null)){if(human(a.root)||human(b.root)){tally.asks++;if(++shots<(eye?.shots||6000))events.push({k:'ask',op:e.op,a:a.at,b:b.at,of:a.of??b.of,both:[a.of,b.of],ids:[a.root?whoIs(a.root.c):0,b.root?whoIs(b.root.c):0],mem:[!!a.mem,!!b.mem],by:[e.l.k==='name'?e.l.v:null,e.r.k==='name'?e.r.v:null],yes:!!m.v,deep})}}return m}
+      if(e.op==='<<'){val(e.l,sc);const b=val(e.r,sc),s=b.t==='endl'?'\n':print(b.t,b.v);out+=s;if(deep||++shots<(eye?.shots||6000))events.push({k:'say',s,deep});if(out.length>(eye?.talk||(wide?250000:globalThis.DEEPER?90000:20000))){if(around.length)tired(e.line);slip(e.line,'That is more than anybody can say in one breath.','loop')}return{t:'voice'}}
+      let a=val(e.l,sc),b=val(e.r,sc);const m=math(e.op,a,b,e.line);if(eye?.touch&&CMP.includes(e.op)&&box(a.t))alike(a,b);if(eye?.trace!=null&&!CMP.includes(e.op)&&e.op!=='&&'&&e.op!=='||'){const via=[...(a.at!=null?[a]:a.via||[]),...(b.at!=null?[b]:b.via||[])].filter(x=>typeof x.v==='number'&&x.t==='int');if(via.length&&m&&typeof m==='object')m.via=via.slice(0,2)}if(eye?.trace!=null&&CMP.includes(e.op)&&(a.via||b.via)){const l=a.at!=null?[a]:a.via||[],q=b.at!=null?[b]:b.via||[];if(l.length+q.length){if(l.length>1&&!q.length){a=l[0];b=l[1]}else if(q.length>1&&!l.length){a=q[0];b=q[1]}else{if(l.length)a=l[0];if(q.length)b=q[0]}}}if(eye&&CMP.includes(e.op)&&(a.at!=null||b.at!=null)){if(human(a.root)||human(b.root)){tally.asks++;if(++shots<(eye?.shots||6000))events.push({k:'ask',op:e.op,a:a.at,b:b.at,of:a.of??b.of,both:[a.of,b.of],ids:[a.root?whoIs(a.root.c):0,b.root?whoIs(b.root.c):0],mem:[!!a.mem,!!b.mem],by:[e.l.k==='name'?e.l.v:null,e.r.k==='name'?e.r.v:null],yes:!!m.v,deep})}}return m}
     case'call':{
       const k=me&&me.t+'::'+e.v;if(k&&fns[k])return summon(fns[k],k,e,sc,loose,me);
       const f=fns[e.as||e.v];if(!f)return given(e,sc);return summon(f,e.v,e,sc,loose)}
@@ -2633,7 +2640,7 @@ function act(tree,env,fns,nat,eye){
     text=e=>e.k==='lit'?e.t==='text'?JSON.stringify(e.v):e.t==='char'?`'${String.fromCharCode(e.v)}'`:print(e.t,e.v):e.k==='name'?e.v:e.k==='un'?e.op+text(e.e):e.k==='bin'?`${worth(e.l)<worth(e)?`(${text(e.l)})`:text(e.l)} ${e.op} ${worth(e.r)<=worth(e)?`(${text(e.r)})`:text(e.r)}`:e.k==='call'?`${e.v}(${e.args.map(text).join(', ')})`:'...';
   const told=(t,v)=>typeof v==='string'&&t!=='char'?JSON.stringify(v):t==='bool'?v?'true':'false':t==='char'?`'${typeof v==='number'?String.fromCharCode(v):v}'`:t==='double'?six(+v):String(v);
   function worked(d){
-    const w=rests[d];if(!w||events.length>1500)return;const got=events.slice(w.from).filter(x=>x.k==='call'&&x.deep===d+1),was=[events.length,steps,shots,tally.asks,tally.visits];
+    const w=rests[d];if(!w||events.length>1500)return;const got=events.slice(w.from).filter(x=>x.k==='call'&&x.deep===d+1),was=[events.length,steps,shots,tally.asks,tally.visits,tally.look,tally.find,tally.move];
     const part=e=>{
       if(!calls(e)){if(!pure(e))throw 0;const x=val(e,w.sc);if(!isNum(x.t)&&x.t!=='string'&&x.t!=='text')throw 0;return[{t:told(x.t,x.v),c:'own',of:e.k==='lit'?'':text(e)}]}
       if(tool(e))return[{t:e.v+'(',c:'op'},...e.args.flatMap((a,i)=>[...(i?[{t:',',c:'op'}]:[]),...part(a)]),{t:')',c:'op'}];
@@ -2641,13 +2648,13 @@ function act(tree,env,fns,nat,eye){
       if(e.k==='un')return[{t:e.op,c:'op'},...part(e.e)];
       const side=(q,low)=>{const l=part(q);return calls(q)&&low?[{t:'(',c:'op'},...l,{t:')',c:'op'}]:l};
       return[...side(e.l,worth(e.l)<worth(e)),{t:e.op,c:'op'},...side(e.r,worth(e.r)<=worth(e))]};
-    try{return[...(w.pre?[{t:w.pre+' =',c:'op'}]:[]),...part(w.e)]}catch(x){return}finally{events.length=was[0];steps=was[1];shots=was[2];tally.asks=was[3];tally.visits=was[4]}}
+    try{return[...(w.pre?[{t:w.pre+' =',c:'op'}]:[]),...part(w.e)]}catch(x){return}finally{events.length=was[0];steps=was[1];shots=was[2];tally.asks=was[3];tally.visits=was[4];tally.look=was[5];tally.find=was[6];tally.move=was[7]}}
   const resting=(e,sc,pre,f)=>{if(!deep)return f();if(!calls(e)){if(!pre&&e.k==='bin'){rests[deep]={e:e.l,sc,from:events.length};const l=worked(deep);rests[deep]={e:e.r,sc,from:events.length};const r=worked(deep);rests[deep]=null;if(l&&r)sums[deep]=[...l,{t:e.op,c:'op'},...r]}return f()}const d=deep;rests[d]={e,sc,pre,from:events.length};try{const r=f();if(!pre)sums[d]=worked(d);return r}finally{rests[d]=null}};
   // a move is called. self: the thing it belongs to, when it comes from a drawing
   function summon(f,name,e,sc,loose,self){
-    const from=now,v={},raw=[],mine=[],slots={},note=(t,x)=>{raw.push(x);return holds(t)&&t!=='string'||isCls(t)?tell(t,x):x},args=e.args.map((a,i)=>{const q=f.params[i];if(q.ref){const c=ref(a,sc);if(q.name)v[q.name]=c;if(far(q.t)&&c.niche!=null)slots[q.name]=c.niche;return note(q.t,read(c,sh(a),e.line).v)}const x=give(a,q.t,sc),z=events[events.length-1];if(far(q.t)&&z?.k==='peek'&&a.k==='field'&&z.v===x)slots[q.name]=z.at;if(q.name){mine.push(v[q.name]={t:q.t,v:x});recall(v[q.name],handed)}return note(q.t,x)});
+    const from=now,v={},raw=[],mine=[],slots={},note=(t,x)=>{raw.push(x);return holds(t)&&t!=='string'||isCls(t)?tell(t,x):x},args=e.args.map((a,i)=>{const q=f.params[i];if(q.ref||q.amp&&eye?.touch&&lies(a)){const c=ref(a,sc);if(q.name)v[q.name]=c;if(far(q.t)&&c.niche!=null)slots[q.name]=c.niche;return note(q.t,read(c,sh(a),e.line).v)}const x=give(a,q.t,sc),z=events[events.length-1];if(far(q.t)&&z?.k==='peek'&&a.k==='field'&&z.v===x)slots[q.name]=z.at;if(q.name){carried(q.t,x,a);mine.push(v[q.name]={t:q.t,v:x});recall(v[q.name],handed)}return note(q.t,x)});
     sums[deep+1]=null;if(++deep>DEEP){const x=new Slip(f.line||e.line,bottomless(events,fns),'deep');x.events=events;throw x}
-    lately=null;const n=events.push({k:'call',name,args,names:f.params.map(q=>q.name),...(eye?.trace?{ts:f.params.map(q=>q.t),alias:f.params.map(q=>!!q.ref),via:e.args.map(a=>a.k==='list'?'':sh(a)),nat:!!f.native}:{}),ref:f.params.some(q=>q.ref),loose:!!loose,deep,...(Object.keys(slots).length?{slots}:{}),...(self?{of:here.get(self)||whose.get(self)?.name||'this',cls:self.t}:{}),...(deep<2&&!f.native?{own:f.params.flatMap((q,i)=>q.ref||!q.name?[]:[[q.name,q.t,isCls(q.t)?clone(raw[i]):copy(holds(q.t)&&q.t!=='string'?raw[i].slice(0,60):raw[i])]])}:{}),...(f.params.some(q=>q.ref&&far(q.t))?{refs:f.params.flatMap((q,i)=>q.ref&&far(q.t)?Object.keys(vars).filter(n=>vars[n]===v[q.name]).map(n=>[q.name,n]):[])}:{})})-1;if(!f.native&&rests[deep-1]){const q=worked(deep-1);if(q)events[n].asked=q}const r=f.native?{t:f.ret==='void'?'int':f.ret,v:+(nat?.[name]?.(...raw)??0)}:inside(f,name,v,mine,e,self);if(!f.native)events.push({k:'back',name,deep,v:f.ret==='void'||!r?undefined:out1(f.ret,into(r,f.ret,e.line).v),t:f.ret,...(sums[deep]?{how:sums[deep]}:{})});deep--;
+    lately=null;const n=events.push({k:'call',name,args,names:f.params.map(q=>q.name),...(eye?.trace?{ts:f.params.map(q=>q.t),alias:f.params.map((q,i)=>!!(q.ref||q.amp&&eye?.touch&&lies(e.args[i]))),via:e.args.map(a=>a.k==='list'?'':sh(a)),nat:!!f.native}:{}),ref:f.params.some(q=>q.ref),loose:!!loose,deep,...(Object.keys(slots).length?{slots}:{}),...(self?{of:here.get(self)||whose.get(self)?.name||'this',cls:self.t}:{}),...(deep<2&&!f.native?{own:f.params.flatMap((q,i)=>q.ref||!q.name?[]:[[q.name,q.t,isCls(q.t)?clone(raw[i]):copy(holds(q.t)&&q.t!=='string'?raw[i].slice(0,60):raw[i])]])}:{}),...(f.params.some(q=>q.ref&&far(q.t))?{refs:f.params.flatMap((q,i)=>q.ref&&far(q.t)?Object.keys(vars).filter(n=>vars[n]===v[q.name]).map(n=>[q.name,n]):[])}:{})})-1;if(!f.native&&rests[deep-1]){const q=worked(deep-1);if(q)events[n].asked=q}const r=f.native?{t:f.ret==='void'?'int':f.ret,v:+(nat?.[name]?.(...raw)??0)}:inside(f,name,v,mine,e,self);if(!f.native)events.push({k:'back',name,deep,v:f.ret==='void'||!r?undefined:out1(f.ret,into(r,f.ret,e.line).v),t:f.ret,...(sums[deep]?{how:sums[deep]}:{})});deep--;
     now=from;if(eye?.trace&&marks<=eye.trace&&!f.native)events.push({k:'home',jars:see(sc)});if(f.ret==='void')return{t:'void'};if(!r)slip(f.line||e.line,`This time \`${name}\` got to its last line without a \`return\`, so nothing came back.`,'noreturn');const x=into(r,f.ret,e.line);x.from=name;events[n].back=out1(f.ret,x.v);return x}
   // the closing bracket: slips that were made in here are gone, and things that were made in here clear up behind them
   function bury(v,line){
@@ -2664,12 +2671,14 @@ function act(tree,env,fns,nat,eye){
   function turn(s,sc){const l={s,n:0};around.push(l);
     while(now=s.line||now,mark('at',s,sc),!s.cond||askedb(val(s.cond,sc).v)){step(s.line);l.n++;const r=closed(s.body.k==='block'?s.body.body:[s.body],{up:sc,v:{}});if(r==='break')break;if(r&&r!=='continue'){around.pop();return r}if(s.step){now=s.line||now;val(s.step,sc,true);mark('did',s,sc)}lately=null}
     around.pop()}
+  const onward=(s,o,i,k,n)=>{const h=holds(o.t),w=sh(s.over);if(h==='vector'||h==='string')slip(s.line,`\`${w}\` gets ${o.v.length<n?'shorter':'longer'} while he is walking through it, and C++ loses its way there. Walk with numbers instead: \`for (int i = 0; i < ${w}.size(); i++)\`.`,'walk');
+    const q=o.v.findIndex(x=>(isMap(h)?x[0]:x)===k);if(q<0)slip(s.line,`He is walking through \`${w}\`, and he takes away the very ${isMap(h)?'line':'thing'} he is standing on. From there, C++ does not find the next one.`,'walk');return q};
   // for (int x : row)
   function walk(s,sc){if(s.over.k==='list'){around.push({s,n:0});for(const e of s.over.l){step(s.line);const x=val(e,sc),c={t:s.t,v:into({t:x.t,v:x.v},s.t,s.line).v},m=mark('each',s,{up:sc,v:{[s.name]:c}}),r=closed(s.body.k==='block'?s.body.body:[s.body],{up:sc,v:{[s.name]:c}});if(r==='break')break;if(r&&r!=='continue'){around.pop();return r}}around.pop();return}
     const o=ref(s.over,sc),t=elem(o.t),root=trunk(o,s.over),l={s,n:0};around.push(l);
-    for(let i=0;i<o.v.length;i++){step(s.line);l.n++;visit(root,i,o.v[i]);const x=box(t)?.c==='pair'?{t,v:o.v[i],root,at:i}:cell(o,i,root),c=s.ref?x:{t:s.t,v:into({t:x.t,v:x.v},s.t,s.line).v};if(!s.ref&&!box(t))recall(c,x);
+    for(let i=0;i<o.v.length;i++){step(s.line);l.n++;visit(root,i,o.v[i]);poke('each',root,i);const x=box(t)?.c==='pair'?{t,v:o.v[i],root,at:i,...(eye?.touch?{path:[...(root.path||[]),i]}:{})}:cell(o,i,root),c=s.ref?x:{t:s.t,v:into({t:x.t,v:x.v},s.t,s.line).v};if(!s.ref&&!box(t))recall(c,x);if(!s.ref&&holds(t)&&t!=='string')carry(bulk(t,x.v));
       if(++shots<(eye?.shots||6000))events.push({k:'look',name:s.name,of:root.n,page:here.get(root.c),i,deep,...(box(c.t)?{}:{t:c.t,x:c.v})});
-      mark('each',s,{up:sc,v:{[s.name]:c}});const r=closed(s.body.k==='block'?s.body.body:[s.body],{up:sc,v:{[s.name]:c}});if(r==='break')break;if(r&&r!=='continue'){around.pop();return r}}
+      mark('each',s,{up:sc,v:{[s.name]:c}});const L0=eye?.touch?o.v.length:0,H0=L0&&holds(o.t),fixed=H0==='vector'||H0==='string',at0=L0&&!fixed&&(isMap(H0)?o.v[i][0]:o.v[i]);const r=closed(s.body.k==='block'?s.body.body:[s.body],{up:sc,v:{[s.name]:c}});if(r==='break')break;if(r&&r!=='continue'){around.pop();return r}if(L0&&(o.v.length!==L0||!fixed&&(isMap(H0)?o.v[i]?.[0]:o.v[i])!==at0))i=onward(s,o,i,at0,L0)}
     around.pop()}
   // a thing is made from its drawing: first its jars, empty as they are, and then whatever its first move does with them
   function fill(t,c){const d=fns['class '+t];for(const n of Object.keys(d.members)){const m=d.members[n],q=c.v[n]={t:m.t};if(m.init)q.v=give(m.init,m.t,{up:null,v:c.v});else if(box(m.t)||m.t==='string')q.v=nil(m.t);else if(isCls(m.t)){q.v={};fill(m.t,q)}}}
@@ -2691,9 +2700,9 @@ function act(tree,env,fns,nat,eye){
     if(s.k==='cin'){for(const e of s.to){const c=ref(e,sc),w=eye?.ear?.shift();if(w===undefined)slip(s.line,'`cin` is waiting for more, and nothing else was typed in.','ear');const num=+w;
         if(c.t!=='string'&&c.t!=='char'&&!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(w))slip(s.line,`\`cin\` wants a number for \`${sh(e)}\`, and what it heard was "${w}".`,'ear');
         if(c.t==='int'&&Math.abs(num)>2147483647)slip(s.line,`${w} does not fit into an \`int\`. C++ would put 2147483647 in there, and stop listening.`,'ear');if(c.t==='char'&&w.length>1)eye.ear.unshift(w.slice(1));if(c.t==='int'&&/\./.test(w))eye.ear.unshift(w.slice(w.indexOf('.')));put(c,sh(e),c.t==='string'?{t:'string',v:w}:c.t==='char'?{t:'char',v:w.charCodeAt(0)}:c.t==='int'?{t:'int',v:Math.trunc(num)}:{t:'double',v:num},s.line);events.push({k:'heard',w,name:sh(e),deep})}mark('did',s,sc);continue}
-    if(s.k==='decl'&&s.ref){sc.v[s.name]=ref(s.init,sc);if(sc.v===vars)brief.add(s.name)}
+    if(s.k==='decl'&&(s.ref||s.amp&&eye?.touch&&s.init&&lies(s.init))){sc.v[s.name]=ref(s.init,sc);if(sc.v===vars)brief.add(s.name)}
     else if(s.k==='range'){const r=walk(s,sc);if(r)return r}
-    else if(s.k==='decl'&&(box(s.t)||s.t==='string')){const c={t:s.t,v:s.init?give(s.init,s.t,sc):nil(s.t)};if(s.init?.k==='call')c.from=s.init.v;sc.v[s.name]=c;if(sc.v===vars){here.set(c,s.name);if(box(s.t)?.c==='iter')brief.add(s.name)}
+    else if(s.k==='decl'&&(box(s.t)||s.t==='string')){const c={t:s.t,v:s.init?give(s.init,s.t,sc):nil(s.t)};if(s.init?.k==='call')c.from=s.init.v;carried(s.t,c.v,s.init);sc.v[s.name]=c;if(sc.v===vars){here.set(c,s.name);if(box(s.t)?.c==='iter')brief.add(s.name)}
       if(holds(s.t))events.push({k:'decl',name:s.name,t:c.t,v:copy(c.v.slice(0,60)),from:c.from,deep,page:sc.v===vars?s.name:undefined})}
     else if(s.k==='decl'){const c={t:s.t};if(s.init){const x=resting(s.init,sc,s.name,()=>val(s.init,sc)),y=into(x,s.t,s.line);c.v=y.v;recall(c,x);if(y.from)c.from=y.from;if(x.t==='double'&&s.t==='int'&&y.v!==x.v)events.push({k:'lost',name:s.name,had:x.v,kept:y.v})}sc.v[s.name]=c;if(ptr(s.t))home.set(c,sc.v);events.push({k:'decl',name:s.name,t:c.t,v:c.v,from:c.from,deep})}
     else if(s.k==='many'){const r=go(s.body,sc);if(r)return r}
@@ -2706,17 +2715,17 @@ function act(tree,env,fns,nat,eye){
     else if(s.k==='expr'){if(eye?.sums&&s.e.k==='set'&&s.e.r.k!=='list'&&calls(s.e.r)&&pure(s.e.l))resting(s.e.op==='='?s.e.r:{k:'bin',op:s.e.op[0],l:s.e.l,r:s.e.r,line:s.line},sc,sh(s.e.l),()=>val(s.e,sc,true));else val(s.e,sc,true)}
     if(s.k==='decl'||s.k==='expr')mark('did',s,sc)}}
   if(eye?.tell){const plain=val,Q=new Map(),scan=o=>{if(Array.isArray(o))return o.forEach(scan);if(!o||typeof o!=='object')return;if((o.k==='if'||o.k==='while'||o.k==='for')&&o.cond)Q.set(o.cond,{s:o,id:Q.size});for(const i in o)if(o[i]&&typeof o[i]==='object')scan(o[i])};scan(tree);let got=null;
-    const part=e=>{const r=got.get(e),x={text:sh(e),asked:!!r};if(r){x.t=r.t;x.v=r.v;x.yes=!!r.v}if(e.k==='bin'&&(e.op==='&&'||e.op==='||'||CMP.includes(e.op)))Object.assign(x,{op:e.op,l:part(e.l),r:part(e.r)});else if(e.k==='un'&&e.op==='!')Object.assign(x,{op:'!',l:part(e.e)});else if(e.k==='set')Object.assign(x,{op:'=',l:{text:sh(e.l)}});return x};
+    const part=e=>{const r=got.get(e),x={text:sh(e),asked:!!r};if(r){x.t=r.t;x.v=Array.isArray(r.v)?copy(r.v.slice(0,40)):r.v;x.yes=!!r.v}if(e.k==='bin'&&(e.op==='&&'||e.op==='||'||CMP.includes(e.op)))Object.assign(x,{op:e.op,l:part(e.l),r:part(e.r)});else if(e.k==='un'&&e.op==='!')Object.assign(x,{op:'!',l:part(e.e)});else if(e.k==='set')Object.assign(x,{op:'=',l:{text:sh(e.l)}});return x};
     val=(e,sc,loose)=>{const c=Q.get(e);if(!c){const r=plain(e,sc,loose);got?.set(e,r);return r}
       const was=got;got=new Map();try{const r=plain(e,sc,loose);got.set(e,r);if(++shots<(eye?.shots||6000))events.push({k:'test',src:c.s.src,kind:c.s.k,id:c.id,ln:c.s.line,yes:!!r.v,how:part(e),deep,...(eye?.trace&&marks<=eye.trace?{jars:see(sc)}:{})});return r}finally{got=was}}}
-  try{go(tree,{up:null,v:vars})}catch(x){if(x instanceof Slip)x.events??=events;throw x}
+  try{go(tree,{up:null,v:vars})}catch(x){if(x instanceof Slip){x.events??=events;if(eye?.touch)x.tally=tally}throw x}
   for(const n of brief)delete vars[n];   // a second name, or a place in a container, only lasts as long as the page
   tally.steps=steps;return{out,vars,events,tally,heap};
 }
 const uses=(tree,n)=>JSON.stringify(tree).includes(`{"k":"name","v":${JSON.stringify(n)}`);
 function write(src,env={vars:{},fns:{}},nat,eye){
   try{const tree=parse(src,Object.keys(env.fns).filter(k=>k.startsWith('class ')).map(k=>k.slice(6)),env.high,env.links),fns=check(tree,env),r=act(tree,env,fns,nat,eye);return{ok:true,...r,tree,env:{vars:r.vars,fns,...(r.heap?{heap:r.heap}:{}),...(env.high?{high:true}:{}),...(env.links?{links:true}:{})},uses:n=>uses(tree,n)}}
-  catch(e){if(e instanceof Slip)return{ok:false,line:e.line,msg:e.message,code:e.code,events:e.events};if(e instanceof RangeError)return{ok:false,line:1,msg:'The book writes and writes and does not stop.',code:'loop'};throw e}
+  catch(e){if(e instanceof Slip)return{ok:false,line:e.line,msg:e.message,code:e.code,events:e.events,...(e.tally?{tally:e.tally}:{})};if(e instanceof RangeError)return{ok:false,line:1,msg:'The book writes and writes and does not stop.',code:'loop'};throw e}
 }
 // try a move with one number, away from everything else
 const attempt=(env,fn,n)=>{const r=write(`int tryThis = ${n}; double gotBack = ${fn}(tryThis);`,env);return r.ok?{ok:true,out:r.out,v:r.env.vars.gotBack.v}:r};
@@ -2731,6 +2740,7 @@ return{write,attempt,ask,print,six,box,holds,elem,tell,ptr,isCls,rock,niche,addr
    Run.go(src, {typed, hedge, sheep, given})  carries the page out once and turns what the book has noted down into beats.
    given: what a chapter puts on the page before the first line: {vars:{name:{t,v}}, fns, nat, quiet:[moves that are one single step], lines(names): the same for a compiler}
    given.most: how long the picture may get, given.many: how many steps the book has patience for, given.few: how much is shown of a page that never ends, given.deep: how many rooms of it
+   given.touch: every beat brings along what he has looked at and carried in it, in this order (beat.acts), and o.reach says how often he has reached in
    A beat is one step that one can look at: a line that was done, a question with its answer, a call (he goes in), a return (he comes back).
    Nothing is made up here: whatever is in a beat has happened. */
 const Run=(()=>{
@@ -2806,6 +2816,8 @@ function cover0(src){
     const z=top.find(x=>/^(cout|cin|if|for|while|return|\w+\s*(\+\+|--|[-+*]?=)|\w+\.\w+|\w+\s*\([^;{]*\)\s*;)/.test(b.slice(x.i,(x.end??b.length)+1)));if(z)return no(z.at-1,'This stands outside of `main`, and C++ does not carry out anything there. Move it between the `{` and the `}` of `main`.');
     let i=m.index+m[0].length,k=1;while(i<b.length&&k){if(b[i]==='{')k++;if(b[i]==='}')k--;i++}const q=!k&&/(?:^|[;{}])\s*((?:void|int|double|bool|char|string|(?:vector|map|set|stack|queue)\s*<[^;(){}]*>)\s*&?\s+(\w+)\s*\([^;(){}]*\)\s*\{)/.exec(b.slice(m.index+m[0].length,i));if(q)return no(b.slice(0,m.index+m[0].length+q.index+q[0].indexOf(q[1])).split('\n').length-1,`A move cannot be written inside of \`main\`. Put \`${q[2]}\` above it.`)}
   return null}
+// how often he has reached in: looked into something, asked for a name, put or taken or moved something. A page that broke has no count of its own, so it is taken from what was noted down
+const reach=(r,ev)=>{if(r.tally)return{look:r.tally.look,find:r.tally.find,move:r.tally.move};const o={look:0,find:0,move:0};let born=0;for(const e of ev)if(e.k==='touch'&&!e.pen){if(['at','each','front','back','top'].includes(e.how))o.look++;else if(e.how==='find')o.find++;else if(e.how==='copy')o.move+=e.n;else if(e.how==='cut')o.move+=e.l}else if(e.k==='box'){if(e.op!=='missing'&&e.op!=='twice'&&!(born===e.id&&(e.op==='fill'||e.op==='new')))o.move+=1+(e.moved||0);born=e.op==='born'?e.id:0}return o};
 // a sum with && or || that ended early: only the part that was really asked
 const shut=l=>{const i=l?l.findIndex(x=>x.c==='wait'):-1;if(i<1||l.some(x=>x.t==='('||x.t===')'))return null;for(let j=i-1;j>0;j--)if(l[j].t==='&&'||l[j].t==='||')return l.slice(0,j);return null};
 function go(src,{typed='',hedge=new Set(),sheep=null,given=null}={}){
@@ -2818,10 +2830,10 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   const{code:whole,main,world}=open(src),{code,known}=early(whole),t0=Date.now(),odd=cover0(src);globalThis.EAR=true;globalThis.KNOWN=known;globalThis.WORLD=world;
   const own=n=>new RegExp(`\\b(bool|void|int|string)\\s+${n}\\s*\\(`).test(blank(code));
   let drums=0;const G=given,had=G?wants(src,G.vars):[],env=G?{vars:structuredClone(Object.fromEntries(had.map(n=>[n,G.vars[n]]))),fns:Object.fromEntries(Object.entries(G.fns).filter(([n])=>!own(n)))}:{vars:{},fns:Object.fromEntries(NAT.filter(([n])=>!own(n)))},quiet=new Set(G?G.quiet.filter(n=>!own(n)):[]);
-  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,sums:!!G?.deep,most:G?.count?4e6:G?.many||MANY,ear:typed.split(/\s+/).filter(Boolean)});
+  const r=odd||Book.write(code,env,{hedge:p=>+hedge.has(p),sheep:p=>+(sheep!==null&&sheep===p),drum:()=>{drums++;return 0}},{tell:!G?.count,trace:G?.count?0:G?most*3:MOST,shots:G?most*5:6000,people:G&&had.includes('line')?new Set(G.vars.line.v):null,sums:!!G?.deep,...(G?.touch?{touch:G.count?1:most*8}:{}),...(G?.talk?{talk:G.talk}:{}),most:G?.count?G.upto||4e6:G?.many||MANY,ear:typed.split(/\s+/).filter(Boolean)});
   // only the first call of one move counts, and what the page does after that does not matter
   if(G?.once&&r.events){let d=0,on=false;for(let i=0;i<r.events.length;i++){const e=r.events[i];if(e.k==='call'&&!e.nat){if(on||e.name===G.once){on=true;d++}}else if(e.k==='back'&&on&&!--d){r.events=r.events.slice(0,i+1);r.ok=true;r.out='';r.once=true;break}}}
-  const ev=r.events||[],o={ok:r.ok,main,src,ms:Date.now()-t0,err:r.ok?null:{msg:sharper(r,code,src,G?.many||MANY),line:r.line,code:r.code},beats:[],tree:null,out:'',had,asks:r.tally?.asks??ev.reduce((n,e)=>n+(e.k==='ask'),0)};if(G?.count){o.drums=drums;o.steps=r.tally?.steps;return o}
+  const ev=r.events||[],o={ok:r.ok,main,src,ms:Date.now()-t0,err:r.ok?null:{msg:sharper(r,code,src,G?.many||MANY),line:r.line,code:r.code},beats:[],tree:null,out:'',had,asks:r.tally?.asks??ev.reduce((n,e)=>n+(e.k==='ask'),0)};let acts=[];if(G?.touch)o.reach=reach(r,ev);if(G?.count){o.drums=drums;o.steps=r.tally?.steps;return o}
   /* which moves call themselves, perhaps by way of others? They lay out the garden */
   const again=new Set(),up=[];for(const e of ev){if(e.k==='call'&&!e.nat){const i=up.indexOf(e.name);if(i>=0)for(const n of up.slice(i))again.add(n);up.push(e.name)}else if(e.k==='back')up.pop()}
   // one that is written so that it calls itself is laid out as well, even if it did not come to it this time
@@ -2833,22 +2845,23 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   const lines=code.split('\n'),beat=(k,ln,text,x={})=>{if(o.cut)return;o.beats.push({k,ln,text,room,out:out.length,node:at[at.length-1],...(inG.length&&inG[inG.length-1]===null?{aside:true}:{}),c:real,e:ends,d:deep,...x})};let real=0,ends=0,deep=0,went=0,low=0,level=0;
   const diff=(a,b,typesOnly)=>{const had=new Map(a.map(j=>[j.n,j])),l=[];for(const j of b){const w=had.get(j.n);if(!w)l.push({j,fresh:true});else if(JSON.stringify(w.v)!==JSON.stringify(j.v)||w.len!==j.len)l.push({j,was:w.v})}return l};
   const told=l=>l.slice(0,3).map(({j})=>`${j.n} = ${show(j.t,j.v)}`).join(',  ');
-  let hush=0,after=false,ask=[];o.vars0=env.vars;let ids=0,said='',heard=[];const sorted=j=>{const pos=new Map(room.jars.map((x,i)=>[x.n,i]));return[...j].sort((a,b)=>(pos.get(a.n)??99)-(pos.get(b.n)??99))};const fill=j=>{const l=diff(room.jars,j);j=sorted(j);room={...room,jars:j,hot:new Set(l.map(x=>x.j.n))};return l};
+  let hush=0,after=false,ask=[],then=0;o.vars0=env.vars;let ids=0,said='',heard=[];const sorted=j=>{const pos=new Map(room.jars.map((x,i)=>[x.n,i]));return[...j].sort((a,b)=>(pos.get(a.n)??99)-(pos.get(b.n)??99))};const fill=j=>{const l=diff(room.jars,j);j=sorted(j);room={...room,jars:j,hot:new Set(l.map(x=>x.j.n))};return l};
   const cool=()=>{if(room.hot?.size)room={...room,hot:null}};
   // the questions about somebody in a line that belong to this beat
-  const beat0=beat,put=(k,ln,t,x={})=>{const n=o.beats.length;beat0(k,ln,t,ask.length?{...x,asks:ask}:x);if(o.beats.length>n)ask=[]};
+  const beat0=beat,put=(k,ln,t,x={})=>{const n=o.beats.length;beat0(k,ln,t,ask.length||acts.length?{...x,...(ask.length?{asks:ask}:{}),...(acts.length?{acts}:{})}:x);if(o.beats.length>n){ask=[];acts=[]}};
   for(const e of ev){
     // a move that is given is one single step. What it does inside is not told
     if(hush){if(e.k==='call'&&!e.nat)hush++;else if(e.k==='back')hush--;if(!hush){room={...room,traded:true};after=true}continue}if(after){after=false;if(e.k==='home')continue}if(e.k==='call'&&quiet.has(e.name)){hush=1;continue}
+    if(G?.touch&&(e.k==='touch'||e.k==='box')){if(!o.cut)acts.push(e);continue}
     if(e.k==='ask'){if(!o.cut)ask.push({...e,fn:room.name});o.told=(o.told||0)+1;continue}
     if(e.k==='at'||e.k==='did'||e.k==='each')marks++;
     // the picture has an end, the page goes on: from here it is only counted
     if(o.cut&&e.k==='home')continue;if(o.cut&&e.k!=='call'&&e.k!=='back'&&e.k!=='say')continue;
     switch(e.k){
-      case'at':cool();fill(e.jars);cool();pend=e;said='';heard=[];break;
-      case'say':out+=e.s;said+=e.s;{const n=N[at[at.length-1]];n.say.push(e.s)}break;
+      case'at':cool();fill(e.jars);cool();if(G?.touch){const b=o.beats.at(-1);if(b?.k==='call'&&b.room.id===room.id)b.inside??=room}pend=e;said='';heard=[];break;
+      case'say':out+=e.s;said+=e.s;then=acts.length;{const n=N[at[at.length-1]];n.say.push(e.s)}break;
       case'heard':heard.push(e.w);break;
-      case'did':{const pre=room,l=fill(e.jars),w=[];if(heard.length)w.push(`cin hears ${heard.join(' ')}`);if(l.length)w.push(told(l));if(said)w.push(said==='\n'?'a new line':`says ${JSON.stringify(said.replace(/\n$/,'')).replace(/\\n/g,' / ')}`);if(w.length||ask.length)put(said&&!l.length?'say':'did',e.ln,w.join(',  '),{said,...(said&&l.length?{pre}:{}),...(room.traded?{traded:true}:{})});else if(G&&!room.traded&&/^[^=!<>]*\]\s*=(?!=)/.test(blank(lines[e.ln-1]||'')))put('did',e.ln,'',{idle:true});if(room.traded){room={...room};delete room.traded}said='';heard=[];break}
+      case'did':{const pre=room,l=fill(e.jars),w=[];if(heard.length)w.push(`cin hears ${heard.join(' ')}`);if(l.length)w.push(told(l));if(said)w.push(said==='\n'?'a new line':`says ${JSON.stringify(said.replace(/\n$/,'')).replace(/\\n/g,' / ')}`);if(w.length||ask.length||acts.some(a=>a.k==='box'||a.path))put(said&&!l.length?'say':'did',e.ln,w.join(',  '),{said,...(said&&l.length?{pre}:{}),...(room.traded?{traded:true}:{})});else if(G&&!room.traded&&/^[^=!<>]*\]\s*=(?!=)/.test(blank(lines[e.ln-1]||'')))put('did',e.ln,'',{idle:true});else if(G?.touch&&!room.traded&&!o.cut){const n=/^\s*(\w+)\s*=(?!=)/.exec(blank(lines[e.ln-1]||''))?.[1],j=n&&room.jars.find(j=>j.n===n);if(j&&['number','string','boolean'].includes(typeof j.v))put('did',e.ln,`${n} = ${told([{j}]).split(' = ').slice(1).join(' = ')}`,{idle:true,same:n})}if(room.traded){room={...room};delete room.traded}said='';heard=[];break}
       case'each':{const l=e.jars.slice(0,1);fill(e.jars);put('each',e.ln,told(l.map(j=>({j}))));break}
       case'home':{room={...room,jars:sorted(e.jars)};cool();const b=o.beats[o.beats.length-1];if(b?.k==='back')b.after=room;break}
       case'test':{fill(e.jars||room.jars);{const w=words(e.how);if(e.src)w.t=e.src;const bare=blank(w.t);
@@ -2857,7 +2870,7 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
         if(w.v.includes('...')||w.v===w.t)w.v='';put('ask',e.ln,w,{yes:e.yes})}break}
       case'call':{
         // what a line says before it calls somebody is said already
-        if(said&&!e.nat){put('say',pend?.ln||e.ln,`says ${JSON.stringify(said)}`,{said});said=''}
+        if(said&&!e.nat){const rest=acts.splice(then);put('say',pend?.ln||e.ln,`says ${JSON.stringify(said)}`,{said});acts.push(...rest);said=''}
         if(e.nat){if(e.name==='drum'&&!o.cut)put('drum',e.ln,'');if(e.args.length)asked.push([e.name,at[at.length-1],e.args[0],!!e.back]);break}
         const args=e.args.map((v,i)=>({n:e.names[i],t:e.ts?.[i]||'int',v,alias:e.alias?.[i],via:e.via?.[i]})),head=`${e.name}(${args.map(a=>show(a.t,a.v,16)).join(', ')})`;
         const brief=G?`${e.name}(${args.map(a=>isBox(a.t)&&/^\w+$/.test(a.via||'')?a.via:show(a.t,a.v,16)).join(', ')})`:null;
@@ -2877,7 +2890,7 @@ function once(src,{typed='',hedge=new Set(),sheep=null,given=null,most=MOST}={})
   /* a page that would never end: nobody has to watch it go round and round. A few rounds, or a few rooms, and then the reason */
   if(!r.ok){o.endless=r.code==='loop'&&!r.long||r.code==='deep';o.long=!!r.long;if(r.code==='loop'&&!r.long){const w=why(code,r.line);if(w&&!o.err.msg.includes(w))o.err.msg+=' '+w}if((o.cut&&!(o.long&&G?.most))||o.endless||deep>=60&&!G?.deep){let n=o.beats.findIndex(b=>b.d>(G?.deep||16));if(n<0||n>260)n=Math.min(o.beats.length,G?.few||150);
       if(o.beats.length>n+20){const tail=o.beats[o.beats.length-1];o.beats.length=n;o.out=o.out.slice(0,o.beats[n-1]?.out??0);o.skipped=true;if(!o.cut)room=tail.room}}
-    o.cut=false;out=o.out;beat('slip',r.line,o.err.msg);const n=o.beats[o.beats.length-1];if(n)n.node=o.beats[o.beats.length-2]?.node??0}
+    o.cut=false;out=o.out;beat('slip',r.line,o.err.msg,acts.length&&!o.skipped?{acts}:{});const n=o.beats[o.beats.length-1];if(n)n.node=o.beats[o.beats.length-2]?.node??0}
   o.vars=room.jars;o.asked=asked;
   // the rooms that were still open when the book shut itself, from the first one down to the last one
   if(r.code==='deep'&&N.length>1){const l=[];for(let i=N.length-1;i;i=N[i].up)l.unshift(N[i]);o.chain=l.map(n=>({name:n.name,args:n.args}));o.roots=N[0].kids.length}
@@ -2906,7 +2919,7 @@ function sharper(r,code,this_=code,many=MANY){
   if(k=/^The book does not know (?:anything called )?`(\w+)`/.exec(m)){const t=outside(code,b,l,r.line,k[1]);if(t)return t}
   if(r.code!=='loop'&&r.code!=='deep'){const t=small(m,l,bl0,b,r);if(t)return t}
   // single bits: C++, but not in this book
-  if(r.code!=='loop'&&r.code!=='deep'&&(/[\w)]\s*\^\s*[\w(]/.test(bl0)||/[\w)]\s+&\s+[\w(]|[\w)]&[\w(]/.test(bl0.replace(/\b(?:int|double|bool|char|string|auto|[\w<>]+>)\s*&\s*\w+/g,''))||/\(\s*\w+\s*(?:<<|>>)\s*\w+\s*\)/.test(bl0)))return'`&`, `^` and `<<` can also work on the single bits of a number. That is C++, but it is not in this book.';
+  if(r.code!=='loop'&&r.code!=='deep'&&(/[\w)]\s*\^\s*[\w(]/.test(bl0)||/[\w)]\s+&\s+[\w(]|[\w)]&[\w(]/.test(bl0.replace(/\b(?:int|double|bool|char|string|auto|[\w<>]+>)\s*&\s*\w+/g,''))||/\(\s*\w+\s*(?:<<|>>)\s*\w+\s*\)/.test(bl0)))return'`&`, `^` and `<<` can also work on the single bits of a number. That is C++, but it is not in this book.'+(/\b(?:if|while)\s*\(.*[\w)]\s*&\s*[\w(!]/.test(bl0)?' Did you mean `&&`?':'');
   if(r.code!=='loop'&&r.code!=='deep'){const own=n=>new RegExp(`\\b(?:void|int|double|bool|char|string)\\s+${n}\\s*\\([^;{}]*\\)\\s*\\{`).test(blank(this_));
     if(/^\s*cout\s*[^<>.,\s;]/.test(bl0))return`\`cout\` needs its arrows: \`cout << ${l.trim().replace(/^cout\s*/,'').replace(/;?\s*$/,';')}\``;
     if(k=/^\s*(?:void|int|double|bool|char|string)\s+(\w+)\s*\(([^;{}]*)\)\s*;/.exec(bl0))if(own(k[1])&&/inside (?:of )?another move|cannot be written/.test(m))return`To call a move, leave out the word in front of it: \`${k[1]}(${k[2].trim()});\``;
@@ -2927,16 +2940,16 @@ function sharper(r,code,this_=code,many=MANY){
   // a size is never below zero
   if(r.code==='loop'&&/\.size\(\)\s*-\s*1/.test(l)){const e=(r.events||[]).find(e=>e.k==='test'&&e.ln===r.line&&(e.how?.r?.v>1e15||e.how?.l?.v>1e15));if(e){const v=/(\w+)\.size\(\)/.exec(l)[1];return`\`${v}.size()\` is 0 here, and 0 - 1 is not -1. A size is never below zero, so C++ makes a giant number out of it. Ask \`i + 1 < ${v}.size()\` instead.`}}
   // two rounds, and every jar is the same as before: then the next one will be the same as well, and that is certain
-  if(r.code==='loop'&&shutAt(bl0))return`There is a \`;\` right behind the parentheses of this loop. It goes around with nothing inside, and nothing ever changes. Take the \`;\` away.`;
+  if(r.code==='loop'&&shutAt(bl0))return`There is a \`;\` right after the parentheses of this loop. It goes around with nothing inside, and nothing ever changes. Take the \`;\` away.`;
   if(r.code==='loop'&&!/^The book writes and writes/.test(m)){const t=(r.events||[]).filter(e=>e.k==='test'&&e.ln===r.line&&e.jars&&e.yes),key=e=>JSON.stringify(e.jars.map(j=>[j.n,j.v]));for(let i=2;i<Math.min(t.length,400);i++)if(key(t[i])===key(t[i-1])){const names=[...new Set([...(b[r.line-1].match(/[A-Za-z_]\w*/g)||[])])],j=t[i].jars.filter(x=>names.includes(x.n)&&typeof x.v==='number'&&x.t!=='bool').slice(0,2);if(!j.length)break;
       return`${i===2&&key(t[1])===key(t[0])?'Nothing changes from round to round':`After round ${i} nothing changes anymore`}: ${j.map(x=>`\`${x.n}\` is still ${x.v}`).join(', and ')}. So the next round is the same again, and so are all the others.`}}
   // a move that calls itself for ever: only what is different, or should be
   if(r.code==='deep'&&/It was handed "\{/.test(m)){const c=(r.events||[]).filter(e=>e.k==='call'&&!e.nat),n=c.at(-1)?.name,t=c.filter(e=>e.name===n).slice(-3).map(e=>e.args.map((v,i)=>[e.names[i],v]).filter(([a,v])=>a&&typeof v==='number')),s=t.map(x=>x.map(([a,v])=>`\`${a}\` = ${v}`).join(', '));
     if(t.length>2&&t[0].length)return m.replace(/It was handed .*$/s,s[0]===s[2]?`Every time it is handed the same: ${s[0]}. What it hands on has to be a smaller part than the one it got.`:`In the end it was handed ${s.join('; then ')}. Where should it have stopped?`)+' A real computer gets further, runs out of memory, and crashes.'}
   const shut=b.findIndex((x,i)=>i<r.line&&shutAt(x));
-  if(shut>=0&&(r.code==='loop'||r.code==='gone'||/There was a jar called|knows no|does not know/.test(m))){r.line=shut+1;return`There is a \`;\` right behind the parentheses. The loop ends there, and what comes below does not belong to it. Take the \`;\` away.`}
+  if(shut>=0&&(r.code==='loop'||r.code==='gone'||/There was a jar called|knows no|does not know/.test(m))){r.line=shut+1;return`There is a \`;\` right after the parentheses. The loop ends there, and what comes below does not belong to it. Take the \`;\` away.`}
   if(/^The jar that gets filled stands on the left/.test(m)&&/[%*\/+-]\s*\w+\s*=[^=]/.test(b[r.line-1]||''))return'One `=` fills a jar. To ask whether two things are the same, write two of them: `==`.';
-  if(!say&&/^The book cannot add a number to words/.test(m))return'A number cannot be added to words. Turn it into words first: `to_string(3)`.';
+  if(!say&&/^The book cannot add a number to words/.test(m)){const n=/(?:^|[^\w.])(\d+)\b(?!\s*\])/.exec(b[r.line-1]||'')?.[1]||3;return`A number cannot be added to words. Turn it into words first: \`to_string(${n})\`.`}
   if(!say&&/^Two pieces of words in quotes/.test(m))return'Two pieces in quotes cannot be added with `+`. Put the first one into a `string`, and then add the second one to it: `s += "R";`';
   if(/That row would lie in your own pocket/.test(m))return'This book has no plain arrays. Take a vector: `vector<int> a = {1, 2, 3};`';
   if(k=/^Between the parentheses of `\w+` the book did not expect (`[^`]+`)\.$/.exec(m))return`The book got stuck at ${k[1]} in this line. Look at what stands in front of it.`;
@@ -2950,7 +2963,7 @@ function sharper(r,code,this_=code,many=MANY){
   if(/`cin` is in a later part/.test(m))return'This book cannot use `cin` as a question. Listen first, on a line of its own, and then ask about what you heard.';
   if(/^`<<` belongs to the voice/.test(m)&&/\bcout\b.*(==|!=|<=|>=|&&|\|\|| < | > )/.test(b[r.line-1]||''))return'`<<` holds on tighter than a comparison. Put parentheses around the question: `cout << (a == b)`.';
   if((k=/^There is already a jar called `(\w+)`/.exec(m))&&globalThis.WORLD?.has(k[1]))return`One jar called \`${k[1]}\` stands outside already. C++ would allow another one in here, and then the outer one could not be seen anymore. This book asks for another name.`;
-  if(/^`swap` is a move/.test(m))return'`swap` comes ready-made in C++, but this book does not have it yet. Write one yourself: the page "Lanterns, swapped in place" shows how.';
+  if(/^`swap` is a move/.test(m))return'`swap` comes ready-made in C++, but this book does not have it yet. Write one yourself: '+(typeof Seeds!=='undefined'&&Seeds.ID==='garden'?'the page "Lanterns, swapped in place" shows how.':'`int c = a; a = b; b = c;`');
   if(r.code==='big')return m+' C++ would go on with a wrong number, and not tell you.';
   if(r.code==='zero')return'Dividing by zero. C++ makes no promise about what happens then. Most programs stop right there.';
   // a long loop is not an endless one: does what it asks about come closer to the end?
@@ -2978,9 +2991,16 @@ function small(m,l,x,b,r){let k;
   if((k=/^The book cannot join `([^`]+)` and `endl`/.exec(m)))return`\`<<\` is missing between \`${k[1]}\` and \`endl\`.`;
   if((k=/^The book does not know anything called `(\w+)`/.exec(m))){const w=k[1],by=new RegExp(`(?:==|!=|<=|>=|[-+*\\/%<>(])\\s*${w}\\b(?!\\s*\\()|\\b${w}\\s*(?:==|!=|<=|>=|[-+*\\/%])`).test(x);
     if(by&&/^[oO]$/.test(w))return`Is this the letter \`${w}\`? The number is \`0\`.`;if(by&&/^[lI]$/.test(w))return`Is this the letter \`${w}\`? The number is \`1\`.`;
+    if((k=new RegExp(`\\b${w}\\s*\\.\\s*(push_back|push|pop|top|front|insert|find|count|erase|empty|size)\\s*\\(`).exec(x))&&/If you mean the word itself/.test(m)&&typeof Seeds!=='undefined'&&Seeds.CH===3)return`There is no \`${w}\` yet. It has to be made first, for example \`${k[1]==='push_back'?'vector':k[1]==='front'?'queue':/insert|find|count|erase/.test(k[1])?'set':'stack'}<${/"/.test(x)?'string':'int'}> ${w};\`.`;
     if(w.toLowerCase()in DIGIT)return`C++ reads numbers only as numbers: \`${DIGIT[w.toLowerCase()]}\`.`;if(/^\s*(?:\}\s*else\s+)?(?:if|while)\b/.test(x)&&!/["']/.test(x)&&/If you mean the word itself/.test(m))return m.replace(/ If you mean the word itself.*$/,' Is it spelled the same way as further up?')}
   if((k=/^The `\(` after `(\w+)` never closes/.exec(m))&&x.split('(').length===x.split(')').length&&(k=/\b(\w+)\s+(\w+)\b/.exec(x.slice(x.indexOf(k[1]+'(')<0?0:x.indexOf('(',x.search(new RegExp(`\\b${k[1]}\\s*\\(`))))))&&!/^(?:int|double|bool|char|string|void)$/.test(k[1]))return`Something is missing between \`${k[1]}\` and \`${k[2]}\`. Is it a sign like \`-\`?`;
   if(/^(?:Something should come after|The book got stuck)/.test(m)&&/^\s*(?:\}\s*)?(?:if|while|for|else)\b.*:\s*$/.test(x))return'There is no `:` here in C++. Behind the question comes a `{`, and below, a `}`.';
+  if((k=/\b(Vector|String|Stack|Queue|Set|Map)\s*</.exec(x))&&/cannot stand here/.test(m))return`\`${k[1]}\` is not \`${k[1].toLowerCase()}\`. The book reads every letter, capitals too.`;
+  if((k=/\b(\w+)\s*\.\s*(insert|append|add|put)\s*\(\s*([^()]*)\)/.exec(l))&&/^In a `(stack|queue)` you only get at/.test(m))return`Something goes into a \`${/^In a `(\w+)`/.exec(m)[1]}\` with \`push\`: \`${k[1]}.push(${k[3]})\`.`;
+  if(/^A `\[` opens/.test(m)&&(k=/\b(\w+)\s*\[\s*([\w+\- ]+?)\s*,\s*([\w+\- ]+?)\s*\]/.exec(x)))return`One number in each pair of brackets: \`${k[1]}[${k[2]}][${k[3]}]\`.`;
+  if(/=\s*\[/.test(x)&&/^Something should come after/.test(m))return'A list goes into `{ }`, and not into `[ ]`.';
+  if(/To ask, write `==`\.$/.test(m)&&/=\s*\w+\s*\.\s*end\s*\(/.test(x))return m.replace(/To ask, write `==`\.$/,'To ask, write `==` (the same) or `!=` (not the same).');
+  if((k=/^`=([<>])` is no sign\. (.*)$/.exec(m)))return`There is no \`=${k[1]}\`. ${k[2]}`;
   if((k=/\b(\w+)\s+is(\s+not)?\s+(\w+)/.exec(x))&&/\b(?:if|while)\b/.test(x))return`"Is" is written with signs: \`${k[1]} ${k[2]?'!=':'=='} ${k[3]}\`.`;
   if(/(?:<|>|=|!)\s+=/.test(x)&&!/[<>=!]\s*=\s*=/.test(x)&&/should come|did not expect|got stuck/.test(m))return'Those two signs belong together, without a space: `<=`, `>=`, `==`, `!=`.';
   if((k=/\b(\w+)!(?!=)/.exec(x)))return`\`${k[1]}!\` is how it is written in math. In C++ you call a move for it, such as \`factorial(${k[1]})\`.`;
@@ -2992,11 +3012,11 @@ function small(m,l,x,b,r){let k;
 // what a compiler would only whisper: a number worked out for nobody, and an answer nobody says out loud
 function notes(code,o){
   const l=[],b=blank(code).split('\n');b.forEach((x,i)=>{if(/^\s*[\w.\[\]()]+\s*(?:[-+*\/%]|==)\s*[\w.\[\]()]+(\s*[-+*\/%]\s*[\w.\[\]()]+)*\s*;\s*$/.test(x)&&!/\b(return|cout|cin)\b/.test(x)&&!/^\s*\w+\s*\([^;]*\)\s*;\s*$/.test(x)&&!/^\s*(int|double|char|bool|string|auto|vector)\b/.test(x)&&!/^\s*\w[\w.\[\]]*\.\w+\s*\(.*\)\s*;\s*$/.test(x))l.push({ln:i+1,say:/\w\s*\(/.test(x)?`Line ${i+1} works out a number and throws it away. Is there a \`return\` missing in front of it?`:`Line ${i+1} works out a number and throws it away. To keep it: \`${code.split('\n')[i].trim().replace(/^(\w+)\s*([-+*\/%])/,'$1 = $1 $2').replace(/^([^=]*)==/,'$1=')}\``})});
-  b.forEach((x,i)=>{const q=/\b(if|while)\s*\((.*)\)\s*(\{.*|[^;]*;)?\s*$/.exec(x)?.[2];if(!q)return;
+  b.forEach((x,i)=>{const h=/\b(?:if|while)\s*\(/.exec(x);let j=h?h.index+h[0].length:0,d=1;while(h&&j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}const q=h&&!d&&x.slice(h.index+h[0].length,j-1);if(!q)return;
     if(/(^|[^=!<>+\-*\/%])=(?!=)/.test(q)&&!/&&|\|\|/.test(q))l.push({ln:i+1,say:`Line ${i+1} has one \`=\` in its question, and that fills the jar. To ask whether two things are the same, write two of them: \`==\`.`});
-    else if(/(\|\||&&)\s*\d+\s*(\)|\|\||&&|$)/.test(q)&&!/[<>=!]=?\s*[\w.\[\]]+\s*$/.test(q.split(/\|\||&&/).at(-1)))l.push({ln:i+1,say:`Line ${i+1}: a number alone behind \`${/\|\|/.test(q)?'||':'&&'}\` is no question. C++ takes every number except 0 as a yes. Write the whole question a second time: \`x == 3 || x == 4\`.`})});
-  b.forEach((x,i)=>{const h=/\bif\s*\(/.exec(x);if(!h)return;let j=h.index+h[0].length,d=1;while(j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}if(!d&&/^\s*;/.test(x.slice(j)))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the question. The \`if\` ends there, and what stands in the braces is done every time.`})});
-  b.forEach((x,i)=>{if(shutAt(x)&&!/\}\s*$/.test(b[i-1]||'')&&!(/^\s*while/.test(x)&&/\bdo\b/.test(b.slice(0,i).join(' '))))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right behind the parentheses. The loop ends there, and what comes below is done only once.`})});
+    else if(/(\|\||&&)\s*\d+\s*(\)|\|\||&&|$)/.test(q)&&!/[<>=!]=?\s*[\w.\[\]]+\s*$/.test(q.split(/\|\||&&/).at(-1)))l.push({ln:i+1,say:`Line ${i+1}: a number alone after \`${/\|\|/.test(q)?'||':'&&'}\` is no question. C++ takes every number except 0 as a yes. Write the whole question a second time: \`x == 3 || x == 4\`.`})});
+  b.forEach((x,i)=>{const h=/\bif\s*\(/.exec(x);if(!h)return;let j=h.index+h[0].length,d=1;while(j<x.length&&d){if(x[j]==='(')d++;if(x[j]===')')d--;j++}if(!d&&/^\s*;/.test(x.slice(j)))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right after the question. The \`if\` ends there, and what stands in the braces is done every time.`})});
+  b.forEach((x,i)=>{if(shutAt(x)&&!/\}\s*$/.test(b[i-1]||'')&&!(/^\s*while/.test(x)&&/\bdo\b/.test(b.slice(0,i).join(' '))))l.push({ln:i+1,say:`Line ${i+1} has a \`;\` right after the parentheses. The loop ends there, and what comes below is done only once.`})});
   b.forEach((x,i)=>{if(/[^=!<>+\-*\/%]=!(?!=)\s*\w/.test(x))l.push({ln:i+1,say:`Line ${i+1} has \`=!\` in it. That is two signs: fill, and not. For "is not" write \`!=\`.`})});
   if(o.ok&&!o.out.trim()){const last=[...o.beats].reverse().find(q=>q.k==='back');const src=last&&(code.split('\n')[last.ln-1]||'').trim();if(last?.v&&src&&/^\w+\s*\([^;]*\)\s*;$/.test(src))l.push({ln:last.ln,say:`\`${last.v}\` came back, and nobody said it out loud. Try \`cout << ${src}\``})}
   return l}
@@ -3054,6 +3074,7 @@ function garden(N,o){
   return{tree:{nodes:T},info,to,count:{calls:real.length,ends,deepest}}}
 /* what one has guessed, word by word, against what came out */
 function compare(guess,o){
+  guess=guess.trim();if(/[^?!.\s][?!.]+$/.test(guess)&&!/[?!.]\s*$/.test(o.out))guess=guess.replace(/[?!.]+$/,'');
   const flat=s=>s.toLowerCase().replace(/[\s,]+/g,' ').replace(/^ | $/g,''),all=flat(o.out);if(!flat(guess))return null;
   if(flat(guess)===all)return{ok:true,n:1,all:true};if(/^(nothing|none|nothing at all|no output)$/.test(flat(guess)))return all?{ok:false,i:0,want:guess.trim(),got:o.out.trim().split(/\s+/)[0],at:/\S/.exec(o.out).index}:{ok:true,n:0,all:true};
   const g=guess.trim().split(/[\s,]+/).filter(Boolean);const w=[];const re=/[^\s,]+/g;let m;while(m=re.exec(o.out))w.push([m[0],m.index]);
@@ -3179,7 +3200,7 @@ return{ID:'garden',CH:4,FIRST:'right',KINDS,LIST,PAGES,SPARKS,DARES,OWN}})();
    n: what stands on the card. zh, py, mean: the character, how it is said, and what it means, because nobody here has to know Chinese.
    on(b, o): is it on this page? b is the page with everything in quotes rubbed out, o what happened when it was carried out */
 const Cards=(()=>{
-const self=(b,o)=>{if(o?.selves?.size)return[...o.selves];const l=[...b.matchAll(/\b(?:void|int|double|bool|string|char)\s+(\w+)\s*\([^;{]*\)\s*\{/g)].map(m=>m[1]).filter(n=>n!=='main'&&(b.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>2);return l};
+const self=(b,o)=>{if(o?.selves?.size)return[...o.selves];const l=[...b.matchAll(/\b(?:void|int|double|bool|string|char)\s+(\w+)\s*\([^;{]*\)\s*\{/g)].map(m=>m[1]).filter(n=>n!=='main'&&(b.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>2&&inside(b,n));return l},inside=(b,n)=>{const h=new RegExp(`\\b${n}\\s*\\([^;{]*\\)\\s*\\{`).exec(b);if(!h)return false;let i=h.index+h[0].length,d=1;const a=i;while(i<b.length&&d){if(b[i]==='{')d++;if(b[i]==='}')d--;i++}return new RegExp(`\\b${n}\\s*\\(`).test(b.slice(a,i))};
 const body=(b,n)=>{const m=new RegExp(`\\b${n}\\s*\\([^;{]*\\)\\s*\\{`).exec(b);if(!m)return'';let i=m.index+m[0].length,d=1;while(i<b.length&&d){if(b[i]==='{')d++;if(b[i]==='}')d--;i++}return b.slice(m.index+m[0].length,i-1)};
 const inSelf=(b,o,f)=>self(b,o).some(n=>f(body(b,n),n));
 // a loop that stands inside another one
@@ -3195,16 +3216,16 @@ return[
 {id:'nest',ch:[1],fresh:1,n:'nested',zh:'\u5957',py:'t\u00e0o',mean:'one inside the other',t:'A loop inside a loop',c:'for (int i = 0; i < 3; i++) {\n    for (int k = 0; k < 5; k++) {\n        cout << "#";\n    }\n    cout << endl;\n}',say:'For every single round of the outer one, the inner one goes all the way through.',on:b=>inner(b)},
 {id:'rest',ch:[1,2],fresh:1,n:'%',zh:'\u4f59',py:'y\u00fa',mean:'what is left over',t:'What is left over: `%`',c:'cout << 17 % 5;  // 2\nif (n % 2 == 0) {\n    cout << "even";\n}',say:'17 is three times 5, and 2 are left over. An even number: take away all the twos, and nothing is left.',on:b=>/%/.test(b)},
 {id:'walk',from:3,n:'for each',zh:'遍',py:'biàn',mean:'once through all of them',t:'One after the other: `for ( : )`',c:"for (char c : word) {\n    cout << c << endl;\n}",say:'In every round, `c` is the next one.',on:b=>/\bfor\s*\([^;)]*:/.test(b)},
-{id:'ref',from:3,n:'&',zh:'真',py:'zhēn',mean:'real, not a copy',t:'The real one: `&`',c:'void clean(vector<int>& v) {\n    v[0] = 0;\n}',say:'Without the `&`, a move works on a copy, and the copy is thrown away.',on:b=>/[\w>]\s*&\s*\w+\s*[,):]/.test(b.replace(/&&/g,'  '))},
-{id:'text',ch:[4],n:'string',zh:'签',py:'qiān',mean:'a slip with writing on it',t:'A row of letters: `string`',c:'string s = "cold";\ns[0] = \'g\';\ns += "!";\ncout << s.size();',say:'One letter in single quotes, words in double quotes.',on:b=>/\bstring\b/.test(b)},
+{id:'ref',from:3,n:'&',zh:'真',py:'zhēn',mean:'real, not a copy',t:'The real one: `&`',c:'void clean(vector<int>& v) {\n    v[0] = 0;\n}',say:'Without the `&`, a move works on a copy, and the copy is thrown away.',on:b=>/[\w>]\s*&\s*\w+\s*[,):=]/.test(b.replace(/&&/g,'  '))},
+{id:'text',ch:[3,4],n:'string',zh:'签',py:'qiān',mean:'a slip with writing on it',t:'A row of letters: `string`',c:'string s = "cold";\ns[0] = \'g\';\ns += "!";\ncout << s.size();',say:'One letter in single quotes, words in double quotes.',on:b=>/\bstring\b/.test(b)},
 {id:'row',from:3,n:'vector',zh:'屉',py:'tì',mean:'a drawer',t:'A row of drawers: `vector`',c:'vector<int> row = {3, 8};\nrow.push_back(5);\ncout << row[0] << row.size();',say:'The numbers begin at 0.',on:b=>/\bvector\s*</.test(b)},
-{id:'pile',ch:[4],n:'stack',zh:'叠',py:'dié',mean:'to pile things up',t:'Last in, first out: `stack`',c:'stack<int> pile;\npile.push(4);\ncout << pile.top();\npile.pop();',say:'`top()` looks, `pop()` takes away. Ask `empty()` first.',on:b=>/\bstack\s*</.test(b)},
-{id:'line',ch:[4],n:'queue',zh:'队',py:'duì',mean:'a line of people',t:'First in, first out: `queue`',c:'queue<int> line;\nline.push(4);\ncout << line.front();\nline.pop();',say:'Whoever came first is at the `front()`.',on:b=>/\bqueue\s*</.test(b)},
+{id:'pile',ch:[3,4],n:'stack',zh:'叠',py:'dié',mean:'to pile things up',t:'Last in, first out: `stack`',c:'stack<int> pile;\npile.push(4);\ncout << pile.top();\npile.pop();',say:'`top()` looks, `pop()` takes away. Ask `empty()` first.',on:b=>/\bstack\s*</.test(b)},
+{id:'line',ch:[3,4],n:'queue',zh:'队',py:'duì',mean:'a line of people',t:'First in, first out: `queue`',c:'queue<int> line;\nline.push(4);\ncout << line.front();\nline.pop();',say:'Whoever came first is at the `front()`.',on:b=>/\bqueue\s*</.test(b)},
 {id:'once',from:3,n:'set',zh:'一',py:'yī',mean:'one',t:'Nobody twice: `set`',c:'set<int> seen;\nseen.insert(7);\nif (seen.find(7) != seen.end()) {\n    cout << "seen it";\n}',say:'If it is already in the set, it does not go in again.',on:b=>/\b(unordered_)?set\s*</.test(b)},
-{id:'tags',ch:[4],n:'map',zh:'账',py:'zhàng',mean:'an account book',t:'A label for everything: `map`',c:'map<string, int> bowls;\nbowls["soup"]++;\nfor (auto& b : bowls) {\n    cout << b.first << b.second;\n}',say:'Behind each label stands one thing. `[ ]` makes a new label, with a 0 behind it.',on:b=>/\b(unordered_)?map\s*</.test(b)},
+{id:'tags',ch:[3,4],n:'map',zh:'账',py:'zhàng',mean:'an account book',t:'A label for everything: `map`',c:'map<string, int> bowls;\nbowls["soup"]++;\nfor (auto& b : bowls) {\n    cout << b.first << b.second;\n}',say:'Behind each label stands one thing. `[ ]` makes a new label, with a 0 behind it.',on:b=>/\b(unordered_)?map\s*</.test(b)},
 {id:'self',from:2,n:'recursion',zh:'自唤',py:'zì huàn',mean:'to call oneself',t:'A move that calls itself: recursion',c:'void down(int n) {\n    if (n == 0) { return; }\n    cout << n << endl;\n    down(n - 1);\n}',say:'Every call gets a room of its own. Whoever calls waits until it is done.',on:(b,o)=>self(b,o).length>0},
 {id:'stop',from:2,n:'base case',zh:'止',py:'zhǐ',mean:'to stop',t:'Where it stops: the base case',c:'if (n == 0) { return; }',say:'It stands at the top, and every call has to come closer to it.',on:(b,o)=>inSelf(b,o,(x,n)=>{for(const m of x.matchAll(/\bif\s*\(/g)){let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i),k=/^\s*\{/.exec(r);let t;if(k){let j=k[0].length,e=1;while(j<r.length&&e){if(r[j]==='{')e++;if(r[j]==='}')e--;j++}t=r.slice(k[0].length,j-1)}else t=r.split(';')[0]+';';if(/\breturn\b/.test(t)&&!new RegExp(`\\b${n}\\s*\\(`).test(t))return true}return false})},
-{id:'home',ch:[2],n:'way up',zh:'\u5f52',py:'gu\u012b',mean:'to come home',t:'On the way up: what stands behind the call',c:'down(n - 1);\ncout << n << endl;',say:'It has to wait until everything further down is done. So the lowest room says it first.',on:(b,o)=>inSelf(b,o,(x,n)=>{const m=[...x.matchAll(new RegExp(`(^|[;{}])\\s*${n}\\s*\\(`,'g'))].at(0);if(!m)return false;let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i).replace(/^\s*;/,'');return/^[\s}]*(?!return\b|else\b)[\w<>+\-]/.test(r)})},
+{id:'home',ch:[2],n:'way up',zh:'\u5f52',py:'gu\u012b',mean:'to come home',t:'On the way up: what comes after the call',c:'down(n - 1);\ncout << n << endl;',say:'It has to wait until everything further down is done. So the lowest room says it first.',on:(b,o)=>inSelf(b,o,(x,n)=>{const m=[...x.matchAll(new RegExp(`(^|[;{}])\\s*${n}\\s*\\(`,'g'))].at(0);if(!m)return false;let i=m.index+m[0].length,d=1;while(i<x.length&&d){if(x[i]==='(')d++;if(x[i]===')')d--;i++}const r=x.slice(i).replace(/^\s*;/,'');return/^[\s}]*(?!return\b|else\b)[\w<>+\-]/.test(r)})},
 {id:'hand',ch:[2],n:'hand up',zh:'\u4f20',py:'chu\u00e1n',mean:'to pass something on',t:'Handing the answer up: a call inside of `return`',c:'return n * factorial(n - 1);',say:'The room waits in the middle of this line. When the answer comes up from below, it does its own part, and hands the result to the room above.',on:(b,o)=>inSelf(b,o,(x,n)=>new RegExp(`\\breturn\\b[^;]*\\b${n}\\s*\\(`).test(x)||new RegExp(`=\\s*[^;=]*\\b${n}\\s*\\([^;]*;[\\s\\S]*\\breturn\\b`).test(x))},
 {id:'fork',ch:[4],n:'fork',zh:'岔',py:'chà',mean:'a fork in the road',t:'A fork is two calls: the decision tree',c:'walk(forks - 1, path + "L");\nwalk(forks - 1, path + "R");',say:'The first call goes all the way to the end and comes back. Only then does the second one start.',on:(b,o)=>o?.info&&!o.endless&&o.count?.calls>2?o.tree.nodes.some(n=>n.id&&n.kids.length>1):inSelf(b,o,(x,n)=>(x.match(new RegExp(`\\b${n}\\s*\\(`,'g'))||[]).length>1||new RegExp(`\\b(for|while)\\s*\\([\\s\\S]*\\b${n}\\s*\\(`).test(x))},
 {id:'undo',ch:[4],n:'undo',zh:'返',py:'fǎn',mean:'to go back',t:'Choose, explore, undo',c:'path += turn;\nwalk(forks - 1, path);\npath.pop_back();',say:'Everybody shares one slip. If you write on it, you wipe it off again.',on:(b,o)=>inSelf(b,o,(x,n)=>new RegExp(`\\b${n}\\s*\\([^;]*;[^}]*(pop_back|erase|swap)\\s*\\(`).test(x))},
@@ -3221,7 +3242,9 @@ const TIPS={
 yard:{zh:'练功场',py:'liàn gōng chǎng',mean:'the practice yard',say:'Every kung fu school has one. Nobody fights here, and nobody wins. You just try things out.'},
 huh:{zh:'咦？',py:'yí',mean:'Huh?',say:'The little sound people make when something is odd, and they want to know why.'},
 aha:{zh:'啊！',py:'ā',mean:'Aha!',say:'The sound that comes when you suddenly get it.'},
-gate:{zh:'歧路园',py:'qí lù yuán',mean:'the Garden of Forking Ways',say:'What is written above the gate.'}};
+gate:{zh:'歧路园',py:'qí lù yuán',mean:'the Garden of Forking Ways',say:'What is written above the gate.'},
+reach:{zh:'手',py:'shǒu',mean:'hand',get say(){return Yard.place.hands?.()||''}},
+whatif:{zh:'如果',py:'rúguǒ',mean:'what if',say:'It hangs above the stage, because it is the beginning of every play that is given here.'}};
 
 </script><script>
 "use strict";
@@ -3234,7 +3257,7 @@ const HUE={int:['#c98b3c','#8f5a22','#eac078'],double:['#4e8f8b','#28595c','#9cc
 const pot=(t,v)=>{const[a,b,c]=HUE[t]||HUE.int,s=v.length;return`<svg viewBox="0 0 74 70" aria-hidden="true"><ellipse cx="37" cy="65" rx="24" ry="4" fill="#3a241533"/><path d="M24 9Q22 14 15 21Q5 33 10 48Q14 64 27 65H47Q60 64 64 48Q69 33 59 21Q52 14 50 9Z" fill="${a}" stroke="#10252f" stroke-width="2.200" stroke-linejoin="round"/><path d="M50 10Q53 15 59 21Q69 33 64 48Q60 63 47 64Q58 50 55 34Q53 20 45 11Z" fill="${b}" opacity=".5"/><path d="M19 24Q12 34 15 45" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M22 9Q37 14 52 9Q53 4 50 4H24Q21 4 22 9Z" fill="${b}" stroke="#10252f" stroke-width="2"/><rect x="13" y="28" width="48" height="24" rx="2" fill="#fbf4dd" stroke="#10252f" stroke-width="1.500"/><text x="37" y="45.500" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="${s<4?17:s<6?14:s<8?10.500:8.500}" fill="#10252f">${esc(v)}</text></svg>`};
 const cells=(l,cls,num,mark)=>`<ol class="${cls}">${l.map((x,i)=>`<li${mark?.[i]?` data-m="${mark[i]}"`:''}><b>${esc(x)}</b>${num?`<i>${i}</i>`:''}</li>`).join('')}</ol>`;
 function one(j,hot,at){
-  const cls=`it${hot?' hot':''}`,name=`<span class="nm">${j.alias?'<u title="the real one, not a copy">&amp;</u>':''}${esc(j.n)}</span>`;
+  const cls=`it${hot?' hot':''}`,name=`<span class="nm">${j.alias||j.tie?'<u title="the real one, not a copy">&amp;</u>':''}${esc(j.n)}</span>`;
   if(j.t==='string'){const s=String(j.v??''),l=[...s].slice(0,26);return`<figure class="${cls}">${l.length?cells(l.map(c=>c===' '?'\u2423':c==='\n'?'\\n':c).concat(s.length>26?['…']:[]),'tiles',l.length<=16):'<p class="none">empty</p>'}${name}</figure>`}
   if(Run.isBox(j.t)&&Array.isArray(j.v)){
     const c=j.t.slice(0,j.t.indexOf('<')),k=Run.inner(j.t),n=j.len??j.v.length,most=c==='stack'?7:c==='vector'||c==='queue'?14:16,map=c.endsWith('map');
@@ -3244,7 +3267,7 @@ function one(j,hot,at){
     // a row that is too long: one sees the part of it where something is going on
     if(c==='vector'&&(more||at?.length)){const w=[...new Set((at||[]).map(a=>a[0]))].sort((a,b)=>a-b),fit=n<=most?n:most-1,s=n<=most?0:Math.max(0,Math.min(n-fit,w.length?(w.at(-1)-w[0]<fit?Math.min(w[0]-2,Math.max(0,w.at(-1)-fit+2)):w[0]-2):0)),tag=i=>(at||[]).filter(a=>a[0]===i).map(a=>a[1]).join(' ');
       return`<figure class="${cls}${n>8?' wide':''}"><ol class="row">${s>0?'<li class="gap"><b>\u2026</b></li>':''}${v.slice(s,s+fit).map((x,i)=>`<li${tag(s+i)?` data-m="${esc(tag(s+i))}"`:''}><b>${esc(Run.show(k[0],x,12))}</b><i>${s+i}</i></li>`).join('')}${s+fit<n?'<li class="gap"><b>\u2026</b></li>':''}</ol>${name}<small>vector, ${n} in it</small></figure>`}if(c==='stack'){off=Math.max(0,v.length-most);v=v.slice(off)}else v=v.slice(0,most);
-    if(map)return`<figure class="${cls}"><ul class="book">${v.map(x=>`<li><b>${esc(Run.show(k[0],x[0],12))}</b><span>${esc(Run.show(k[1],x[1],12))}</span></li>`).join('')}${more?`<li><b>…</b><span>${more} more</span></li>`:''}</ul>${name}<small>${c}</small></figure>`;
+    if(map)return`<figure class="${cls}"><ul class="book">${v.map(x=>`<li><b>${esc(Run.show(k[0],x[0],12))}</b><span>${esc(Run.show(k[1],x[1],Run.isBox(k[1])?30:12))}</span></li>`).join('')}${more?`<li><b>…</b><span>${more} more</span></li>`:''}</ul>${name}<small>${c}</small></figure>`;
     const w=v.map(x=>Run.show(k[0],x,12).replace(/^"(.*)"$/,k[0]==='string'?'$1':'"$1"')||'""'),l=w.map(x=>x===''?'""':x);
     if(c==='stack')return`<figure class="${cls}">${cells([...(more?['… '+more+' more']:[]),...l].reverse(),'pile',false,['top'])}${name}<small>stack</small></figure>`;
     return`<figure class="${cls}${c==='vector'&&n>8?' wide':''}">${cells(more?[...l,'+'+more]:l,c==='vector'?'row':c==='queue'?'line':'coins',c==='vector'&&!more,c==='queue'?['front']:null)}${name}<small>${c}</small></figure>`}
@@ -3862,7 +3885,7 @@ const lineH=()=>parseFloat(getComputedStyle(src).lineHeight)||22;
 function todo(){
   const s=seed;if(!s)return;const l=Seeds.LIST.filter(x=>x.q===s.q),i=l.indexOf(s);
   $('todo').innerHTML=`<p class="why">${esc(Seeds.KINDS.find(k=>k.id===s.q).tip)}</p><p>${code(s.todo)}</p><p class="more"><button class="link" id="wayb">Show me one way</button><button class="link" id="other">Another idea (${i+1} of ${l.length})</button></p><pre id="way" hidden></pre>`;
-  $('wayb').onclick=()=>{const w=$('way');w.hidden=!w.hidden;w.innerHTML=(s.where?'':`<i>${s.gone||litSay(s)}</i>\n`)+esc(s.way);$('wayb').textContent=w.hidden?'Show me one way':'Hide it again'};
+  $('wayb').onclick=()=>{const w=$('way');w.hidden=!w.hidden;w.innerHTML=(s.where?'':`<i>${s.gone?code(s.gone):litSay(s)}</i>\n`)+esc(s.way);$('wayb').textContent=w.hidden?'Show me one way':'Hide it again'};
   $('other').onclick=()=>begin(l[(i+1)%l.length])}
 /* what Quickbrush says beside the page: a guess, or only something */
 function quick(t,guess=true){$('qb').innerHTML=code(t);$('qbt').textContent=guess?'Master Quickbrush guesses':'Master Quickbrush'}
@@ -3915,13 +3938,15 @@ const lastWord=(g,o)=>{const w=o.out.trim().split(/\s+/),x=g.trim().split(/[\s,]
 /* a guess: a number of ends or lines where that was the question, a word, the last word, or "he never stops" */
 function weigh(g,o){
   {const w=P.before?.(g,o,seed);if(w)return w}
-  if(/\b(never|forever|for ever|endless(ly)?|infinit\w*|always(?!.*\d)|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};if(P.weigh)return P.weigh(g,o,seed);
+  if(!P.steady&&/\b(never|forever|for ever|endless(ly)?|infinit\w*|always(?!.*\d)|crash\w*)\b/i.test(g))return{ok:!!o.endless,num:true,ever:true,want:g.trim()};if(P.weigh)return P.weigh(g,o,seed);
   const n=/^[~\s]*(\d[\d,. ]*)\s*(ends?|tunes?|lines?|times?|questions?|pebbles?|people|stitch(?:es)?|rows?|colou?rs?|signs?|waves?|blossoms?|#|\*)?\W*$/i.exec(g);const by=seed?seed.count:o.asks?Seeds.COUNT:'';if(by&&n){const real=P.num(by,o),x=+n[1].replace(/\D/g,'');return{ok:x===real,num:true,want:x.toLocaleString('en-US'),got:real.toLocaleString('en-US')}}
   return seed?.askLast?lastWord(g,o):Run.compare(g,o)}
 // a page that does nothing at all: most of the time a move is written down, and nobody calls it
 function uncalled(s){const b=Run.blank(s),m=[...b.matchAll(/\b(?:void|bool|int|double|char|string|>)\s*&?\s+(\w+)\s*\(([^;{}]*)\)\s*\{/g)].filter(m=>m[1]!=='main').at(-1);if(!m)return'He has done everything that is on this page. It was nothing.';
   const eg=m[2].trim()?m[2].split(/,(?![^<]*>)/).map(p=>P.arg?.(p)||(/&|</.test(p)?null:/string/.test(p)?'"go"':/char/.test(p)?"'a'":/bool/.test(p)?'true':'3')):[];return`\`${m[1]}\` is written down, but nobody has called it. `+(eg.includes(null)?`Make what it wants first, and then call it by its name.`:`Try a line below it: \`${m[1]}(${eg.join(', ')});\``)}
-function slip(e){$('slip').hidden=false;$('slip').className='';$('slip').innerHTML=`<b>Line ${e.line}.</b> ${code(e.brief||e.msg)}`}
+function slip(e){$('slip').hidden=false;$('slip').className='';$('slip').innerHTML=`<b>Line ${e.line}.</b> ${code(e.brief||e.msg)}`;sight(e.line)}
+// a line that is talked about has to be in sight, also when the words about it have made the page smaller
+function sight(n){const f=$('field'),L=lineH(),y=(n-1)*L+8;if(y<f.scrollTop||y+L>f.scrollTop+f.clientHeight){f.scrollTop=Math.max(0,Math.ceil((y+2*L-f.clientHeight)/L)*L+4);snap()}}
 $('go').onclick=()=>{if(!src.value.trim()){src.focus();$('slip').hidden=false;$('slip').innerHTML='There is nothing on the page yet. One line is enough: <code>cout &lt;&lt; "hello";</code>';return}
   if($('fin')&&playing&&src.value===cur?.src){finish();return}const g=$('guess').value.trim(),same=seed&&src.value===seed.code&&P.sig()===P.sig0(seed);
   // nothing is changed yet, and somebody has answered the question for the changed page: that is not a wrong guess
@@ -3954,7 +3979,7 @@ let looping=false;function tick(){if(!looping){looping=true;requestAnimationFram
 let prevT=0;
 function loop(t){
   const dt=Math.min(100,t-(prevT||t));prevT=t;
-  if(playing&&cur){let left=dt;while(left>0&&playing){const s=span(),need=(1-frac)*s;if(left<need){frac+=left/s;left=0}else{left-=need;frac=1;if(idx===stopAt&&verdict&&!verdict.ok){halt();stopAt=-1;show();judge();break}if(idx>=cur.beats.length-1){halt();show();done();P.encore?.(cur);break}idx++;frac=0;note(cur.beats[idx]);dirty=true}}if(dirty){dirty=false;show()}}
+  if(playing&&cur){let left=dt;while(left>0&&playing){const s=span(),need=(1-frac)*s;if(left<need){frac+=left/s;left=0}else{left-=need;frac=1;if(idx===stopAt&&verdict&&!verdict.ok&&!(P.steady&&idx>=cur.beats.length-1)){halt();stopAt=-1;show();judge();break}if(idx>=cur.beats.length-1){halt();show();done();P.encore?.(cur);break}idx++;frac=0;note(cur.beats[idx]);dirty=true}}if(dirty){dirty=false;show()}}
   else if(gliding){frac=Math.min(1,(t-gliding)/320);if(frac>=1)gliding=0}
   draw(t);
   if(playing||gliding||view!=='jars'&&!calm&&!document.hidden)requestAnimationFrame(loop);else{looping=false;prevT=0}}
@@ -3984,8 +4009,8 @@ const few=(s,most,keep=most)=>s.replace(/\{([^{}]*)\}/g,(m,x)=>{const l=x.split(
 /* the page of code is small on a wide screen. While he works, and while somebody writes on a page that does not fit, it gets the room of the cards below it.
    What stands below the cards stays where it is. Whoever wants to see the cards all the time says so once */
 let writing=false;const big2=matchMedia('(min-width:1001px)');
-function roomy(){const f=$('field'),b=document.body,mid=!!cur&&src.value===cur.src&&(playing||idx<cur.beats.length-1&&idx>0),want=big2.matches&&(tight&&!$('slip').hidden||!kept.cards&&(tight||mid||writing&&src.value.split('\n').length*lineH()>(b.classList.contains('roomy')?f.clientHeight-125:f.clientHeight)));
-  if(b.classList.contains('roomy')!==want){b.classList.toggle('roomy',want);if(!want&&!writing&&nowLn)follow()}const k=$('fold');k.hidden=!want&&!kept.cards;k.textContent=want?'Show them':'Fold them away while he works'}
+let fresh=null;function roomy(){const f=$('field'),b=document.body,mid=!!cur&&src.value===cur.src&&(playing||idx<cur.beats.length-1&&idx>0),want=big2.matches&&(tight&&!$('slip').hidden||!kept.cards&&(tight||mid||writing&&src.value.split('\n').length*lineH()>(b.classList.contains('roomy')?f.clientHeight-125:f.clientHeight)));
+  if(b.classList.contains('roomy')!==want){b.classList.toggle('roomy',want);if(!want&&!writing&&nowLn)follow();fresh?.()}const k=$('fold');k.hidden=!want&&!kept.cards;k.textContent=want?'Show them':'Fold them away while he works'}
 // something has to be said, and there is no room for it: then the cards make room, so that the button below them stays in sight
 let tight=false;function room(){const b=document.body,was=b.classList.contains('roomy');b.classList.remove('roomy');tight=big2.matches&&$('left').scrollHeight>$('left').clientHeight+1;b.classList.toggle('roomy',was);roomy()}
 new MutationObserver(room).observe($('todo'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>setTimeout(room));
@@ -4013,7 +4038,7 @@ function fates(o,p){if(o.fates?.p===p)return o.fates;const P=split(p.out).slice(
 function voices(all){
   const o=cur;if(!o)return;const end=all||home(),out=end?o.out:o.out.slice(0,o.beats[idx]?.out??0),W=P.words?.(o,idx,end),L=W||split(out),V=last?P.words?.(last,last.beats.length-1,true)||split(last.out):null,most=60;
   const row=(l,c)=>l.length?l.slice(0,most).map((x,i)=>`<span class="${c?c(x,i):''}">${esc(x)||(kept.rows?' ':'&quot;&quot;')}</span>`).join('')+(l.length>most?`<i>and ${l.length-most} more</i> `:''):`<i>${end?'nothing at all':'nothing yet'}</i>`;
-  const F=V&&!W&&!P.moved?.(o,last)&&!P.words?.(last,0,true)&&!o.endless&&!last.endless?fates(o,last):null;const few=P.rows&&!P.rows(o,last),open_=!few&&(!!kept.rows||kept.rows!==false&&(!!seed?.rows&&o.src!==seed.code||!!P.figure?.(o)));$('voice').classList.toggle('rows',open_);$('rows').hidden=!!W||few||L.length<2&&!(V&&V.length>1);$('rows').textContent=open_?P.rows?'In one row':'Side by side':'Line by line';
+  const F=V&&!W&&!P.moved?.(o,last)&&!P.words?.(last,0,true)&&!o.endless&&!last.endless?fates(o,last):null;const few=P.rows&&!P.rows(o,last),open_=!few&&(!!kept.rows||kept.rows!==false&&(!!seed?.rows&&o.src!==seed.code||!!P.figure?.(o)));$('voice').classList.toggle('rows',open_);$('rows').hidden=!!W||few||!P.steady&&L.length<2&&!(V&&V.length>1);$('rows').textContent=open_?P.rows?'In one row':'Side by side':'Line by line';
   if(P.lab){const l=P.lab(!!W||!!last&&!!P.words?.(last,0,true));for(const[e,t]of[[$('voice').children[0],l[0]],[$('voice').children[2],l[1]]])if(e.firstChild.data!==t)e.firstChild.data=t}
   $('was').innerHTML=V?row(V,(x,i)=>end&&F?.was.has(i)?'gone':'')+(end&&F?.was.size&&V.length>1?'<i class="leg">crossed out: gone</i>':''):'<i>nothing to compare with yet</i>';const w=$('now');w.innerHTML=row(L,(x,i)=>F?.now.has(i)?'dif':'')+(end&&F?.now.size&&L.length>1?'<i class="leg">red: new</i>':'');$('voice').classList.toggle('first',!V);w.scrollTop=end&&!playing?0:1e5;
   // he has come to the end, and that has to be seen: what does not fit is left out in the middle
@@ -4026,9 +4051,10 @@ const both=turnsOf(['So did Master Quickbrush, and he is very surprised.','Maste
 const SAME='That was his guess, too. He would rather not talk about it. ';
 const amazed=turnsOf(['He is as surprised as you are.','His own guess was wrong, too.','He had bet on something else as well.']);
 // he has just said something else than one had thought: he stops right there
+const brief=t=>{t=t.trimEnd();return t.length>38?t.slice(0,36).trimEnd()+' \u2026':t};
+const told=v=>{const w=`<code>${esc(v.want)}</code>`,g=v.got===null?null:`<code>${esc(v.got)}</code>`;return v.say||(g?`${v.i&&!v.last?'Up to here you were right. Then you':'You'} said ${w}, and he said ${g}.`:v.i?`Up to here you were right. Then you said ${w}, and nothing more came out.`:`You said ${w}, and he said nothing at all.`)};
 function judge(){
-  const v=verdict;if(!v||v.ok)return;const e=$('said'),q=his(),w=`<code>${esc(v.want)}</code>`,g=v.got===null?null:`<code>${esc(v.got)}</code>`;
-  const s=v.say||(g?`${v.i&&!v.last?'Up to here you were right. Then you':'You'} said ${w}, and he said ${g}.`:v.i?`Up to here you were right. Then you said ${w}, and nothing more came out.`:`You said ${w}, and he said nothing at all.`);
+  const v=verdict;if(!v||v.ok)return;const e=$('said'),q=his(),s=told(v);
   asking=true;e.classList.remove('both');$('cap').innerHTML=`<span class="fx">${s}</span>`;
   e.innerHTML=`${!q?'':q.ok?'His own guess was right, for once. He would like that in writing. ':q.want===v.want?SAME:amazed()+' '}${v.say&&idx<6?'':'Press <b>&#8249;</b> and see how he got there. '}<button class="link" id="on">Go on</button>`;show1(e);$('on').onclick=()=>{verdict=null;e.hidden=true;if(home())done();else play()}}
 function show1(e){e.hidden=false;const b=e.getBoundingClientRect().bottom-innerHeight+10;if(b>0)slide(Math.min(b,$('tabs').getBoundingClientRect().top-4))}
@@ -4044,9 +4070,9 @@ function after(o){
 function neutral(o,b){
   const L=o.lines,B=b.lines,n=L.length;if(!o.out.trim())return'He said nothing at all this time. Is there still a `cout` that he comes to?';
   if(o.out===b.out)return'Word for word the same as at first. What did your change do, then?';
-  if(n===1&&B.length===1)return`At first it was \`${B[0].slice(0,24)}\`, and now it is \`${L[0].slice(0,24)}\`.`;
+  if(n===1&&B.length===1)return`At first it was \`${brief(B[0])}\`, and now it is \`${brief(L[0])}\`.`;
   const had=new Map();for(const x of B)had.set(x,(had.get(x)||0)+1);let k=0;for(const x of L){const c=had.get(x)||0;if(c)had.set(x,c-1);else k++}
-  if(!k)return n===B.length?`The same ${n} lines as at first, in another order.`:`${n} of the ${B.length} lines are left, and nothing new.`;
+  if(!k)return n===B.length?`The same ${n} lines as at first, in another order.`:`${n} of the ${B.length} lines ${n===1?'is':'are'} left, and nothing new.`;
   return k===n?`${n1(n,'line')}, and ${n===1?'it was':'none of them was'}${n===1?' not':''} there at first.`:`${n.toLocaleString('en-US')} lines, and ${k===1?'one of them is':k.toLocaleString('en-US')+' of them are'} new.`}
 // what is said when he is home. A text that gives an answer has it behind a button: whoever would like to find it out alone does not have to see it
 function closing(o,v){const q=v&&his();let s='',odd=false;
@@ -4054,7 +4080,7 @@ function closing(o,v){const q=v&&his();let s='',odd=false;
   else if(v?.ever)s=v.say?v.say+' ':'You said that he never stops, and he is home already. ';
   else if(v?.num&&v.got===undefined&&v.say)s=v.say+' ';
   else if(v?.num&&near(v))s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> That is close. `;
-  else if(v?.num)s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> ${q?.ok?'Master Quickbrush was right, for once. ':q&&q.want===v.want?SAME:amazed()+' '}`;else if(v?.say)s=v.say+' ';if(o.none)s=o.none+' ';
+  else if(v?.num)s=`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> ${q?.ok?'Master Quickbrush was right, for once. ':q&&q.want===v.want?SAME:amazed()+' '}`;else if(v?.say)s=v.say+' ';else if(P.steady&&v&&!v.ok&&v.want!==undefined&&v.i!==undefined)s=`<b class="off">${told(v)}</b> `;if(o.none)s=o.none+' ';
   o.right=!!v?.ok;const w=o.notes?.[0];if(w)return{v,html:s+`<b class="off">Look here.</b> ${code(w.say)}`,odd:true};
   let t=after(o);const tell=o.tell,first=v?.num&&!v.ever?`${v.got}. `:null;if(first&&t.startsWith(first)&&t.length>first.length)t=t.slice(first.length);
   // a bare number: a number of what?
@@ -4076,6 +4102,7 @@ function done(){
     const r=$('slip').getBoundingClientRect(),off=r.top<0||r.bottom>innerHeight,e=$('said'),yes=(o.none?o.none+' ':'')+(v?.ok&&(v.ever||v.num)?'<b>You saw it coming.</b> ':v?.say&&v.got===undefined?v.say+' ':v?.still?`You said ${esc(v.want)}. He is still ${P.doing||'at it'}. `:v?.num&&v.got!==undefined?`<b class="off">You said ${esc(v.want)}, and it is ${esc(v.got)}.</b> `:'');const know=torn(o,yes);
     if(off){e.innerHTML=`<b>Line ${o.err.line}.</b> ${code(o.err.brief||o.err.msg)} <button class="link" id="toit">Back to the page</button>`;e.classList.toggle('both',know);show1(e);$('toit').onclick=toPage}}
   else{
+    if(P.steady&&seed&&src.value===o.src){const f=$('field'),y=(seed.lit[0]-1)*lineH();if(y<f.scrollTop+4||y>f.scrollTop+f.clientHeight-40)f.scrollTop=Math.max(0,y-f.clientHeight*.35)}
     const c=o.close?.v===v?o.close:closing(o,v);if(v?.ok)[4,5,6,7].forEach((n,i)=>pluck(PENTA[n],i*.08,.7,.05));sayEnd(c)
     const un=P.unseen?.(o);if(un&&view==='pic')$('cap').innerHTML=`<span class="fx">${un}</span>`;
     else{const tap=P.tapOf?P.tapOf(o):P.tap,k=tap?.key||'tap';if(tap&&(kept[k]||0)<3&&P.has(o)&&!o.cut&&(!v||P.hint)){kept[k]=(kept[k]||0)+1;keep();$('cap').innerHTML=`<span class="fx">${tap.t||tap}</span>`}}}
@@ -4108,7 +4135,9 @@ const tip=$('tip');let tipOf=null,tipT=0;
 function tell(el){clearTimeout(tipT);if(!el){tip.hidden=true;tipOf=null;return}tipOf=el;const c=el.dataset.c&&Cards.find(c=>c.id===el.dataset.c),w=c||TIPS[el.dataset.tip];if(!w)return;
   tip.innerHTML=`<p class="big"><b lang="zh">${w.zh}</b><span><em>${w.py}</em> ${esc(w.mean)}</span></p>${c?`<p class="t">${code(c.t)}</p><pre>${paintCode(c.c)}</pre>`:''}<p>${code(w.say)}</p>`;tip.hidden=false;const r=el.getBoundingClientRect(),W=tip.offsetWidth,H=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px';tip.style.top=(r.top-H-10>6?r.top-H-10:Math.min(innerHeight-H-6,r.bottom+10))+'px'}
 const tippy=e=>e.target.closest?.('[data-c],[data-tip]');
-document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=tippy(e);if(el){clearTimeout(tipT);tipT=setTimeout(()=>tell(el),tipOf?30:140)}else if(tipOf&&!e.target.closest?.('#tip')){clearTimeout(tipT);tipT=setTimeout(()=>tell(null),120)}});
+// something may turn up right below a hand that has not moved. Then nobody has asked for it
+let hx=-1,hy=-1,under=null;document.addEventListener('pointermove',e=>{const far=Math.abs(e.clientX-hx)+Math.abs(e.clientY-hy);if(under){if(far>3){const el=under;under=null;clearTimeout(tipT);tipT=setTimeout(()=>el.isConnected&&tell(el),140)}else return}hx=e.clientX;hy=e.clientY},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const still=Math.abs(e.clientX-hx)+Math.abs(e.clientY-hy)<1&&!tipOf,el=still?null:tippy(e);under=still?tippy(e):null;if(still)return;if(el){clearTimeout(tipT);tipT=setTimeout(()=>tell(el),tipOf?30:140)}else if(tipOf&&!e.target.closest?.('#tip')){clearTimeout(tipT);tipT=setTimeout(()=>tell(null),120)}});
 document.addEventListener('focusin',e=>{const el=tippy(e);if(el&&el.matches(':focus-visible'))tell(el);else if(!el)tell(null)});
 document.addEventListener('click',e=>{const el=tippy(e);if(el){tipOf===el&&!tip.hidden&&touch()?tell(null):tell(el)}else if(!e.target.closest?.('#tip'))tell(null)});
 addEventListener('keydown',e=>{if(e.key==='Escape')tell(null)});addEventListener('scroll',()=>tell(null),{passive:true});
@@ -4116,7 +4145,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')tell(null)});addEventListener
 /* ---- the rest ---- */
 // on a phone the garden begins below the first screen. So that one knows what this is about, a strip of it stands at the top
 new ResizeObserver(()=>{clearTimeout(strip.t);strip.t=setTimeout(strip,60)}).observe($('strip'));
-function strip(){const c=$('strip');if(!c||getComputedStyle(c).display==='none')return;requestAnimationFrame(()=>{draw();const w=c.clientWidth*DPR,h=c.clientHeight*DPR;if(!w||!cv.width||view!=='pic')return;c.width=w;c.height=h;const k=w/cv.width,y=Math.max(0,cv.height*((typeof P.band==='function'?P.band():P.band)??.6)-h/k/2);c.getContext('2d').drawImage(cv,0,y,cv.width,h/k,0,0,w,h)})}
+function strip(){const c=$('strip');if(!c||getComputedStyle(c).display==='none')return;requestAnimationFrame(()=>{draw();const w=c.clientWidth*DPR,h=c.clientHeight*DPR;if(!w||!cv.width||view!=='pic')return;c.width=w;c.height=h;if(P.strip?.(c,w,h,DPR))return;const k=w/cv.width,y=Math.max(0,cv.height*((typeof P.band==='function'?P.band():P.band)??.6)-h/k/2);c.getContext('2d').drawImage(cv,0,y,cv.width,h/k,0,0,w,h)})}
 $('strip').onclick=()=>{const b=$('see');if(b)b.click();else{play();reveal()}};
 // iPhones pull a small field up close and do not let go again. The page is made for the hand as it is
 if(/iP(hone|od|ad)/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
@@ -4124,7 +4153,10 @@ const muted=()=>{$('mute').textContent=quiet()?'Sound off':'Sound on';$('mute').
 function brush(){try{const c=$('face'),x=c.getContext('2d'),K=Prologue.kit;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,120,120);const old=K.use(x);x.save();x.scale(2,2);K.quickbrush(30,74,.92,1.2,{fan:1,flip:1,nod:.1});x.restore();K.use(old)}catch(e){console.error(e)}}
 addEventListener('resize',()=>{fit();ink();draw()});
 new ResizeObserver(()=>{fit();draw()}).observe($('view'));
-document.fonts?.ready.then(()=>{brush();draw();strip()});brush();
+// the letters come a moment later than the page. Whoever has not touched anything yet begins where the page begins
+{let touched=false;for(const n of['pointerdown','keydown','wheel'])document.addEventListener(n,()=>{touched=true},{capture:true,passive:true});
+const again=fresh=()=>{if(!touched&&seed&&src.value===seed.code&&!playing)top0(seed.lit.length?Math.min(...seed.lit):0,seed.lit.length?Math.max(...seed.lit):0)},late=()=>{brush();fit();room();ink();draw();strip();again()};
+document.fonts?.ready.then(late);document.fonts?.addEventListener?.('loadingdone',()=>{if(!touched)late()});const eye=new ResizeObserver(again);eye.observe($('field'));eye.observe(src);eye.observe($('hue'))}brush();
 $('ear').oninput=()=>{$('go').textContent='Try it'};$('guess').oninput=()=>{judged=false};$('guess').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});$('ear').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 window.Yard={place:P,get s(){return{seed:seed?.id,kind,idx,n:cur?.beats.length,playing,view,verdict,cur,last,sig:P.sig()}},run:o=>run(o),turn:d=>turn(d),dial:()=>{dial();return num},finish:()=>finish(),begin:id=>begin(Seeds.LIST.find(s=>s.id===id)),own,type(t){src.value=t;typed()},jump(i,f=1){halt();idx=i;frac=f;show();draw()}};
 const go0=Seeds.LIST.find(s=>s.id===kept.seed);if(kept.seed==='own')own();else begin(go0||Seeds.LIST.find(s=>s.id===Seeds.FIRST));tick();
