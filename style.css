@@ -17,6 +17,7 @@ button.go:hover:not(:disabled){background:#ee4a38;border-color:#ee4a38}
 
 main{position:relative;height:100%;overflow:hidden}
 #stage{position:absolute;inset:0;overflow:hidden;background:#f3d58f;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@supports(overflow:clip){main,#stage{overflow:clip}}
 #stage>svg{position:absolute;left:0;top:0;height:100%;max-width:none;transform-origin:0 0;will-change:transform;pointer-events:none}
 #stage text{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:700;text-anchor:middle}
 #stage .zh{font-family:"Ma Shan Zheng","Kaiti SC",STKaiti,serif;font-weight:400}
@@ -148,6 +149,8 @@ header>*{pointer-events:auto}
 /* talking */
 #talk{position:absolute;left:max(16px,2.2vw);bottom:16px;width:min(780px,100% - 32px);display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 16px;padding:14px 18px;background:var(--deeper);border:2px solid var(--silk);border-radius:8px;cursor:pointer}
 .writing #talk{width:min(780px,calc(100% - var(--bookw) - 2*max(16px,2.2vw) - 14px));cursor:default}
+body[data-pic=niches][data-side=r]:not(.writing) #talk{left:auto;right:max(16px,2.2vw)}
+@media(min-width:761px) and (min-aspect-ratio:9/10){body[data-side=s]:not(.writing) #talk{width:min(560px,100% - 32px)}}
 #talk svg{width:84px;height:84px;border-radius:6px;display:block;grid-row:1/4}
 #talk .who{color:#f3cf82;font-weight:800}
 #talk .say{font-size:19px;line-height:1.38;max-width:62ch}
@@ -371,8 +374,9 @@ body:not([data-fig=b]) #hero .fb,body[data-fig=b] #hero .fa{display:none}
 @media(max-width:350px){#seals .txt{padding:0 4px;font-size:12px}#seals{gap:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 /* chapter zero, the opening: a film between two dark bars. What is told stands in the lower one */
-#prologue{--low:clamp(64px,13vh,118px);position:absolute;inset:0;z-index:9;background:#0a141b;overflow:hidden}#prologue canvas{position:absolute;left:0;top:clamp(0px,5vh,44px);width:100%;height:calc(100% - var(--low) - clamp(0px,5vh,44px));display:block}
-#prologue .tell{position:absolute;inset:auto 0 0;height:var(--low);display:grid;place-items:center;margin:0;padding:0 max(18px,8vw) env(safe-area-inset-bottom);text-align:center;font-size:clamp(19px,2.300vw,29px);line-height:1.2;font-weight:700;color:#fbeecb;opacity:0;transition:opacity .35s;text-wrap:balance}#prologue .tell.on{opacity:1}
+@font-face{font-family:"Yuji Boku";src:url(blank-hand.ttf) format("truetype");font-display:swap;unicode-range:U+42,U+6B}
+#prologue{--low:clamp(64px,13vh,max(118px,min(10.900vh,6.100vw)));position:absolute;inset:0;z-index:9;background:#0a141b;overflow:hidden}#prologue canvas{position:absolute;left:0;top:clamp(0px,5vh,44px);width:100%;height:calc(100% - var(--low) - clamp(0px,5vh,44px));display:block}
+#prologue .tell{position:absolute;inset:auto 0 0;height:var(--low);display:grid;place-items:center;margin:0;padding:0 max(18px,8vw) env(safe-area-inset-bottom);text-align:center;font-size:max(20px,min(3.950vh,3.600vw));line-height:1.2;font-weight:700;color:#fbeecb;opacity:0;transition:opacity .35s;text-wrap:balance}#prologue .tell.on{opacity:1}
 #prologue .acts{display:flex;gap:8px;position:absolute;right:max(14px,1.600vw);top:max(14px,env(safe-area-inset-top))}#prologue button{background:#0a141bc4;color:var(--pale)}#prologue button.go{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:760px){#prologue{--low:clamp(96px,17vh,150px)}}@media(max-height:459px){#prologue{--low:52px}#prologue canvas{top:0;height:calc(100% - 52px)}}
 .telling :is(#stage,#ui,#cover){visibility:hidden}
@@ -500,6 +504,9 @@ body[data-pic=plum] #jars,body[data-pic=shade] #jars{opacity:0}
 @media(max-width:760px){#talk .slip5{font-size:13px;line-height:1.36;padding:7px 10px;margin:6px 0}body.street:not(.writing) #talk .opts button{padding:7px 12px;font-size:15.500px}}
 /* while they go up, nothing lies on top of the picture */
 header{transition:opacity .9s}body.still5 header{opacity:0;pointer-events:none}
+.resting{position:absolute;right:max(16px,2.2vw);top:72px;margin:0;padding:5px 12px 6px;border-radius:6px;background:#0b1f2ab8;color:#f7ecd0;font-size:14px;line-height:20px;max-width:min(400px,60vw);opacity:0;transition:opacity 1.6s;pointer-events:none}.resting.on{opacity:1}
+body:is(.writing,.watching,.still5,.cover,.telling) .resting{opacity:0}
+@media(max-width:760px){.resting{position:fixed;top:auto;bottom:16px;right:12px;font-size:13px;max-width:52vw;background:none;text-align:right}}
 .verse.low{top:4%}.verse.low b{font-size:clamp(34px,5vw,66px)}
 @media(max-width:760px),(max-aspect-ratio:9/10){body.still5.street:not(.writing):not(.cover){--sh:100svh!important}}
 /* while the page is being carried out one looks at the page, and not at its explanation */
@@ -508,6 +515,19 @@ body.watching.writing #why{display:none}
 /* chapter six: what one can touch in the pictures of the rock */
 body[data-pic=lamps] #jars,body[data-pic=pot] #jars,body[data-pic=niches] #jars{opacity:0}
 .spots.hands6 button,.spots.slips6 button{touch-action:manipulation;cursor:grab}
+.board6{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body:is([data-pic=lists],[data-pic=desk],[data-pic=things],[data-pic=sliprock]) #jars{opacity:0}
+@media(max-width:760px) and (min-height:700px){main .code7:not(.low8){top:calc(100% + 109px)}}
+@media(max-width:760px),(max-aspect-ratio:9/10){@supports(overflow-x:clip){body.watching.writing[data-pic=sliprock] #stage{overflow-x:clip;overflow-y:visible;z-index:3}body.watching.writing[data-pic=sliprock] #step{z-index:5}body.watching.writing[data-pic=sliprock] #book .top{opacity:0}}}
+.ring6{position:absolute;left:50%;bottom:max(92px,18.5%);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;width:max-content;max-width:calc(100% - 16px);pointer-events:auto;z-index:4}
+.ring6.two{gap:10px 0}.ring6.two span{width:min(47vw,var(--w6,425px))}
+.ring6 span{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ring6 button{min-height:46px;padding:8px 16px;touch-action:manipulation}.ring6 button.code{font:600 17px/1.2 "JetBrains Mono",monospace;text-transform:none}.ring6 button:disabled{opacity:.42}
+.ring6.out{bottom:max(14px,8%)}@media(max-width:760px){.ring6.out{bottom:8px;gap:8px 20px}}
+.ring6.out button.code{background:#092f46;color:#fffaf0;border-color:#0b2230}
+.strip8.name6{grid-column:2/-1}@media(max-width:760px){#talk .strip8.name6{grid-column:1/-1}}.strip8.name6 input{font:600 20px/1.3 "Alegreya Sans",sans-serif}.strip8.name6 output{min-width:62px}
+@media(min-width:761px) and (min-aspect-ratio:9/10){body.sits6:not(.writing) #talk{left:var(--sit6,300px);width:min(700px,100% - var(--sit6,300px) - max(16px,2.2vw))}}
+@media(max-width:760px),(max-aspect-ratio:9/10){@supports(overflow-x:clip){body.watching.writing:is([data-pic=lists],[data-pic=desk]) #stage{overflow-x:clip;overflow-y:visible;z-index:3}body.watching.writing:is([data-pic=lists],[data-pic=desk]) #step{z-index:5}body.watching.writing:is([data-pic=lists],[data-pic=desk]) #book .top{opacity:0}}}
 .spots.hands6 button:hover,.spots.slips6 button:hover{background:#ffe2a01f;box-shadow:0 0 0 2px #ffe2a077}
 #book[data-wide="1"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:15px}#book[data-wide="2"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:14px}#book[data-wide="3"] .pen :is(textarea,pre#ghost,pre#lit,pre#litb,pre#three){font-size:13.400px}
 code.k{white-space:nowrap}
@@ -578,7 +598,11 @@ body:is([data-pic=chime],[data-pic=pine],[data-pic=drop]) #jars{opacity:0}
 .sheets8.one .sheet8{transform:none;background:#fbf6e630;box-shadow:none}.sheets8.one .sheet8:first-child{background:linear-gradient(165deg,#fbf6e6,#efe4c6);box-shadow:0 0 0 2px #f6eed2,0 14px 34px #0007}.sheets8.one b{opacity:.16}.sheets8.one .sheet8:last-child b{opacity:.16}
 .sheets8.one .own{text-shadow:0 0 14px #ffcf5a}.sheets8.one .sheet8:last-child .own{transform:translateX(12.500em)}.sheets8.off{opacity:0;transform:translateY(-24px)}
 @media(max-width:760px){.sheets8{top:92px;height:300px}.sheet8{padding:12px 6px 10px 10px;transform:translate(calc((var(--i) - 1.5)*9%),calc(var(--i)*15px)) rotate(calc((var(--i) - 1.5)*2deg)) scale(.92)}.sheets8.one .sheet8:last-child .own{transform:translateX(11.500em)}}
-.strip8{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}.strip8 input{flex:1 1 200px;min-width:0;font:400 24px/1.3 "Ma Shan Zheng","Kaiti SC",Georgia,serif;padding:8px 14px;color:#2a2018;background:linear-gradient(90deg,#f6eed2,#fdf9ea 20%,#f3e8c8);border:1.500px solid #2a2018;border-left:5px solid #a33324;border-radius:2px}.strip8 button{min-height:44px;padding:8px 16px}
+.sand8{grid-column:1/-1;position:relative;display:flex;margin:10px 0 4px;height:64px;padding:0 6px;border-radius:4px;background:linear-gradient(#0000 47%,#7a5a3066 48% 52%,#fff3 53% 55%,#0000 56%),radial-gradient(#8a683826 1px,#0000 1.600px) 0 0/7px 5px,radial-gradient(#fff4 1px,#0000 1.500px) 3px 2px/11px 9px,linear-gradient(#d8b981,#c59f63);box-shadow:inset 0 3px 8px #5a3f1a88,inset 0 -1px 2px #fff5}
+.sand8 button{flex:1 1 0;min-width:0;height:100%;padding:0;border:0;background:none;box-shadow:none;border-radius:4px;cursor:pointer;display:grid;place-items:center}.sand8 button:hover{background:#fff3}
+.sand8 i{width:3px;height:14px;border-radius:2px;background:#7a5a30aa;transition:all .25s}.sand8 [class^=s] i{border-radius:50%;background:radial-gradient(circle at 40% 32%,#4a3218,#2a1a0c);box-shadow:0 1px 0 #fff6}
+.sand8 .s1 i{width:24px;height:24px}.sand8 .s2 i{width:18px;height:18px}.sand8 .s3 i{width:13px;height:13px}.sand8 .s4 i{width:8px;height:8px}
+.strip8{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}.strip8 input{flex:1 1 130px;min-width:0;font:400 24px/1.3 "Ma Shan Zheng","Kaiti SC",Georgia,serif;padding:8px 14px;color:#2a2018;background:linear-gradient(90deg,#f6eed2,#fdf9ea 20%,#f3e8c8);border:1.500px solid #2a2018;border-left:5px solid #a33324;border-radius:2px}.strip8 output{align-self:center;min-width:52px;text-align:right;font:500 15px/1 "JetBrains Mono",monospace;opacity:.75}.strip8 button{min-height:44px;padding:8px 16px}
 @media(prefers-reduced-motion:reduce){.sheet8{animation:none;transition:none}}
 
 /* on a telephone a page that is shown lies below the picture, so that no bell hides behind it */
@@ -631,6 +655,9 @@ body:is([data-pic=skylamps],[data-pic=sea],[data-pic=dawn]) #jars{opacity:0}
 .heldb.wall{position:absolute;right:22px;top:92px;z-index:4;max-width:min(500px,calc(100% - 20px));box-sizing:border-box;padding:10px 16px 12px;border-block:9px solid #a4231a;border-radius:3px;background:linear-gradient(#fbf0d0,#f3e0b0);box-shadow:0 10px 26px #0b1f2a66,inset 0 0 26px #c89a4a55;transform-origin:50% 0;animation:heldb .55s cubic-bezier(.3,1.25,.5,1);transition:transform .45s ease-in,opacity .45s;color:#1a242c}
 .heldb.wall::before,.heldb.wall::after{content:"";position:absolute;left:-7px;right:-7px;height:9px;border-radius:5px;background:linear-gradient(#d2553a,#a4231a 45%,#6d120c);box-shadow:0 2px 4px #0b1f2a55}.heldb.wall::before{top:-9px}.heldb.wall::after{bottom:-9px}
 .heldb.wall pre{font:500 14px/26px "JetBrains Mono",monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;margin:0;white-space:pre-wrap;tab-size:4}
+.heldb.wall.sheetb{overflow:auto;max-height:calc(100% - 300px);max-width:min(620px,calc(100% - 20px));background:#fffdf6;border-block:1px solid #c9b48a;box-shadow:0 10px 26px #0b1f2a66;scrollbar-width:thin;padding-bottom:34px;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0000);mask-image:linear-gradient(#000 calc(100% - 40px),#0000)}.heldb.sheetb::before,.heldb.sheetb::after{display:none}.heldb.wall.sheetb pre{font-size:13.500px;line-height:21px}
+@media(max-width:760px),(max-aspect-ratio:9/10){.heldb.wall.sheetb{max-height:calc(100% - 120px)}}
+@media(max-width:760px){.heldb.wall.sheetb pre{font-size:11.5px;line-height:18px}}
 .heldb.offb{transform:scaleY(.05);opacity:0}@keyframes heldb{0%{transform:scaleY(.04);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.heldb.wall{animation:none;transition:none}}
 @media(max-width:760px){.heldb.wall{left:10px;right:10px;top:104px;padding:5px 12px 6px}.heldb.wall pre{font-size:12.500px;line-height:21px}}
