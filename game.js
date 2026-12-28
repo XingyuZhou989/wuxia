@@ -5379,7 +5379,7 @@ return{SHEET,LOW,COUNT,GONE,SUM,TICK,like,HOLD,HOLD0,ACROSS,CREW,WANT,ROW,FLY,LA
 const Leap=(()=>{
 /* ---- the rules and the physics, without any picture. Time goes in steps of 1/120 second, so the simulated player and the game do exactly the same ---- */
 const DT=1/120,WID=360,HW=9,TALL=34,FLOOR=24;
-const PH={run:172,up:1500,cut:3300,down:1750,max:640,glide:84,jump:532,air:462,kick:512,slide:70,slideMax:210,bell:790,throw:560,fling:905,splash:690,hurt:-330,coyote:.1,buffer:.12,hang:.2,reach:58};
+const PH={run:172,up:1500,cut:3300,down:1750,max:640,glide:84,jump:532,air:462,kick:512,slide:70,slideMax:210,bell:790,throw:560,fling:905,splash:690,hurt:-330,coyote:.125,buffer:.15,hang:.28,grip:.1,early:.105,short:.08,reach:58};
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // how many rooms the caves have. After the last one every cave is a new one
 const ROOMS=[5,6,7,8,9,10,12,14];
@@ -5419,13 +5419,13 @@ function dig(no,seed){
   const deep=fl.at(-1).y;
   return{no,n,fl,rooms,stones,planks,bells,bats,pearls:good,deep,prize:{x:180,y:deep-34}}}
 
-const begin=c=>({t:0,x:28,y:0,vx:PH.run,vy:0,dir:1,ground:true,wall:0,held:false,rise:false,air:1,coy:0,buf:0,phase:'down',room:-1,hang:0,at:-1,safe:0,got:c.pearls.map(()=>0),n:0,crumb:c.planks.map(()=>0),bell:c.bells.map(()=>-9),bat:c.bats.map(()=>0),echo:c.fl.map(()=>null),water:1e9,slow:0,wet:0,hits:0,lifts:0,chain:0,best:0,tTurn:0,over:false,wait:0,cool:0,sweep:0});
+const begin=c=>({t:0,x:28,y:0,vx:PH.run,vy:0,dir:1,ground:true,wall:0,held:false,rise:false,air:1,coy:0,buf:0,phase:'down',room:-1,hang:0,at:-1,safe:0,got:c.pearls.map(()=>0),n:0,crumb:c.planks.map(()=>0),bell:c.bells.map(()=>-9),bat:c.bats.map(()=>0),echo:c.fl.map(()=>null),water:1e9,slow:0,wet:0,hits:0,lifts:0,chain:0,best:0,grip:0,lastPress:-9,tTurn:0,over:false,wait:0,cool:0,sweep:0});
 const copy=s=>({...s,got:s.got.slice(),crumb:s.crumb.slice(),bell:s.bell.slice(),bat:s.bat.slice(),echo:s.echo.slice()});
 const batX=(b,t)=>b.x+Math.sin(t*b.v+b.p)*b.r,batY=(b,t)=>b.y+Math.sin(t*3.1+b.p)*7;
 
 // one step. press: the finger came down in this step. hold: it is down. Returns what happened, for the picture and the sound
 function step(c,s,press,hold,ev){
-  const D=DT;s.t+=D;const say=(k,o)=>ev&&ev.push({k,x:s.x,y:s.y,...o});
+  const D=DT;s.t+=D;if(press)s.lastPress=s.t;const say=(k,o)=>ev&&ev.push({k,x:s.x,y:s.y,...o});
   if(s.over){return}
   if(s.wait>0){s.wait-=D;if(press)s.buf=PH.buffer;s.held=hold;if(s.wait<=0&&s.phase==='turn'){s.phase='up';s.vy=-420;s.ground=false;s.tTurn=s.t;say('go')}return}
   s.safe=Math.max(0,s.safe-D);s.buf=press?PH.buffer:Math.max(0,s.buf-D);s.cool=Math.max(0,s.cool-D);if(!hold)s.rise=false;
@@ -5434,17 +5434,17 @@ function step(c,s,press,hold,ev){
     const f=s.room>=0?c.fl[s.room]:null;
     // the water has reached the ceiling: whoever stands at the hole pulls you out
     if(f&&!s.sweep&&!s.hang&&!s.cool&&s.water<f.y+FLOOR+26&&s.y>f.y+FLOOR){s.sweep=.001;s.sx=s.x;s.sy=s.y;say('sweep')}}
-  if(s.sweep){s.sweep+=D;const f=c.fl[s.room],p=Math.min(1,s.sweep/.42);s.x=s.sx+((f.a+f.b)/2-s.sx)*p;s.y=s.sy+(f.y+44-s.sy)*p;if(p>=1){s.sweep=0;s.hang=PH.hang;s.at=s.room;s.tap=true;s.wet++;drop(c,s,3,say);say('catch',{f:s.room})}return}
+  if(s.sweep){s.sweep+=D;const f=c.fl[s.room],p=Math.min(1,s.sweep/.42);s.x=s.sx+((f.a+f.b)/2-s.sx)*p;s.y=s.sy+(f.y+44-s.sy)*p;if(p>=1){s.sweep=0;s.hang=PH.hang;s.grip=0;s.at=s.room;s.tap=true;s.quick=false;s.wet++;drop(c,s,3,say);say('catch',{f:s.room})}return}
   // somebody holds your hand
-  if(s.hang>0){const f=c.fl[s.at],mx=Math.max(f.a+14,Math.min(f.b-14,s.x));s.x+=(mx-s.x)*.12;s.y+=(f.y+40-s.y)*.14;if(press)s.tap=true;s.held=hold;s.hang-=D;
+  if(s.hang>0){const f=c.fl[s.at],mx=Math.max(f.a+14,Math.min(f.b-14,s.x));s.x+=(mx-s.x)*.12;s.y+=(f.y+40-s.y)*.14;if(press)s.tap=s.quick=true;s.held=hold;s.hang-=D;s.grip+=D;if(s.quick&&s.grip>=PH.grip)s.hang=Math.min(s.hang,.025);
     if(s.hang<=0){s.hang=0;s.vy=-(s.tap?PH.fling:PH.throw);s.rise=true;s.free=.16;s.air=1;s.ground=false;s.coy=0;s.buf=0;s.cool=.35;s.lifts++;s.chain++;s.best=Math.max(s.best,s.chain);say('lift',{strong:s.tap,f:s.at});s.tap=false}return}
   s.free=Math.max(0,(s.free||0)-D);
-  /* the finger */
+  /* the finger. However short a tap is, the jump gets the first 0.08 seconds of its curve; after that it is shorter for whoever lets go */
   const onWall=s.wall&&!s.ground;
   if(s.buf>0){
-    if(s.ground||s.coy>0){s.vy=-PH.jump;s.ground=false;s.coy=0;s.buf=0;s.rise=true;s.glide=false;say('jump')}
-    else if(onWall){s.dir=-s.wall;s.wall=0;s.vy=-PH.kick;s.buf=0;s.rise=true;s.air=1;s.glide=false;say('kick')}
-    else if(s.air>0&&press){s.air--;s.vy=-PH.air;s.buf=0;s.rise=true;s.glide=false;say('air')}}
+    if(s.ground||s.coy>0){s.free=PH.short;s.vy=-PH.jump;s.ground=false;s.coy=0;s.buf=0;s.rise=true;s.glide=false;say('jump')}
+    else if(onWall){s.dir=-s.wall;s.wall=0;s.free=PH.short;s.vy=-PH.kick;s.buf=0;s.rise=true;s.air=1;s.glide=false;say('kick')}
+    else if(s.air>0&&press){s.air--;s.free=PH.short*.8;s.vy=-PH.air;s.buf=0;s.rise=true;s.glide=false;say('air')}}
   /* sideways */
   s.vx=s.dir*PH.run;const x0=s.x,y0=s.y;s.x+=s.vx*D;let hitWall=0;
   if(s.x<HW){s.x=HW;hitWall=-1}else if(s.x>WID-HW){s.x=WID-HW;hitWall=1}
@@ -5471,14 +5471,14 @@ function step(c,s,press,hold,ev){
       let land=null;for(const f of c.fl)if(y0<=f.y+.01&&s.y>=f.y&&!(s.x-HW*.5>f.a&&s.x+HW*.5<f.b))land={y:f.y,p:-1};
       c.planks.forEach((p,i)=>{if(!(s.crumb[i]>.4)&&y0<=p.y+.01&&s.y>=p.y&&Math.abs(s.x-p.x)<p.w/2+5&&(!land||p.y<land.y))land={y:p.y,p:i}});
       c.bells.forEach((b,i)=>{if(Math.abs(s.x-b.x)<25&&y0<=b.y-24&&s.y>=b.y-24&&!(land&&land.y<b.y-24)){s.y=b.y-24;s.vy=-PH.bell;s.rise=true;s.free=.3;s.air=1;s.bell[i]=s.t;land=null;s.glide=false;s.chain=0;say('bell',{i})}});
-      if(land&&s.vy>=0){const v=s.vy;s.y=land.y;s.vy=0;s.ground=true;s.air=1;s.glide=false;s.chain=0;if(s.wall){s.dir=-s.wall;s.wall=0}say('land',{v,p:land.p});if(s.buf>0){s.vy=-PH.jump;s.ground=false;s.buf=0;s.rise=hold;say('jump')}}}}
+      if(land&&s.vy>=0){const v=s.vy;s.y=land.y;s.vy=0;s.ground=true;s.air=1;s.glide=false;s.chain=0;if(s.wall){s.dir=-s.wall;s.wall=0}say('land',{v,p:land.p});if(s.buf>0){s.free=PH.short;s.vy=-PH.jump;s.ground=false;s.buf=0;s.rise=hold;say('jump')}}}}
   c.planks.forEach((p,i)=>{if(s.crumb[i]){const b=s.crumb[i];s.crumb[i]+=D;if(b<=.4&&s.crumb[i]>.4){say('crumble',{i});if(s.ground&&s.y===p.y){s.ground=false;s.coy=PH.coyote}}if(s.crumb[i]>2.6)s.crumb[i]=0}});
   /* which room is this? A hand is left behind at every hole one goes through */
   let room=-1;for(let k=0;k<c.fl.length-1;k++)if(s.y>c.fl[k].y+FLOOR)room=k;
   if(s.phase==='down'){if(room>s.room){for(let k=s.room+1;k<=room;k++){s.echo[k]=s.x>(c.fl[k].a+c.fl[k].b)/2?1:-1;say('through',{f:k})}s.room=room}}
   else{if(s.room>=0&&s.y<c.fl[s.room].y)s.room--;else if(s.y>c.fl[s.room+1].y+FLOOR+4)s.room++;
     const f=s.room>=0?c.fl[s.room]:null;
-    if(f&&!s.cool&&s.x>f.a-6&&s.x<f.b+6&&s.y-TALL<f.y+FLOOR+PH.reach-14&&s.y>f.y+18&&s.y-TALL>f.y-30){s.hang=PH.hang;s.at=s.room;s.tap=false;s.vy=0;s.wall=0;s.glide=false;say('catch',{f:s.room})}
+    if(f&&!s.cool&&s.x>f.a-6&&s.x<f.b+6&&s.y-TALL<f.y+FLOOR+PH.reach-14&&s.y>f.y+18&&s.y-TALL>f.y-30){s.hang=PH.hang;s.grip=0;s.at=s.room;s.tap=s.quick=s.t-s.lastPress<PH.early;s.vy=0;s.wall=0;s.glide=false;say('catch',{f:s.room})}
     // out of the first hole: that is the sky
     if(s.room<0&&s.y<-40&&!s.over){s.over=true;say('out');return}}
   /* pearls, stones, bats, the water, the prize */
@@ -5726,7 +5726,7 @@ function hero(up){
   g.strokeStyle=INK;g.lineCap='round';g.lineJoin='round';for(const two of[1,0]){const p=two?scarf.slice(0,-1).map((q,i)=>({x:q.x+s.dir*i*1.300,y:Math.min(q.y+2+i*2.300+Math.sin(now*8-i*.9+2)*(still?0:1.500),Math.max(q.y,-2+py))})):scarf;for(const[w,c0]of[[two?5.800:6.500,INK],[two?3.500:4.200,REAL.scarf]]){g.strokeStyle=c0;g.lineWidth=w;g.beginPath();g.moveTo(px-s.dir*2,py-25);for(let i=0;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);g.stroke();if(two&&w<4){g.strokeStyle='#1a0a1048';g.stroke()}}}
   if(q)return;g.save();g.translate(px,py);let o={},rot=0,flip=s.dir;
   const v=s.vy;
-  if(s.hang>0||s.sweep){o={a:[-7,3],b:[1,5],arm:[7,-62]};rot=Math.sin((PH.hang-s.hang)*16)*.2}
+  if(s.hang>0||s.sweep){o={a:[-7,3],b:[1,5],arm:[7,-62]};rot=Math.sin(s.grip*16)*.2}
   else if(s.ground&&s.wait<=0&&!(fin&&fin.done)){const a=runp*6.28,r=k=>[Math.cos(a+k)*9.5,-Math.max(0,Math.sin(a+k))*8];const A0=r(0),B0=r(Math.PI);o={a:A0,b:B0,arm:[13+Math.cos(a)*5,-24+Math.sin(a)*3]};rot=.12;if(!still)g.translate(0,-Math.abs(Math.sin(a))*2)}
   else if(s.ground)o={arm:s.phase==='turn'||fin?[11,-52]:[16,-24]};
   else if(s.wall){flip=s.wall;o={a:[8,-4],b:[10,-15],arm:[13,-34]};rot=-.1}
@@ -5779,8 +5779,8 @@ function card(){
   const ok=f=>()=>{if(performance.now()-e.born>350)f()};e.born=performance.now();
   go.onclick=ok(()=>start(no+1));e.querySelector('.again').onclick=ok(()=>start(no,seedOf));wire(e);
   if(onEnd)e.querySelector('.off').onclick=()=>{const r={cave:no,rooms:c.n,pearls:s.n,of:c.pearls.length,time:t,seals:known?rec.seals[no].length:0};destroy();onEnd(r)}}
-function how(){if(page)return;const T=[['Tap: jump','Once more in the air, or off a wall.'],['Hold: glide','The hat carries you.'],['Down, then up','Fetch the light. On the way out a hand waits at every hole. Tap when it holds you.']];
-  const e=sheet('lp-help-card','How to play',`<div class="lp-card lp-how"><h2>How to play</h2><ol>${T.map(([a,b])=>`<li><canvas width="264" height="176" aria-hidden="true"></canvas><div><b>${a}</b>${b}</div></li>`).join('')}</ol><div class="lp-row"><button type="button" class="go">Go on</button><button type="button" class="again">Start again</button></div>${caves()}</div>`,()=>shut());
+function how(back){if(page)return;const T=[['Tap: jump','Once more in the air, or off a wall.'],['Hold: glide','The hat carries you.'],['Down, then up','Fetch the light. On the way out a hand waits at every hole. Tap when it holds you.']];
+  const e=sheet('lp-help-card',back?'Paused':'How to play',`<div class="lp-card lp-how"><h2>${back?'Welcome back':'How to play'}</h2><ol>${T.map(([a,b])=>`<li><canvas width="264" height="176" aria-hidden="true"></canvas><div><b>${a}</b>${b}</div></li>`).join('')}</ol><div class="lp-row"><button type="button" class="go">Go on</button><button type="button" class="again">Start again</button></div>${caves()}</div>`,()=>shut());
   const shut=()=>{e.remove();page=null;last=0};e.querySelector('.go').onclick=shut;e.querySelector('.again').onclick=()=>start(no,seedOf);wire(e);e.querySelector('.go').focus({preventScroll:true});
   e.querySelectorAll('canvas').forEach((q,k)=>{const h=q.getContext('2d');h.scale(2,2);h.fillStyle='#2c6a68';h.fillRect(0,0,132,88);h.fillStyle='#a3b094';h.strokeStyle=INK;h.lineWidth=2;
     const fig=(x,y,o,f=1)=>{h.save();h.translate(x,y);h.scale(.62*f,.62);man(h,o);h.restore()},dash=(...p)=>{h.strokeStyle='#ffe6a3';h.lineWidth=3;h.lineCap='round';h.setLineDash([1,7]);h.beginPath();h.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=4)h.quadraticCurveTo(p[i],p[i+1],p[i+2],p[i+3]);h.stroke();h.setLineDash([]);h.strokeStyle=INK;h.lineWidth=2};
@@ -5790,12 +5790,12 @@ function how(){if(page)return;const T=[['Tap: jump','Once more in the air, or of
 Q('.lp-help').onclick=e=>{how();e.currentTarget.blur()};
 
 /* ---- hands ---- */
-let finger=null;const down=()=>{if(page)return;press=true;hold=true;if(teach){if(teach.k==='hold'&&(rec.tries=(rec.tries||0)+1)<3)held=s.t;else rec.taught[teach.k]=1;keep();teach=null;stop=0;if(LESSON)acc=DT}},upp=()=>{hold=false;if(held!=null&&s.t-held>.2){rec.taught.hold=1;keep()}held=null};
-const onDown=e=>{if(e.button)return;e.preventDefault();finger=e.pointerId;try{cv.setPointerCapture(finger)}catch{}down()},onUp=e=>{if(e.pointerId===finger){finger=null;upp()}};
+let finger=null;const down=()=>{if(page)return;press=true;hold=true;if(teach){if(teach.k==='hold')press=false;if(teach.k==='hold'&&(rec.tries=(rec.tries||0)+1)<3)held=s.t;else rec.taught[teach.k]=1;keep();teach=null;stop=0;if(LESSON)acc=DT}},upp=()=>{hold=false;if(held!=null&&s.t-held>.2){rec.taught.hold=1;keep()}held=null};
+const onDown=e=>{if(e.button||!e.isPrimary)return;e.preventDefault();finger=e.pointerId;try{cv.setPointerCapture(finger)}catch{}down()},onUp=e=>{if(e.pointerId===finger){finger=null;upp()}};
 cv.addEventListener('pointerdown',onDown);for(const k of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,onUp);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});cv.addEventListener('dblclick',e=>e.preventDefault());
 const KEYS=[' ','ArrowUp','w','W','Enter'];
 const onKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(page){if(e.key==='Escape'&&!fin)page.querySelector('.go').click();return}if(e.key==='r'||e.key==='R'){if(!e.repeat&&!fin)start(no,seedOf);return}if(KEYS.includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)down()}},offKey=e=>{if(KEYS.includes(e.key))upp()};
-const onHide=()=>{cancelAnimationFrame(raf);last=0;upp();if(document.hidden)ac?.suspend?.();else raf=requestAnimationFrame(frame)};
+const onHide=()=>{cancelAnimationFrame(raf);last=0;upp();if(document.hidden){ac?.suspend?.();if(!page&&!fin&&s.t>.5)how(true)}else raf=requestAnimationFrame(frame)};
 const sb=Q('.lp-snd'),showSound=()=>{sb.classList.toggle('mute',!rec.sound);sb.setAttribute('aria-label',rec.sound?'Turn the sound off':'Turn the sound on')};
 sb.onclick=()=>{rec.sound=!rec.sound;keep();showSound();pluck(NOTE(3));sb.blur()};showSound();
 document.addEventListener('keydown',onKey);document.addEventListener('keyup',offKey);document.addEventListener('visibilitychange',onHide);addEventListener('blur',upp);
