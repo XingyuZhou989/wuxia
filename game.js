@@ -5375,6 +5375,8 @@ return{SHEET,LOW,COUNT,GONE,SUM,TICK,like,HOLD,HOLD0,ACROSS,CREW,WANT,ROW,FLY,LA
    sound   optional, true or false: how loud the big game is just now
    game.destroy()  takes the game away at any time: no element, listener, timer or sound is left behind
 
+   more    optional, only for the page of its own (leap-alone.js): a function that gets the inside of the game and adds a title page, today's cave, a second language
+
    Leap.rules holds the caves and the physics, without any picture. */
 const Leap=(()=>{
 /* ---- the rules and the physics, without any picture. Time goes in steps of 1/120 second, so the simulated player and the game do exactly the same ---- */
@@ -5546,7 +5548,9 @@ const CSS=`
 @media(max-width:350px){.lp-card{padding:12px 14px 12px 24px;gap:9px;font-size:16px}.lp-how li{grid-template-columns:99px minmax(0,1fr);gap:10px}.lp-how canvas{width:99px;height:66px}.lp-purse{font-size:17px;padding:0 9px 0 7px}.lp-purse time{min-width:50px;padding-left:7px;margin-left:4px}.lp .lp-right button.lp-help{padding:0 9px;font-size:15px}.lp-seals b{width:52px;height:52px;font-size:37px}}
 @media(prefers-reduced-motion:reduce){.lp-card,.lp-page{transition:none}.lp-seals .on b,.lp-purse.hit i{animation:none}}`;
 
-function mount(host,{onEnd,cave,sound}={}){
+function mount(host,{onEnd,cave,sound,more}={}){
+// every word on the screen goes through here, so that the page of its own can say it in Chinese. %1, %2 ... are filled in
+let X=null,idle=false;const _=(t,...a)=>(X?.t(t)??t).replace(/%(\d)/g,(m,k)=>a[k-1]).replace(/(\d) (?=s\b|秒)/g,'$1\u00a0');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch{}};
 const rec={open:1,seals:{},time:{},trail:{},taught:{},...read(KEY)};rec.sound=sound??rec.sound??read('blank-manual.v1').sound!==false;
@@ -5570,9 +5574,10 @@ function measure(){W=root.clientWidth||375;H=root.clientHeight||600;dpr=Math.min
   sc=Math.min(W/(WID+22),H/cl(455,H/1.3,600));ox=(W-WID*sc)/2;vh=H/sc}
 
 /* ---- one cave ---- */
-let c,s,A,cam=0,camV=0,now=0,acc=0,last=0,raf=0,freeze=0,shake=0,press=false,hold=false,px=0,py=0,bits=[],rings=[],words=[],scarf=[],stop=0,sq=0,runp=0,teach=null,page=null,fin=null,lamp=[],shownN=-1,shownT='',beat=0,quake=0,prev=null,no=1,seedOf=null,fallen=[],hurtT=0,trail=null,path=[],held=null,spin=-9;
-function start(k=no,seed=null){no=k;rec.last=k;keep();trail=rec.trail[k]||null;path=[];held=null;seedOf=seed??(k>ROOMS.length?k*7919+3:null);c=dig(k,seedOf??undefined);s=begin(c);A=art(c);bits=[];rings=[];words=[];fin=null;teach=null;page?.remove();page=null;lamp=c.fl.map(()=>0);freeze=0;shake=0;stop=0;sq=0;acc=0;press=false;hold=false;streak=0;quake=0;fallen=c.fl.map(()=>0);
-  px=s.x;py=s.y;prev={x:s.x,y:s.y};cam=-vh*.6;camV=0;scarf=Array.from({length:7},(_,i)=>({x:s.x-6-i*6,y:s.y-26}));shownN=-1;words.push({t:c.n+' rooms down',x:180,y:-150,big:1,life:1.9,age:0});cv.focus?.()}
+let c,s,A,cam=0,camV=0,now=0,acc=0,last=0,raf=0,freeze=0,shake=0,press=false,hold=false,px=0,py=0,bits=[],rings=[],words=[],scarf=[],stop=0,sq=0,runp=0,teach=null,page=null,fin=null,lamp=[],shownN=-1,shownT='',beat=0,quake=0,prev=null,no=1,seedOf=null,fallen=[],hurtT=0,trail=null,path=[],held=null,spin=-9,id=1;
+// id: under which name the best run is kept. The number of the cave, or a day
+function start(k=no,seed=null,name=k){const from=idle;idle=false;no=k;id=name;if(id===k)rec.last=k;keep();trail=X?.trail(id)||rec.trail[id]||null;path=[];held=null;seedOf=seed??(k>ROOMS.length?k*7919+3:null);c=dig(k,seedOf??undefined);s=begin(c);A=art(c);bits=[];rings=[];words=[];fin=null;teach=null;page?.remove();page=null;lamp=c.fl.map(()=>0);freeze=0;shake=0;stop=0;sq=0;acc=0;press=false;hold=false;streak=0;quake=0;fallen=c.fl.map(()=>0);
+  px=s.x;py=s.y;prev={x:s.x,y:s.y};if(!from)cam=-vh*.6;camV=0;scarf=Array.from({length:7},(_,i)=>({x:s.x-6-i*6,y:s.y-26}));shownN=-1;words.push({t:_('%1 rooms down',c.n),x:180,y:-150,big:1,life:1.9,age:0});cv.focus?.()}
 
 /* everything that never moves, as paths in world units */
 function art(c){
@@ -5596,6 +5601,7 @@ function art(c){
 const SAFE=.05;
 function frame(ts){raf=requestAnimationFrame(frame);const dt=Math.min(SAFE,last?(ts-last)/1000:1/60);last=ts;tick(dt)}
 function tick(dt){now+=dt;
+  if(idle){X.tick(dt);world(dt);draw(dt);return}
   if(page&&!fin){draw(1);return}
   lessons();
   if(teach){teach.age+=dt;draw(1);return}
@@ -5607,12 +5613,12 @@ function tick(dt){now+=dt;
 /* the first time each move is needed, the world waits until the finger has done it */
 const LESSON={tap:['Tap to jump',()=>s.phase==='down'&&s.room<0&&s.ground&&s.x>86&&s.x<128],hold:['Hold to glide',()=>s.phase==='down'&&s.room>=0&&!s.ground&&!s.wall&&s.vy>230&&c.fl[s.room+1].y-s.y>90&&!hold],
   two:['Tap again in the air',()=>s.phase==='up'&&!s.ground&&!s.wall&&s.air>0&&s.vy>-60&&s.vy<120&&s.y>c.fl[s.room].y+80&&!s.wet],wall:['Tap to kick off the wall',()=>s.phase==='up'&&s.wall&&!s.ground&&s.vy>-40&&s.y>c.fl[s.room].y+70],lift:['Tap when a hand holds you',()=>s.hang>0&&s.hang<PH.hang*.45&&!s.tap&&s.phase==='up']};
-function lessons(){if(teach||page||fin||cave&&0)return false;for(const k in LESSON)if(!rec.taught[k]&&LESSON[k][1]()){if(press){rec.taught[k]=1;keep();return false}teach={k,age:0,text:LESSON[k][0]};live.textContent=LESSON[k][0];return true}return false}
+function lessons(){if(teach||page||fin||cave&&0)return false;for(const k in LESSON)if(!rec.taught[k]&&LESSON[k][1]()){if(press){rec.taught[k]=1;keep();return false}teach={k,age:0,text:_(LESSON[k][0])};live.textContent=teach.text;return true}return false}
 
 /* what happened, for eyes and ears */
 const puff=(x,y,n,c='#d9e4d2',v=60)=>{if(still)n=Math.min(n,3);for(let k=0;k<n;k++){const a=Math.random()*6.28;bits.push({x:x+Math.cos(a)*6,y,vx:Math.cos(a)*v*(.4+Math.random()),vy:-Math.abs(Math.sin(a))*v*(.3+Math.random()*.7),g:90,r:2+Math.random()*3.5,life:.35+Math.random()*.3,age:0,c})}};
 const ring=(x,y,c,r=46,life=.35)=>rings.push({x,y,c,r,life,age:0}),word=(t,x,y,o={})=>words.push({t,x,y,age:0,life:1,...o}),jolt=v=>{if(!still)shake=Math.max(shake,v)};
-function on(e){const k=e.k;
+function on(e){const k=e.k;X?.on(k,e);
   if(k==='jump'){sq=-.3;puff(e.x,e.y,5);pluck(NOTE(0),0,.16,.07)}
   else if(k==='air'){sq=-.34;spin=now;ring(e.x,e.y+2,'#cdeee6',26,.3);puff(e.x,e.y,4,'#bff0e6',40);pluck(NOTE(3),0,.2,.07)}
   else if(k==='kick'){sq=-.3;puff(e.x+(s.dir>0?-HW:HW),e.y-14,7);pluck(NOTE(2),0,.18,.08);drum(.08,150)}
@@ -5620,14 +5626,14 @@ function on(e){const k=e.k;
   else if(k==='glide')pluck(NOTE(6),0,.35,.02,'sine')
   else if(k==='pearl'){streak=now-streakAt<1.6?streak+1:0;streakAt=now;const q=c.pearls[e.i];pluck(NOTE(5+Math.min(streak,12)),0,.35,.07);pluck(NOTE(5+Math.min(streak,12))*2,.02,.25,.025);ring(q.x,q.y,'#ffe6a3',24,.3);purse.classList.remove('hit');void purse.offsetWidth;purse.classList.add('hit')}
   else if(k==='lose'){const q=c.pearls[e.i];bits.push({x:s.x,y:s.y-20,tx:q.x,ty:q.y,fly:1,life:.7,age:0})}
-  else if(k==='through'){lamp[e.f]=now;pluck(NOTE(9-(e.f%10)),0,.6,.09);if(s.vy>500&&e.f>0){word(['whoosh','deeper!','and down!'][e.f%3],s.x,s.y+30,{c:'#bff0e6',life:.7})}}
+  else if(k==='through'){lamp[e.f]=now;pluck(NOTE(9-(e.f%10)),0,.6,.09);if(s.vy>500&&e.f>0){word(_(['whoosh','deeper!','and down!'][e.f%3]),s.x,s.y+30,{c:'#bff0e6',life:.7})}}
   else if(k==='bell'){sq=-.4;const b=c.bells[e.i];ring(b.x,b.y-14,'#ffd36b',70,.5);pluck(587.3,0,1.1,.12);pluck(880,.01,.9,.05);pluck(1477,.01,.5,.02);jolt(2)}
   else if(k==='stomp'){sq=-.35;ring(e.x,e.y,'#fbeecb',34);pluck(330,0,.2,.1,'square',160);stop=.04}
   else if(k==='ouch'){hurtT=now;jolt(7);stop=.07;pluck(196,0,.3,.14,'sawtooth',90);puff(e.x,e.y-10,8,'#f6b9ae',110);streak=0}
-  else if(k==='prize'){stop=.12;jolt(5);[0,2,4,5,7,9].forEach((n,q)=>pluck(NOTE(n),q*.07,.9,.09));ring(180,c.deep-34,'#ffe6a3',150,.8);word('Out, before the water!',180,c.deep-88,{big:1,life:1.8,c:'#ffe6a3'});live.textContent='The water is rising. Up and out!';quake=1}
+  else if(k==='prize'){stop=.12;jolt(5);[0,2,4,5,7,9].forEach((n,q)=>pluck(NOTE(n),q*.07,.9,.09));ring(180,c.deep-34,'#ffe6a3',150,.8);word(_('Out, before the water!'),180,c.deep-88,{big:1,life:1.8,c:'#ffe6a3'});live.textContent=_('The water is rising. Up and out!');quake=1}
   else if(k==='go'){jolt(8);drum(.3,60);puff(180,c.deep,22,'#9fb7ad',150)}
   else if(k==='catch'){ring(s.x,s.y-30,'#bff0e6',40,.35);pluck(NOTE(c.n-e.f),0,.3,.09)}
-  else if(k==='lift'){sq=-.45;const n=c.n-e.f;pluck(NOTE(n)*(e.strong?1:1),0,.7,.12);if(e.strong){spin=now;pluck(NOTE(n+2),.05,.7,.09);pluck(NOTE(n+4),.1,.7,.07);jolt(4);stop=.03;puff(s.x,s.y,10,'#bff0e6',120);ring(s.x,s.y,'#eafffa',64,.4)}if(s.chain>1)word(s.chain+' in a row',s.x,s.y-64,{c:'#ffe6a3',life:.8,big:s.chain>2});fallen[e.f]=now;quake=1}
+  else if(k==='lift'){sq=-.45;const n=c.n-e.f;pluck(NOTE(n)*(e.strong?1:1),0,.7,.12);if(e.strong){spin=now;pluck(NOTE(n+2),.05,.7,.09);pluck(NOTE(n+4),.1,.7,.07);jolt(4);stop=.03;puff(s.x,s.y,10,'#bff0e6',120);ring(s.x,s.y,'#eafffa',64,.4)}if(s.chain>1)word(_('%1 in a row',s.chain),s.x,s.y-64,{c:'#ffe6a3',life:.8,big:s.chain>2});fallen[e.f]=now;quake=1}
   else if(k==='splash'||k==='sweep'){jolt(6);splash(s.x,s.water);pluck(400,0,.5,.1,'sine',110);streak=0;for(let q=0;q<6;q++)pluck(300+Math.random()*500,Math.random()*.2,.12,.03,'sine')}
   else if(k==='crumble'){const p=c.planks[e.i];for(let q=0;q<7;q++)bits.push({x:p.x-p.w/2+q*p.w/6,y:p.y+4,vx:-30+Math.random()*60,vy:-20,g:900,r:5,wood:1,a:Math.random()*3,va:-6+Math.random()*12,life:.9,age:0});drum(.1,120)}
   else if(k==='bump'){puff(e.x,e.y-TALL,4);drum(.05,170)}
@@ -5638,7 +5644,7 @@ const splash=(x,y)=>{for(let k=0;k<(still?5:22);k++)bits.push({x:x-14+Math.rando
 function world(dt){
   sq*=Math.exp(-9*dt);runp+=s.ground?Math.abs(PH.run)*dt*.062:0;shake=Math.max(0,shake-dt*22);
   // the camera looks where the way goes
-  const up=s.phase!=='down',at=fin?-vh*.62:up?py-vh*.6+cl(-60,s.vy*.09,40):py-vh*.42+cl(-30,s.vy*.14,95),lim=Math.min(at,c.deep+66-vh);cam+=(Math.max(lim,-vh*.62)-cam)*(1-Math.exp(-(fin?4:6.5)*dt));
+  const up=s.phase!=='down',at=idle?-vh*X.eye():fin?-vh*.62:up?py-vh*.6+cl(-60,s.vy*.09,40):py-vh*.42+cl(-30,s.vy*.14,95),lim=Math.min(at,c.deep+66-vh);cam+=(Math.max(lim,-vh*.62)-cam)*(1-Math.exp(-(fin?4:6.5)*dt));
   // the scarf: a string of seven points that would like to stay where they were
   const dir=s.dir,hx=px-dir*4,hy=py-25;let ax=hx,ay=hy;scarf.forEach((q,i)=>{q.x+=(-dir*26*(s.ground?1:.4)-0)*dt;q.y+=(s.ground?-6:20)*dt+Math.sin(now*9-i*.9)*(still?0:16)*dt;const dx=q.x-ax,dy=q.y-ay,d=Math.hypot(dx,dy)||1,m=i?4.6:1;if(d>m){q.x=ax+dx/d*m;q.y=ay+dy/d*m}ax=q.x;ay=q.y});
   for(const b of bits){b.age+=dt;if(!b.fly){b.vy+=(b.g||0)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.wood)b.a+=b.va*dt}}bits=bits.filter(b=>b.age<b.life);for(const l of[rings,words])l.forEach(o=>o.age+=dt);rings=rings.filter(o=>o.age<o.life);words=words.filter(o=>o.age<o.life);
@@ -5689,11 +5695,12 @@ function draw(dt){
   for(const q of rings){const p=q.age/q.life;g.globalAlpha=1-p;g.strokeStyle=q.c;g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(q.x,q.y,q.r*(1-(1-p)**3),0,7);g.stroke()}g.globalAlpha=1;
   // it is dark down there, except around the hero
   if(!fin&&py>40){const a=cl(0,(py-40)/600,1)*.5,q=g.createRadialGradient(px,py-20,90,px,py-20,Math.max(330,vh*.62)),w=up?'40,18,4':'3,16,28';q.addColorStop(0,`rgba(${w},0)`);q.addColorStop(1,`rgba(${w},${a.toFixed(3)})`);g.fillStyle=q;g.fillRect(l,Math.max(cam-10,0),rr-l,vh+20)}
-  if(!teach)for(const q of words){const p=q.age/q.life;g.globalAlpha=p>.7?(1-p)/.3:1;say(q.t,cl(70,q.x,WID-70),q.y-(q.big&&q.life>1.7?0:26*(1-(1-p)**2)),q.big?27:19,q.c||'#fbeecb')}g.globalAlpha=1;
-  ladder();if(teach)point()}
+  if(!teach)for(const q of words){const p=q.age/q.life;g.globalAlpha=p>.7?(1-p)/.3:1;say(q.t,cl(70,q.x,WID-70),q.y-(q.big&&q.life>1.7?0:(q.up??26)*(1-(1-p)**2)),q.f||(q.big?27:19),q.c||'#fbeecb')}g.globalAlpha=1;
+  if(!idle)ladder();if(teach)point()}
 
-function sky(){const y=-cam*sc;g.fillStyle=grad(0,Math.min(0,y-560),0,Math.max(60,y),[0,'#d99a48'],[.55,'#f0c878'],[1,'#fbe9bb']);g.fillRect(0,0,W,H);
-  const e=fin?cl(0,fin.t/2,1):0;g.fillStyle='#e2582f';g.beginPath();g.arc(W*.5-sc*110,y-sc*(170+e*70),sc*24,0,7);g.fill();
+// on the title page the sun is only just up. It rises when somebody goes in
+let sun=170;function sky(){const y=-cam*sc;g.fillStyle=grad(0,Math.min(0,y-560),0,Math.max(60,y),[0,'#d99a48'],[.55,'#f0c878'],[1,'#fbe9bb']);g.fillRect(0,0,W,H);
+  const e=fin?cl(0,fin.t/2,1):0;sun+=((idle?104:170)-sun)*(idle&&sun>169?1:.03);g.fillStyle='#e2582f';g.beginPath();g.arc(W*.5-sc*110,y-sc*(sun+e*70),sc*24,0,7);g.fill();
   for(const[a,w,h,col] of[[.1,.5,150,'#7fae9c'],[.52,.56,190,'#5f9a90'],[.93,.5,140,'#7fae9c'],[.3,.4,105,'#2f8079'],[.78,.42,118,'#2f8079']]){const X=W*a,B=y+2,ww=Math.max(W*w,sc*220),hh=h*sc*.9;g.fillStyle=col;g.beginPath();g.moveTo(X-ww/2,B);g.bezierCurveTo(X-ww*.36,B-hh*.12,X-ww*.31,B-hh*.55,X-ww*.17,B-hh*.7);g.quadraticCurveTo(X-ww*.05,B-hh,X+ww*.02,B-hh);g.quadraticCurveTo(X+ww*.12,B-hh*.8,X+ww*.18,B-hh*.62);g.quadraticCurveTo(X+ww*.36,B-hh*.16,X+ww/2,B);g.fill()}}
 function pineAt(x,y,k){g.save();g.translate(x,y);g.scale(k,k);g.lineCap='round';g.strokeStyle='#4d2c1c';g.lineWidth=6;g.stroke(SHAPE.pine);g.lineWidth=3;g.stroke(SHAPE.twig);for(const[a,b,r]of[[-22,-44,19],[24,-56,20],[3,-70,24]]){g.fillStyle='#17695a';g.beginPath();g.ellipse(a,b,r,r*.42,0,0,7);g.fill();g.fillStyle='#3cab91';g.beginPath();g.ellipse(a-3,b-3,r*.75,r*.25,0,0,7);g.fill()}g.restore()}
 // the gate over the way down
@@ -5739,7 +5746,7 @@ function hero(up){
   if(s.phase!=='down')pearl(px-s.dir*9,py-17,5.500)}
 // the fastest time so far runs along: an echo of oneself
 const spot=t=>{const i=Math.min(trail.length/2-1,Math.floor(t*10)),j=Math.min(trail.length/2-1,i+1),p=cl(0,t*10-i,1);return[mix(trail[i*2],trail[j*2],p),mix(trail[i*2+1],trail[j*2+1],p),Math.sign(trail[j*2]-trail[i*2])||1,trail[j*2+1]-trail[i*2+1]]};
-function best(up){if(!trail||fin||s.t*10>trail.length/2)return;const[x,y,d,v]=spot(s.t);if(!seen(y-60,y))return;g.save();g.globalAlpha=.42;g.translate(x,y);g.scale(d*.84,.84);const a=now*11;man(g,{...(Math.abs(v)<1?{a:[Math.cos(a)*9,-Math.max(0,Math.sin(a))*7],b:[-Math.cos(a)*9,-Math.max(0,-Math.sin(a))*7]}:{a:[-9,-3],b:[7,-6],arm:[15,-41]}),c:AMBER});g.restore();if(s.room>=0&&s.room<2&&s.phase==='down'){say('your best run',cl(70,x,290),y-62,16,'#ffe6a3',4);g.globalAlpha=1}}
+function best(up){if(!trail||fin||s.t*10>trail.length/2)return;const[x,y,d,v]=spot(s.t);if(!seen(y-60,y))return;g.save();g.globalAlpha=.42;g.translate(x,y);g.scale(d*.84,.84);const a=now*11;man(g,{...(Math.abs(v)<1?{a:[Math.cos(a)*9,-Math.max(0,Math.sin(a))*7],b:[-Math.cos(a)*9,-Math.max(0,-Math.sin(a))*7]}:{a:[-9,-3],b:[7,-6],arm:[15,-41]}),c:AMBER});g.restore();if(s.room>=0&&s.room<2&&s.phase==='down'){say(X?.runner(id)||_('your best run'),cl(70,x,290),y-62,16,'#ffe6a3',4);g.globalAlpha=1}}
 function river(l,rr,dp){const y=s.water;if(y>cam+vh+30)return;const wv=(x,k)=>y+(still?0:Math.sin(x*.035+now*3+k)*4+Math.sin(x*.012-now*2)*4);
   g.beginPath();g.moveTo(-4,cam+vh+20);for(let x=-4;x<=WID+4;x+=8)g.lineTo(x,wv(x,0));g.lineTo(WID+4,cam+vh+20);g.closePath();g.fillStyle=grad(0,y,0,y+260,[0,'rgba(63,160,184,.82)'],[.3,'rgba(28,106,148,.88)'],[1,'rgba(9,38,62,.96)']);g.fill();
   g.strokeStyle='#eafffa';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let x=-2;x<=WID+2;x+=7)x===-2?g.moveTo(x,wv(x,0)):g.lineTo(x,wv(x,0));g.stroke();g.strokeStyle='#9fe0ea';g.lineWidth=2;g.globalAlpha=.7;g.beginPath();for(let k=0;k<7;k++){const x=((k*67+now*22)%(WID))-6,h=wv(x,1)+14+(k%3)*13;g.moveTo(x,h);g.quadraticCurveTo(x+9,h-5,x+18,h)}g.stroke();g.globalAlpha=1}
@@ -5759,7 +5766,7 @@ function point(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#071c3370';g.fillR
   const cy=cl(110,Y+(Y>H*.6?-150*z:105*z),H-96*z),cx=cl(120*z,W/2,W-120*z),b=k==='hold'?Math.min(1,(t*.8)%1.6)<.15?0:1:Math.sin(t*7)>0?1:0;g.save();g.translate(cx,cy);g.scale(z*1.15,z*1.15);g.strokeStyle='#ffe6a3';g.lineWidth=3.500;g.globalAlpha=b;g.beginPath();g.arc(-2,-26,17,0,7);g.stroke();if(k==='hold'){g.beginPath();g.arc(-2,-26,25,-1.57,-1.57+Math.min(1,(t%1.6)/1.3)*6.28);g.stroke()}g.globalAlpha=1;g.translate(0,b?0:7);g.fillStyle=PAPER;g.strokeStyle=INK;g.lineWidth=2.400;g.lineJoin='round';g.fill(SHAPE.finger);g.stroke(SHAPE.finger);g.restore();
   const f=Math.min(26,W/15);say(teach.text,W/2,cy+62*z,f,'#fff3cf',6);
   // what it is all about, before the first jump
-  if(k==='tap'){const low=H<460&&ox>200,q=low?Math.min(f*.8,ox/12):f,x=low?ox/2:W/2,y=low?H*.64:Math.max(topIn+(W<600?86:48),Math.min(H*.17,(-150-cam)*sc-f*1.3-14));say(`The light is ${c.n} rooms down.`,x,y,q,'#ffe6a3',6);say('Fetch it, and come back out.',x,y+q*1.3,q*.85,'#fff3cf',5)}}
+  if(k==='tap'){const low=H<460&&ox>200,q=low?Math.min(f*.8,ox/12):f,x=low?ox/2:W/2,y=low?H*.64:Math.max(topIn+(W<600?86:48),Math.min(H*.17,(-150-cam)*sc-f*1.3-14));say(_('The light is %1 rooms down.',c.n),x,y,q,'#ffe6a3',6);say(_('Fetch it, and come back out.'),x,y+q*1.3,q*.85,'#fff3cf',5)}}
 
 /* ---- pages ---- */
 function sheet(cls,label,html,shut){const e=document.createElement('div');e.className='lp-page '+cls;e.setAttribute('role','dialog');e.setAttribute('aria-label',label);e.innerHTML=html;root.append(e);page=e;press=hold=false;requestAnimationFrame(()=>e.classList.add('in'));e.addEventListener('pointerdown',x=>x.stopPropagation());if(shut)e.addEventListener('click',x=>{if(x.target===e)shut()});return e}
@@ -5768,20 +5775,21 @@ const SEALS=[['满','every pearl',(r)=>r.n===c.pearls.length],['干','never wet'
 const caves=()=>rec.open>1?`<div class="lp-caves"><span>Cave</span>${Array.from({length:Math.min(rec.open,ROOMS.length)},(_,k)=>`<button type="button" data-cave="${k+1}" class="${k+1===no?'now':''}" aria-label="Cave ${k+1}, ${(rec.seals[k+1]||'').length} of 3 seals">${k+1}<i>${'●'.repeat((rec.seals[k+1]||'').length)}</i></button>`).join('')}</div>`:'';
 const wire=e=>e.querySelectorAll('[data-cave]').forEach(b=>b.onclick=()=>start(+b.dataset.cave));
 function card(){
-  const known=no<=ROOMS.length,par=c.n*6+6,won=SEALS.map(q=>q[2](s)),old=rec.seals[no]||'',fresh=won.map((w,k)=>w&&!old.includes(k)),t=Math.round(s.t*10)/10,was=rec.time[no],best=was==null||t<was;
-  if(known){rec.seals[no]=[0,1,2].filter(k=>won[k]||old.includes(k)).join('');if(best){rec.time[no]=t;rec.trail[no]=path}rec.open=Math.max(rec.open,no+1);keep()}
-  const all=known&&rec.seals[no].length===3,fmt=x=>x<60?x.toFixed(1)+' s':`${x/60|0}:${(x%60).toFixed(1).padStart(4,'0')}`;
-  live.textContent=`Out again. ${s.n} of ${c.pearls.length} pearls in ${fmt(t)}.`;
-  const e=sheet('lp-end','Out again',`<div class="lp-card"><h2>${COUNT[c.n]} rooms in, ${COUNT[c.n].toLowerCase()} rooms out</h2><div class="lp-seals">${SEALS.map((q,k)=>`<span class="${won[k]?'on':''}"><b lang="zh">${q[0]}</b>${k===0?`${s.n} of ${c.pearls.length} pearls`:k===1?(s.wet?`wet ${s.wet===1?'once':s.wet+' times'}`:'never wet'):`${fmt(t)}<br><small>${won[2]?'under':'goal:'} ${par} s</small>`}</span>`).join('')}</div>
-<p>${s.best>2?`${s.best} hands in a row. `:''}${was!=null&&best?'Faster than your own echo.':all?'All three seals. The cave has nothing left to say.':!won[0]&&s.n>=c.pearls.length-3?'So close. The rest still hangs down there.':s.wet?'The river says thank you for the visit.':'Whoever goes in has to come out again.'}</p>
-<div class="lp-row"><button type="button" class="go">${no<ROOMS.length?'A deeper cave':'Another cave'}</button><button type="button" class="again">The same cave</button>${onEnd?'<button type="button" class="off">Back to the scroll</button>':''}</div>${caves()}</div>`);
+  const day=id!==no,known=day||no<=ROOMS.length,par=c.n*6+6,won=SEALS.map(q=>q[2](s)),old=rec.seals[id]||'',fresh=won.map((w,k)=>w&&!old.includes(k)),t=Math.round(s.t*10)/10,was=rec.time[id],best=was==null||t<was;
+  if(known){rec.seals[id]=[0,1,2].filter(k=>won[k]||old.includes(k)).join('');if(best){rec.time[id]=t;rec.trail[id]=path}if(!day)rec.open=Math.max(rec.open,no+1);keep()}
+  const all=known&&rec.seals[id].length===3,fmt=x=>x<60?_('%1 s',x.toFixed(1)):`${x/60|0}:${(x%60).toFixed(1).padStart(4,'0')}`;
+  live.textContent=_('Out again. %1 of %2 pearls in %3.',s.n,c.pearls.length,fmt(t));
+  const own=X?.end({id,no,day,t,won,all,best,was,n:s.n,of:c.pearls.length,rooms:c.n,path});
+  const e=sheet('lp-end',_('Out again'),`<div class="lp-card"><h2>${own?.over||''}${_('%1 rooms in, %2 rooms out',_(COUNT[c.n]),_(COUNT[c.n]).toLowerCase())}</h2><div class="lp-seals">${SEALS.map((q,k)=>`<span class="${won[k]?'on':''}"><b lang="zh">${q[0]}</b>${k===0?_('%1 of %2 pearls',s.n,c.pearls.length):k===1?(s.wet?s.wet===1?_('wet once'):_('wet %1 times',s.wet):_('never wet')):`${fmt(t)}<br><small>${_(won[2]?'under %1 s':'goal: %1 s',par)}</small>`}</span>`).join('')}</div>
+<p>${s.best>2?_('%1 hands in a row. ',s.best):''}${own?.line||_(was!=null&&best?'Faster than your own echo.':all?'All three seals. The cave has nothing left to say.':!won[0]&&s.n>=c.pearls.length-3?'So close. The rest still hangs down there.':s.wet?'The river says thank you for the visit.':'Whoever goes in has to come out again.')}</p>
+${own?.row||`<div class="lp-row"><button type="button" class="go">${no<ROOMS.length?'A deeper cave':'Another cave'}</button><button type="button" class="again">The same cave</button>${onEnd?'<button type="button" class="off">Back to the scroll</button>':''}</div>${caves()}`}</div>`);
   const go=e.querySelector('.go'),lock=now;setTimeout(()=>{if(page===e)(fresh.some(Boolean)||won.every(Boolean)?go:e.querySelector('.again')).focus({preventScroll:true})},900);
   const ok=f=>()=>{if(performance.now()-e.born>350)f()};e.born=performance.now();
-  go.onclick=ok(()=>start(no+1));e.querySelector('.again').onclick=ok(()=>start(no,seedOf));wire(e);
+  go.onclick=ok(()=>start(no+1));e.querySelector('.again').onclick=ok(()=>start(no,seedOf,id));wire(e);X?.wire(e,ok);
   if(onEnd)e.querySelector('.off').onclick=()=>{const r={cave:no,rooms:c.n,pearls:s.n,of:c.pearls.length,time:t,seals:known?rec.seals[no].length:0};destroy();onEnd(r)}}
-function how(back){if(page)return;const T=[['Tap: jump','Once more in the air, or off a wall.'],['Hold: glide','The hat carries you.'],['Down, then up','Fetch the light. On the way out a hand waits at every hole. Tap when it holds you.']];
-  const e=sheet('lp-help-card',back?'Paused':'How to play',`<div class="lp-card lp-how"><h2>${back?'Welcome back':'How to play'}</h2><ol>${T.map(([a,b])=>`<li><canvas width="264" height="176" aria-hidden="true"></canvas><div><b>${a}</b>${b}</div></li>`).join('')}</ol><div class="lp-row"><button type="button" class="go">Go on</button><button type="button" class="again">Start again</button></div>${caves()}</div>`,()=>shut());
-  const shut=()=>{e.remove();page=null;last=0};e.querySelector('.go').onclick=shut;e.querySelector('.again').onclick=()=>start(no,seedOf);wire(e);e.querySelector('.go').focus({preventScroll:true});
+function how(back,over){if(page&&!over)return;const T=[['Tap: jump','Once more in the air, or off a wall.'],['Hold: glide','The hat carries you.'],['Down, then up','Fetch the light. On the way out a hand waits at every hole. Tap when it holds you.']];
+  const e=sheet('lp-help-card',_(back?'Paused':'How to play'),`<div class="lp-card lp-how"><h2>${_(back?'Welcome back':'How to play')}</h2><ol>${T.map(([a,b])=>`<li><canvas width="264" height="176" aria-hidden="true"></canvas><div><b>${_(a)}</b>${_(b)}</div></li>`).join('')}</ol>${X?X.row():`<div class="lp-row"><button type="button" class="go">Go on</button><button type="button" class="again">Start again</button></div>${caves()}`}</div>`,()=>shut());
+  const shut=()=>{e.remove();page=null;last=0;X?.back()};e.querySelector('.go').onclick=shut;const re=e.querySelector('.again');if(re)re.onclick=()=>start(no,seedOf,id);wire(e);X?.wire(e);e.querySelector('.go').focus({preventScroll:true});
   e.querySelectorAll('canvas').forEach((q,k)=>{const h=q.getContext('2d');h.scale(2,2);h.fillStyle='#2c6a68';h.fillRect(0,0,132,88);h.fillStyle='#a3b094';h.strokeStyle=INK;h.lineWidth=2;
     const fig=(x,y,o,f=1)=>{h.save();h.translate(x,y);h.scale(.62*f,.62);man(h,o);h.restore()},dash=(...p)=>{h.strokeStyle='#ffe6a3';h.lineWidth=3;h.lineCap='round';h.setLineDash([1,7]);h.beginPath();h.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=4)h.quadraticCurveTo(p[i],p[i+1],p[i+2],p[i+3]);h.stroke();h.setLineDash([]);h.strokeStyle=INK;h.lineWidth=2};
     if(k===0){h.fillRect(-3,74,140,20);h.strokeRect(-3,74,140,20);h.save();h.translate(62,75);h.fillStyle='#e8e0c6';h.fill(SHAPE.stone);h.fillStyle=RED;h.fill(SHAPE.tip);h.stroke(SHAPE.stone);h.restore();dash(24,54,44,16,64,30,84,2,112,58);fig(20,74,{a:[-9,-1],b:[8,0],arm:[17,-28]});fig(66,46,{a:[-9,-4],b:[7,-9],arm:[15,-41],arm2:[-15,-36]})}
@@ -5794,14 +5802,16 @@ let finger=null;const down=()=>{if(page)return;press=true;hold=true;if(teach){if
 const onDown=e=>{if(e.button||!e.isPrimary)return;e.preventDefault();finger=e.pointerId;try{cv.setPointerCapture(finger)}catch{}down()},onUp=e=>{if(e.pointerId===finger){finger=null;upp()}};
 cv.addEventListener('pointerdown',onDown);for(const k of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,onUp);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});cv.addEventListener('dblclick',e=>e.preventDefault());
 const KEYS=[' ','ArrowUp','w','W','Enter'];
-const onKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(page){if(e.key==='Escape'&&!fin)page.querySelector('.go').click();return}if(e.key==='r'||e.key==='R'){if(!e.repeat&&!fin)start(no,seedOf);return}if(KEYS.includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)down()}},offKey=e=>{if(KEYS.includes(e.key))upp()};
+const onKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(page){if(e.key==='Escape'&&!fin&&!page.matches('.lp-home'))page.querySelector('.go').click();return}if(e.key==='r'||e.key==='R'){if(!e.repeat&&!fin)start(no,seedOf,id);return}if(KEYS.includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)down()}},offKey=e=>{if(KEYS.includes(e.key))upp()};
 const onHide=()=>{cancelAnimationFrame(raf);last=0;upp();if(document.hidden){ac?.suspend?.();if(!page&&!fin&&s.t>.5)how(true)}else raf=requestAnimationFrame(frame)};
-const sb=Q('.lp-snd'),showSound=()=>{sb.classList.toggle('mute',!rec.sound);sb.setAttribute('aria-label',rec.sound?'Turn the sound off':'Turn the sound on')};
+const sb=Q('.lp-snd'),showSound=()=>{sb.classList.toggle('mute',!rec.sound);sb.setAttribute('aria-label',_(rec.sound?'Turn the sound off':'Turn the sound on'))};
 sb.onclick=()=>{rec.sound=!rec.sound;keep();showSound();pluck(NOTE(3));sb.blur()};showSound();
 document.addEventListener('keydown',onKey);document.addEventListener('keyup',offKey);document.addEventListener('visibilitychange',onHide);addEventListener('blur',upp);
 const fit=()=>{if(root.clientWidth===W&&root.clientHeight===H)return;const at=(py-cam)/vh;measure();cam=py-at*vh;draw(1)},ro=new ResizeObserver(fit);addEventListener('resize',fit);
 function destroy(){cancelAnimationFrame(raf);raf=0;ro.disconnect();removeEventListener('resize',fit);removeEventListener('blur',upp);document.removeEventListener('keydown',onKey);document.removeEventListener('keyup',offKey);document.removeEventListener('visibilitychange',onHide);ac?.close?.();root.remove()}
-measure();start(cave||rec.last||1);draw(1);ro.observe(root);if(!document.hidden)raf=requestAnimationFrame(frame);
+X=more?.({root,rec,keep,start,sheet,how,pluck,NOTE,ring,puff,showSound,ROOMS,dig,WID,
+  words:l=>{words=l},push:o=>words.push({age:0,life:1,...o}),place:(x,y)=>{px=s.x=x;py=s.y=y},rest:()=>{idle=true;s.wait=1},open:e=>{page=e},state:()=>({s,c,no,id,page,idle,W,H,sc,ox,vh,now,still,topIn})})||null;
+measure();if(X)X.begin();else start(cave||rec.last||1);draw(1);ro.observe(root);if(!document.hidden)raf=requestAnimationFrame(frame);
 return{destroy,tick,start,look:()=>({c,s,cam,sc,ox,vh,no,teach,page,fin,rec,bits:bits.length}),finger:{down,up:upp}}}
 
 return{mount,rules:{dig,begin,copy,step,DT,PH,ROOMS}}})();
