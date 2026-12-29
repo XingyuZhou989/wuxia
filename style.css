@@ -378,7 +378,7 @@ body:not([data-fig=b]) #hero .fb,body[data-fig=b] #hero .fa{display:none}
 /* chapter zero, the opening: a film between two dark bars. What is told stands in the lower one */
 @font-face{font-family:"Yuji Boku";src:url(blank-hand.ttf) format("truetype");font-display:swap;unicode-range:U+42,U+6B}
 #prologue{--low:clamp(64px,13vh,max(118px,min(10.900vh,6.100vw)));position:absolute;inset:0;z-index:9;background:#0a141b;overflow:hidden}#prologue canvas{position:absolute;left:0;top:clamp(0px,5vh,44px);width:100%;height:calc(100% - var(--low) - clamp(0px,5vh,44px));display:block}
-#prologue .tell{position:absolute;inset:auto 0 0;height:var(--low);display:grid;place-items:center;margin:0;padding:0 max(18px,8vw) env(safe-area-inset-bottom);text-align:center;font-size:max(20px,min(3.950vh,3.600vw));line-height:1.2;font-weight:700;color:#fbeecb;opacity:0;transition:opacity .35s;text-wrap:balance}#prologue .tell.on{opacity:1}
+#prologue .tell{position:absolute;inset:auto 0 0;height:var(--low);display:grid;place-items:center;margin:0;padding:0 max(18px,8vw) env(safe-area-inset-bottom);text-align:center;font-size:max(20px,min(3.950vh,3.600vw));line-height:1.2;font-weight:700;color:#fbeecb;opacity:0;transition:opacity .35s;text-wrap:balance}#prologue .tell.on{opacity:1}#prologue .tell.by{display:block;height:auto;bottom:calc(var(--low)/2);translate:0 50%;padding-bottom:0;font:400 clamp(13px,1.920vh,18px)/1.3 "EB Garamond","Palatino Linotype",Palatino,serif;letter-spacing:.055em;color:#c9bb93;transition-duration:.9s}#prologue .tell.by em{display:block;margin-bottom:.28em;font-size:clamp(19px,min(3.170vh,6.500vw),30px);line-height:1.2;letter-spacing:.04em;color:#e2d5ad}#prologue .tell.by span+span::before{content:"· "}@media(max-width:600px){#prologue .tell.by span{display:block}#prologue .tell.by span+span::before{content:none}}
 #prologue .acts{display:flex;gap:8px;position:absolute;right:max(14px,1.600vw);top:max(14px,env(safe-area-inset-top))}#prologue button{background:#0a141bc4;color:var(--pale)}#prologue button.go{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:760px){#prologue{--low:clamp(96px,17vh,150px)}}@media(max-height:459px){#prologue{--low:52px}#prologue canvas{top:0;height:calc(100% - 52px)}}
 .telling :is(#stage,#ui,#cover){visibility:hidden}
@@ -739,13 +739,13 @@ code .k,#why dt code.k,#why dd code.k{white-space:nowrap}#why dd code:not(.k){wh
 #worldmap .wm-title{position:absolute;left:calc(50px*var(--z));top:calc(30px*var(--z));display:grid;grid-template-columns:auto auto;align-items:end;column-gap:calc(13px*var(--z));opacity:0;transition:opacity .7s;pointer-events:none}
 #worldmap.is-there .wm-title{opacity:1}
 /* what the player wants to learn next: written into the open sky beside the title */
-#worldmap .wm-ask{position:absolute;left:calc(380px*var(--z));top:calc(26px*var(--z));width:calc(222px*var(--z));margin:0;font:400 calc(21px*var(--z))/1.28 'Yuji Boku','Ma Shan Zheng',serif;color:#171620;opacity:0;transition:opacity 1.6s .8s;overflow-wrap:anywhere;text-wrap:balance;transform:rotate(-1.5deg);text-shadow:0 0 .4em #f9f0d9,0 0 .2em #f9f0d9;pointer-events:none}#worldmap .wm-ask.is-long{font-size:max(10px,calc(16px*var(--z)))}#worldmap.is-there .wm-ask{opacity:.82}
+#worldmap .wm-ask{position:absolute;left:calc(384px*var(--z));top:calc(12px*var(--z));width:calc(212px*var(--z));margin:0;font:400 calc(21px*var(--z))/1.28 'Yuji Boku','Ma Shan Zheng',serif;color:#171620;opacity:0;transition:opacity 1.6s .8s;overflow-wrap:anywhere;text-wrap:balance;transform:rotate(-1.5deg);text-shadow:0 0 .4em #f9f0d9,0 0 .2em #f9f0d9;pointer-events:none}#worldmap .wm-ask.is-long{font-size:max(10px,calc(16px*var(--z)))}#worldmap.is-there .wm-ask{opacity:.82}
 #worldmap[data-kind=tall] .wm-ask{left:calc(48px*var(--z));top:calc(178px*var(--z));width:calc(460px*var(--z));font-size:calc(23px*var(--z));transform:none}#worldmap[data-kind=tall] .wm-ask.is-long{font-size:calc(16.5px*var(--z))}
 #worldmap[data-kind=slim] .wm-ask{left:calc(17px*var(--z));top:calc(83px*var(--z));width:calc(178px*var(--z));font-size:calc(16.5px*var(--z));transform:none}#worldmap[data-kind=slim] .wm-ask.is-long{font-size:calc(13.5px*var(--z))}
 #worldmap h1{margin:0;font-weight:400;line-height:1;color:#141a22}
 #worldmap h1 .wm-zh{display:block;font:400 calc(66px*var(--z))/1 "Ma Shan Zheng","Kaiti SC",STKaiti,serif;letter-spacing:.01em;text-shadow:0 0 .22em #f9f0d9,0 0 .1em #f9f0d9}
 #worldmap h1 .wm-en{display:block;font:400 calc(30px*var(--z))/1.1 "Yuji Boku","Palatino Linotype",serif;margin-top:.34em;padding-left:.12em;color:#22303a;white-space:nowrap;text-shadow:0 0 .4em #f9f0d9,0 0 .2em #f9f0d9}
-#worldmap .wm-seal{width:calc(25px*var(--z));height:calc(25px*var(--z));margin-bottom:calc(5px*var(--z));border:max(2px,calc(3.2px*var(--z))) solid #c4311f;border-radius:3px 5px 4px 6px;transform:rotate(-2.500deg);opacity:.88;box-shadow:inset 0 0 0 .5px #c4311f88}
+#worldmap .wm-seal{width:calc(38px*var(--z));height:auto;margin-bottom:calc(4px*var(--z));fill:#c4311f;transform:rotate(-2.500deg)}@media(max-height:480px){#worldmap[data-kind=wide] .wm-title{column-gap:3px}}
 
 /* what one can press */
 #worldmap .wm-acts{position:absolute;display:flex;align-items:center;gap:calc(20px*var(--z));opacity:0;transition:opacity .7s .15s}
@@ -771,9 +771,9 @@ code .k,#why dt code.k,#why dd code.k{white-space:nowrap}#why dd code:not(.k){wh
 #worldmap[data-kind=tall] .wm-acts{--k:clamp(.9,var(--z),1.5);gap:28px}
 #worldmap[data-kind=slim] .wm-acts{--k:.92;gap:10px}
 #worldmap[data-kind=tall] .wm-title{left:calc(44px*var(--z));top:calc(40px*var(--z))}
-#worldmap[data-kind=tall] h1 .wm-zh{font-size:calc(74px*var(--z))}#worldmap[data-kind=tall] h1 .wm-en{font-size:calc(35px*var(--z))}#worldmap[data-kind=tall] .wm-seal{width:calc(28px*var(--z));height:calc(28px*var(--z))}
+#worldmap[data-kind=tall] h1 .wm-zh{font-size:calc(74px*var(--z))}#worldmap[data-kind=tall] h1 .wm-en{font-size:calc(35px*var(--z))}#worldmap[data-kind=tall] .wm-seal{width:max(32px,calc(48px*var(--z)))}
 #worldmap[data-kind=slim] .wm-title{left:calc(16px*var(--z));top:calc(17px*var(--z));column-gap:7px}
-#worldmap[data-kind=slim] h1 .wm-zh{font-size:calc(35px*var(--z))}#worldmap[data-kind=slim] h1 .wm-en{font-size:calc(17.500px*var(--z))}#worldmap[data-kind=slim] .wm-seal{width:14px;height:14px;border-width:2px;margin-bottom:3px}
+#worldmap[data-kind=slim] h1 .wm-zh{font-size:calc(35px*var(--z))}#worldmap[data-kind=slim] h1 .wm-en{font-size:calc(17.500px*var(--z))}#worldmap[data-kind=slim] .wm-seal{width:32px;margin-bottom:1px}
 
 /* the places: nothing to see but the slip with the name; the circle around them is painted */
 #worldmap .wm-place{position:absolute;outline:0}

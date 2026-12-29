@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* the list of the letters comes from another house, and that house is slow at times. The page does not wait for it: it starts, and whoever asks for a letter waits. here(): the list is there, or will not come */
 {const f=document.fonts;let ok=false,here;const list=new Promise(r=>here=r);window.LETTERS=()=>{ok=true;here()};if(f){const c=f.check.bind(f),l=f.load.bind(f),p=Object.getOwnPropertyDescriptor(FontFaceSet.prototype,'ready');f.check=(...a)=>ok&&c(...a);f.load=(...a)=>list.then(()=>l(...a));if(p?.get)Object.defineProperty(f,'ready',{get:()=>list.then(()=>p.get.call(f))})}}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Ma+Shan+Zheng&family=Yuji+Boku&display=swap" media="print" onload="this.media='all';LETTERS()" onerror="LETTERS()">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Ma+Shan+Zheng&family=Yuji+Boku&family=EB+Garamond:ital@0;1&display=swap" media="print" onload="this.media='all';LETTERS()" onerror="LETTERS()">
 <!-- first css --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&amp;text=%20%2B.ACMSTXZabcdefghiklmnoprstuvwy&amp;display=swap" media="print" onload="this.media='all'">
 <style>
 /* the first page: it stands in the page itself, so it is there before anything else has arrived. Made by WuxiaSource/front/first.py */
@@ -366,7 +366,7 @@ return{load,begin,leave,finish,
 /* for looking at it: stop, and show this moment */at(ms){held=true;show(ms)},get up(){return up},get now(){return now}}})();
 </script>
 <!-- /first -->
-<link rel="stylesheet" href="style.css?v=7a475d22a1">
+<link rel="stylesheet" href="style.css?v=ee386ef664">
 <main>
 <section id="stage" aria-label="The painted scroll">
   <svg id="far" aria-hidden="true"></svg>
@@ -414,7 +414,7 @@ return{load,begin,leave,finish,
 <section id="break" aria-label="A game between two chapters" hidden></section>
 </main>
 <template id="game">
-<script src="game.js?v=7a475d22a1"></script>
+<script src="game.js?v=ee386ef664"></script>
 </template>
 <script>First.load()</script>
 </body>
