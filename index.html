@@ -51,7 +51,9 @@ html,body{margin:0;height:100%;background:#f0e4c8;overflow:hidden}
 #first.is-ready .go{cursor:pointer}#first.is-ready .word{opacity:1}#first.is-ready .go:hover .red{filter:brightness(1.12);transform:scale(1.04,1.05)}#first.is-ready .go:active .red{transform:scale(.97)}
 #first .go:focus-visible{outline:3px solid #0b2230;outline-offset:3px}
 #first .film{margin:calc(.9*var(--u)) 0 0;min-height:1.4em;font-size:17px;color:#3b4148;opacity:0;transition:opacity .45s}#first .film.on{opacity:1}
-#first .film.horn::before{content:"";display:inline-block;width:1.150em;height:1.150em;margin-right:.42em;vertical-align:-.22em;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.500h4l5-4v13l-5-4H3zM15.600 9q3.200 3 0 6M18.500 6.300q5.600 5.700 0 11.400'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#first .hear{font:inherit;color:inherit;background:none;border:0;margin:0;padding:.35em .6em;cursor:pointer;pointer-events:auto}#first .hear:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}#first .hear:focus-visible{outline:2px solid #0b2230;outline-offset:1px}
+#first .hear.off::before{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.500h4l5-4v13l-5-4H3zM16 9.500l5 5M21 9.500l-5 5'/%3E%3C/svg%3E")!important}
+#first .hear::before{content:"";display:inline-block;width:1.150em;height:1.150em;margin-right:.42em;vertical-align:-.22em;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9.500h4l5-4v13l-5-4H3zM15.600 9q3.200 3 0 6M18.500 6.300q5.600 5.700 0 11.400'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 #first .line{position:relative;display:block;width:calc(47*var(--u));margin:calc(1.2*var(--u)) auto 0}#first .en{width:100%;height:auto;fill:#22303a}
 #first .seal{position:absolute;left:100%;bottom:7%;width:calc(5.400*var(--u));min-width:32px;height:auto;margin-left:calc(1.9*var(--u));fill:#c4311f;opacity:0;rotate:-2.500deg;pointer-events:bounding-box}
 #first.is-quiet :is(.go,.film){visibility:hidden}
@@ -111,13 +113,15 @@ const land=(async()=>{const i=new Image;i.src='first-land.webp';try{await i.deco
 /* ---- what is heard. Everything is made here, nothing is loaded, and everything is quiet ----
    A browser lets nothing sound before a hand has touched the page. Some do (the Claude app, or a page that is loaded again): there the drop is heard. */
 const sound=(()=>{let A=null,hiss,crumbs;const AC=window.AudioContext||window.webkitAudioContext;try{A=new AC}catch(e){}
-const on=()=>!!A&&A.state==='running',safe=f=>(...x)=>{try{return A&&f(...x)}catch(e){}};
+// whoever has switched the sound off in the game, or here, hears nothing on this page either
+let muted=false;try{muted=(JSON.parse(localStorage.getItem('blank-manual.v1')||'{}')||{}).sound===false}catch(e){}
+const on=()=>!muted&&!!A&&A.state==='running',safe=f=>(...x)=>{try{return A&&f(...x)}catch(e){}};
 const gain=v=>{const g=A.createGain();g.gain.value=v;return g},filt=(k,f,q=.7)=>{const b=A.createBiquadFilter();b.type=k;b.frequency.value=f;b.Q.value=q;return b};
 const noise=(sec,f)=>{const b=A.createBuffer(1,sec*A.sampleRate|0,A.sampleRate);f(b.getChannelData(0));return b},wild=()=>Math.random()*2-1;
 const play=(b,t,end,...chain)=>{const s=A.createBufferSource();s.buffer=b;s.loop=true;chain.reduce((a,c)=>a.connect(c),s);s.start(t,Math.random()*1.5);if(end)s.stop(end);return s};
 const wake=safe(()=>{if(!on())A.resume().catch(()=>{})});for(const k of['pointerdown','touchend','keydown'])addEventListener(k,wake,true);
 // the loudspeaker needs up to half a second to wake up: whatever has to come together with a picture waits for it
-const awake=()=>new Promise(r=>{if(!A)return r(false);wake();const t=performance.now(),f=()=>on()&&A.currentTime>.02?r(true):performance.now()-t>520?r(false):setTimeout(f,8);f()});
+const awake=()=>new Promise(r=>{if(!A||muted)return r(false);wake();const t=performance.now(),f=()=>on()&&A.currentTime>.02?r(true):performance.now()-t>520?r(false):setTimeout(f,8);f()});
 // where a browser lets a page sound without a touch, the drop waits until the loudspeaker is awake. Elsewhere it falls at once, and silently
 const maybe=()=>new Promise(r=>{const t=performance.now(),f=()=>{const p=performance.now()-t;!A||on()&&A.currentTime>.02||p>(on()?620:240)?r():setTimeout(f,10)};f()});
 const mix=()=>{if(hiss)return;hiss=noise(2.1,d=>{for(let i=0;i<d.length;i++)d[i]=wild()*.6});crumbs=noise(2.3,d=>{let y=0,e=0,a=0;for(let i=0;i<d.length;i++){if(Math.random()<.055)e=Math.max(e,Math.random()**1.700*1.500);e*=.985;a+=(e-a)*.06;y+=(wild()*a-y)*.45;d[i]=y}});far()};
@@ -138,12 +142,12 @@ let step=0;const tune=[2,5/3,3/2,5/4,9/8,1];
 const seal=safe((later=0,v=1,T=A.currentTime)=>{if(!on()&&T===A.currentTime)return;const t=T+.01+later,o=out(1,.42),k=v<1?.72:1,f=v<1?D4*1.5:D4*tune[step++%tune.length];
   tone(o,1240,.030*k,t,.0015,.060,1130,.03);tone(o,2010,.012*k,t,.001,.035);tone(o,236,.050*k,t,.003,.085,168,.05);tick(o,.050*k,t,.022,2300,.6);string(o,f,k,t+.045)});
 /* the wind that takes the words along, and nothing else (the user: "只有风 就行"): from the right to the left, and it dies away before the film begins */
-const wind=safe((T=A.currentTime)=>{mix();const f=filt('bandpass',260,.8),g=gain(0),p=A.createStereoPanner?A.createStereoPanner():gain(1),a=g.gain,q=f.frequency;
+const wind=safe((T=A.currentTime)=>{if(muted)return;mix();const f=filt('bandpass',260,.8),g=gain(0),p=A.createStereoPanner?A.createStereoPanner():gain(1),a=g.gain,q=f.frequency;
   a.setValueAtTime(0,T);a.linearRampToValueAtTime(.13,T+.55);a.linearRampToValueAtTime(.085,T+1);a.linearRampToValueAtTime(0,T+1.9);q.setValueAtTime(240,T);q.linearRampToValueAtTime(620,T+.6);q.linearRampToValueAtTime(230,T+1.9);
   if(p.pan){p.pan.setValueAtTime(.45,T);p.pan.linearRampToValueAtTime(-.45,T+1.5)}play(hiss,T,T+1.95,f,filt('lowpass',1500,.4),g,p,A.destination);
   // strands that tear off
   const h=gain(0);h.gain.setValueAtTime(0,T);h.gain.linearRampToValueAtTime(.10,T+.4);h.gain.linearRampToValueAtTime(0,T+1.25);play(crumbs,T,T+1.3,filt('bandpass',1500,.7),h,A.destination)});
-return{awake,maybe,fall,seal,wind,get on(){return on()&&A.currentTime>.02},close:safe(()=>A.close().catch(()=>{})),mix:safe(mix),use(c){A=c;hiss=hall=null;step=0}}})();
+return{get muted(){return muted},mute(v){muted=v;try{const k='blank-manual.v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)||'{}'),sound:!v}))}catch(e){}},awake,maybe,fall,seal,wind,get on(){return on()&&A.currentTime>.02},close:safe(()=>A.close().catch(()=>{})),mix:safe(mix),use(c){A=c;hiss=hall=null;step=0}}})();
 /* ---- one drop of ink falls on the blank paper, spreads, and what it leaves behind are the four characters ----
    The writing itself stands in the page as SVG and is hidden meanwhile (class is-wet). Here it is a mask: for every point the shader knows how far it is from the
    drop (with noise in it, so that the ink creeps along the fibres and never comes as a circle), so it knows when the ink arrives. Then a stroke grows from its middle outwards until it is full. */
@@ -349,9 +353,12 @@ let lifted=false;const stamp=async first=>{if(lifted)return;lifted=true;const hi
 seal.addEventListener('click',e=>{if(now!==1/0||!up)return;e.stopPropagation();stamp()});
 const hurry=()=>{if(now!==1/0)finish(()=>stamp(true))};
 el.addEventListener('click',()=>{if(press)press();else if(!seen)hurry()});
-addEventListener('keydown',e=>{if(!up||e.metaKey||e.ctrlKey||e.altKey)return;e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();if(press)press();else if($('.again').hidden)hurry();else location.reload()}},true);
+addEventListener('keydown',e=>{if(!up||e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab'||e.target===hear&&(e.key==='Enter'||e.key===' '))return;e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();if(press)press();else if($('.again').hidden)hurry();else location.reload()}},true);
 const off=(c,ms)=>{up=false;press=null;el.classList.add(c);setTimeout(()=>el.remove(),still?0:ms);setTimeout(sound.close,ms+900)};
-function begin(f){return new Promise(r=>{finish();fill(1);el.classList.remove('is-quiet');note.classList.remove('on');setTimeout(()=>{note.textContent='Sound recommended';note.classList.add('horn');note.classList.add('on');el.classList.add('is-ready');blow();if(!still)setTimeout(()=>up&&gust.ready(el),90)},note.textContent?380:0);
+// the words with the little horn are a switch: one touch, and it is quiet, here and in the game
+const hear=D.createElement('button');hear.type='button';hear.className='hear';const tell=()=>{hear.textContent=sound.muted?'Sound is off':'Sound recommended';hear.classList.toggle('off',sound.muted);hear.setAttribute('aria-pressed',String(!sound.muted));hear.title=sound.muted?'Switch the sound on':'Switch the sound off'};
+hear.onclick=e=>{e.stopPropagation();const q=!sound.muted;try{if(J.loud()===q)J.toggle()}catch(x){}sound.mute(q);tell();if(!q)sound.awake().then(()=>up&&sound.seal(0,.34))};
+function begin(f){return new Promise(r=>{finish();fill(1);el.classList.remove('is-quiet');note.classList.remove('on');setTimeout(()=>{note.replaceChildren(hear);tell();note.classList.add('on');el.classList.add('is-ready');blow();if(!still)setTimeout(()=>up&&gust.ready(el),90)},note.textContent?380:0);
  // f at once (the sound may only start under the hand), the film when the page is empty
  press=()=>{try{f&&f()}catch(e){}if(still){off('is-gone',0);return r()}up=false;press=null;blast=.9;sound.awake().then(()=>sound.wind());(async()=>{if(!gust.count)try{await gust.ready(el,true)}catch(e){}const torn=gust.count>0;if(torn)gust.blow(el);off(torn?'is-gone':'is-off',torn?2150:760);setTimeout(r,torn?1250:200)})()}})}
 async function leave(){if(!up)return;const a=performance.now()-t0;if(a<900&&!still)await wait(900-a);if(up)off('is-off',760)}
@@ -359,7 +366,7 @@ return{load,begin,leave,finish,
 /* for looking at it: stop, and show this moment */at(ms){held=true;show(ms)},get up(){return up},get now(){return now}}})();
 </script>
 <!-- /first -->
-<link rel="stylesheet" href="style.css?v=263887898a">
+<link rel="stylesheet" href="style.css?v=7a475d22a1">
 <main>
 <section id="stage" aria-label="The painted scroll">
   <svg id="far" aria-hidden="true"></svg>
@@ -407,7 +414,7 @@ return{load,begin,leave,finish,
 <section id="break" aria-label="A game between two chapters" hidden></section>
 </main>
 <template id="game">
-<script src="game.js?v=263887898a"></script>
+<script src="game.js?v=7a475d22a1"></script>
 </template>
 <script>First.load()</script>
 </body>
