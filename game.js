@@ -7829,6 +7829,8 @@ function light(cv,comp=COMP,more=[]){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=performance.now()||1});cv.addEventListener('webglcontextrestored',()=>{try{make();lost=false}catch(e){}});
   const set=(P,u)=>{gl.useProgram(P.p);for(const k in P.at){const[l,t]=P.at[k];let x=u[k];if(t===gl.SAMPLER_2D){gl.uniform1i(l,{N:0,B:1,F:2,P:3+more.length}[k]??3+more.indexOf(k));continue}if(x==null)x=0;if(typeof x==='string')x=rgb(x);t===gl.FLOAT?gl.uniform1f(l,+x):t===gl.FLOAT_VEC2?gl.uniform2f(l,x[0]||0,x[1]||0):t===gl.FLOAT_VEC3?gl.uniform3f(l,x[0]||0,x[1]||0,x[2]||0):gl.uniform4f(l,x[0]||0,x[1]||0,x[2]||0,x[3]||0)}};
   return{get lost(){return lost},slower(){scale=Math.max(.3,scale*.72);bw=0},quicker(){scale=Math.min(.62,scale/.72);bw=0},
+    // the first picture of a film costs a graphics card more than all the later ones: so it can be handed over before it is needed
+    warm(m){if(lost)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);shown=null},
     draw(people,u){if(lost)return;const W=cv.width,H=cv.height;
       const w=Math.max(2,W*scale|0),h=Math.max(2,H*scale|0);if(w!==bw||h!==bh){bw=w;bh=h;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,bt,0)}
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nt);
@@ -8771,8 +8773,9 @@ function shown(k,off=0){const c=Math.cos(k*Math.PI),m=mix(16/136,.17,k),X=mix(14
 }
 /* From the scream into the mountain, in one breath. The eye goes nearer all the time, first slowly, then faster, and never stops: when it is right over the page the ink opens there, and the film goes on with the same speed.
    The moth, the only thing that was in the book, brings the ink: it flies round the hat, dives past us on to the page, and shuts its wings. What is left of it then is one black stroke.
+   The film itself stands still from .5 to 1.4 s after the ink has fallen: so the eye must still be going nearer then, or the picture seems to be stuck.
    PUSH: from, fastest, the film alone. near: how far the eye is on its way, 0 to 1, in logarithms */
-const PUSH=[9.500,I-H,I-H+1.150],PAGE=[3.900*(6+72*.17),40-3.900*25],LEAF_=3.900*.17,near=t=>{const[a,b,c]=PUSH,x=on(t,a,b),y=on(t,b,c),A=(b-a)/3,B=(c-b)/2;return(A*x**3+(c-b)*(y-y**3+y**4/2))/(A+B)};
+const PUSH=[9.500,I-H,I-H+2.300],PAGE=[3.900*(6+72*.17),40-3.900*25],LEAF_=3.900*.17,near=t=>{const[a,b,c]=PUSH,x=on(t,a,b),y=on(t,b,c),A=(b-a)/3,B=(c-b)/2;return(A*x**3+(c-b)*(y-y**3+y**4/2))/(A+B)};
 // where the ink of the film begins, from its middle, in heights of the film; and how the stroke lies
 const SPOT=[[.151,-.013,.750],[.040,.028,-.500]];
 // the middle of the page is open: there one sees the paper of the film, and later its ink. The opening has no edge
@@ -8838,13 +8841,14 @@ function leave(t,V=null){const n=V?V.n:t;const k=ease(on(t,1.200,8.600)),zl=mix(
 // It is fetched whole while the first shots run, and played once for a moment without sound, to see whether this browser lets it. If it has not come, may not play or gets stuck,
 // the painted last shot takes its place: nobody ever sits before an empty sheet. Whoever wants less motion gets one picture
 let reel=null,turned=null,END=LEN;const high=()=>w/h<1.250,REELS=['ascent-wide','ascent-tall'],TUNE='ascent-tune.mp4',PAINTED=12.100,
-// Safari loses its place in a film whenever the speed is changed, however little. There the film starts from rest, and if it is off it is put right with one jump: best when the ink has run out and nothing moves for a moment. lead: how long such a jump takes, learned from the last one
-APPLE='GestureEvent' in window;
+// a phone needs a moment to get a film going, and every jump in it stops the picture for up to half a second. So the first picture of the film stands still for three seconds (film3d/lead-in). The film starts so much earlier, unseen, is put right in there, and runs already when the ink falls. After that it is left alone: if it is late all the same, the shot is late with it (late), and nobody sees a stop or a leap.
+// BARE: how long it is without them. AHEAD: two pictures early, so that the ink opens in the very moment in which the wings have become a stroke. Safari loses its place in a film whenever the speed is changed, however little: there it only ever jumps
+BARE=17.200,AHEAD=.033,APPLE='GestureEvent' in window;
 function film3d(){if(!reel||reel.tall!==high()&&!(T>=I-1&&frozen==null)){reel?.drop();reel=fetched(high())}return reel}
 // somebody turns the phone in the middle of the shot: the other film is fetched meanwhile, and takes over at the same second. Never two at once, some phones cannot. Until it runs, the last picture of the first one stays
-function turn(t){const q=high();if(reel.tall===q){turned?.drop();turned=null;return}if(turned?.tall!==q){turned?.drop();turned=fetched(q,true)}if(!turned.here||!reel.seen||reel.v.readyState<2)return;
-  const c=document.createElement('canvas'),o=reel.v;c.width=o.videoWidth;c.height=o.videoHeight;c.getContext('2d').drawImage(o,0,0);reel.drop();reel=turned;turned=null;Object.assign(reel,{ok:true,last:c,at:-1,since:t});reel.v.currentTime=t+.1;reel.v.play().catch(e=>{if(e.name==='NotAllowedError')reel&&(reel.no=true)})}
-function fetched(tall,later){const name=REELS[+tall],r={tall,ok:false,seen:false,frame:9,last:null,gave:null,at:-1,since:0,lead:.045,put:null,read:true,v:null,pic:null,drop(){}};
+function turn(t){const q=high();if(reel.tall===q){turned?.drop();turned=null;return}if(turned?.tall!==q){turned?.drop();turned=fetched(q,true)}if(!turned.here||!turned.v.readyState||!reel.seen||reel.v.readyState<2)return;
+  const c=document.createElement('canvas'),o=reel.v;c.width=o.videoWidth;c.height=o.videoHeight;c.getContext('2d').drawImage(o,0,0);reel.drop();reel=turned;turned=null;Object.assign(reel,{ok:true,last:c,at:-1,since:t});reel.v.currentTime=t+.1+reel.wait;reel.v.play().catch(e=>{if(e.name==='NotAllowedError')reel&&(reel.no=true)})}
+function fetched(tall,later){const name=REELS[+tall],r={tall,ok:false,seen:false,frame:9,last:null,gave:null,at:-1,since:0,lead:.045,put:null,from:0,late:0,shown:false,read:true,v:null,pic:null,warm:0,drop(){},get wait(){const d=this.v.duration;return d>BARE?Math.round((d-BARE)*60)/60:0},get now(){return this.v.currentTime-this.wait}};
   if(still){r.pic=got(name+'.jpg',()=>{if(box&&T>=I)draw(T)});return r}
   const v=r.v=document.createElement('video'),halt=new AbortController();let url='';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onseeked=v.onloadeddata=()=>{if(box&&T>=I&&frozen!=null)draw(T)};
   // which picture is really there: the clock of a film runs a little ahead of it
@@ -8852,8 +8856,8 @@ function fetched(tall,later){const name=REELS[+tall],r={tall,ok:false,seen:false
   r.drop=()=>{halt.abort();v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url)};
   const from=src=>{if(halt.signal.aborted)return;v.src=src;v.load();r.here=true;if(later)return;v.play().then(()=>{
     // the trial. Safari does not stop a film that has not shown its first picture yet: so wait for the picture, stop, and only then go back to the start
-    if(halt.signal.aborted)return;if(T>=(APPLE?I:I-.9)){r.ok=true;if(T<I)v.playbackRate=.0625;return}
-    let once=false;const rest=()=>{if(once||halt.signal.aborted)return;once=true;v.pause();setTimeout(()=>{if(halt.signal.aborted)return;if(v.paused&&T<I)v.currentTime=0;r.ok=true},60)};
+    if(halt.signal.aborted)return;if(T>=I-r.wait-1){r.ok=true;return}
+    let once=false;const rest=()=>{if(once||halt.signal.aborted)return;once=true;v.pause();setTimeout(()=>{if(halt.signal.aborted)return;if(v.paused&&T<I-r.wait-.500)v.currentTime=0;r.ok=true},60)};
     v.requestVideoFrameCallback?.(rest);setTimeout(rest,250)},()=>{})};
   if(!later)score()?.load?.(TUNE);
   if(/^http/.test(location.protocol))fetch(name+'.mp4',{signal:halt.signal}).then(q=>q.ok?q.blob():Promise.reject()).then(b=>from(url=URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>{});return r}
@@ -8871,19 +8875,31 @@ function part(t,q){const b=w/h,k=ease(on(t,11,12.700)),a=q?2/3:2,x=Math.min(1,b/
 const OPEN=.067,LATE=11.800;
 function rise(t){film3d();if(frozen==null&&reel.v&&reel.gave==null&&reel.ok&&t<LEN-I-1)turn(t);const r=reel,v=r.v;
   if(!v){if(r.pic.naturalWidth)Object.assign(U,{show:r.pic,vig:darkAt(t),at:part(t,r.tall)});else leave(10.400);return}
-  const live=frozen==null,go=live&&t<LEN-I-.050,held=typeof REEL==='function'?REEL(t):null;
+  const live=frozen==null,go=live&&t<END-I-.050,held=typeof REEL==='function'?REEL(t):null;
   if(live&&r.gave==null&&!held){if(v.currentTime!==r.at){r.at=v.currentTime;r.since=t}
     // it has not begun after .4 s (so long the drop is still small), or its music has not come, or the browser refuses it now, or it stands still for a second before the title is there
     if(!L||t>(r.ok?.400:OPEN)&&t<LATE&&!(r.ok&&(r.seen||r.last||v.readyState>1))||t<.5&&score()?.ready===false||r.no&&t<LATE||t-r.since>(r.last&&!r.seen?2:1)&&t<LATE){r.gave=t;END=I+t+PAINTED;v.pause();score()?.painted?.(I+t)}}
   if(r.gave!=null)return instead(t,t-r.gave);
   // a little early or late: a little slower or faster, which nobody sees. A jump only if it is far off
-  if(v.readyState){const off=v.currentTime-t,a=Math.abs(off);if(APPLE&&go){const calm=t>.900&&t<1.800;if(r.put!=null&&!r.read&&!v.seeking&&t-r.put>.250){r.read=true;r.lead-=off}
-    if(!v.seeking&&(a>.12&&!(t-r.put<1.5)||calm&&a>.030&&!(t-r.put<.3))){r.put=t;r.read=false;v.currentTime=Math.min(t+(v.paused?0:r.lead),v.duration-.02)}}else if(a>(go?.35:.01)&&!v.seeking)v.currentTime=Math.min(t,v.duration-.02);else if(go){const q=a>.08?off>0?.94:1.06:a<.02||v.playbackRate<.5?1:v.playbackRate;if(v.playbackRate!==q)v.playbackRate=q}if(go&&v.paused)v.play().catch(e=>{if(e.name==='NotAllowedError')r.no=true});if(!go&&!v.paused)v.pause()}
-  if(v.readyState>1&&(!r.last||!v.seeking&&Math.abs(v.currentTime-t)<.35)){r.seen=true;r.last=null}const m=t>=OPEN&&(held||(r.seen?(t>.2||v.currentTime<1&&(r.frame<=v.currentTime+.1?r.frame:v.currentTime-.034)>=OPEN+.014)&&v:r.last)),at=part(t,m===v||m===held?r.tall:!r.tall);
+  // u: the second of the film. A film that lags behind is not chased: every jump would stop the picture. Only if it is more than .8 s late, or far ahead because somebody looked at another page meanwhile
+  if(live&&r.shown&&!v.seeking&&v.readyState>1){const b=t-r.now;if(b>r.late+.08&&b<.8){r.late=b;END=LEN+b}}
+  const u=t-r.late;
+  if(v.readyState){const off=r.now-u,a=Math.abs(off);if(!v.seeking&&a>(go?.35:.01)&&!(go&&t-r.put<1.500)){r.put=t;r.late=0;v.currentTime=Math.min(t+(go&&!v.paused?r.lead:0)+r.wait,v.duration-.02)}
+    else if(go&&!APPLE){const q=a>.08?off>0?.94:1.06:a<.02?1:v.playbackRate;if(v.playbackRate!==q)v.playbackRate=q}if(go&&v.paused)v.play().catch(e=>{if(e.name==='NotAllowedError')r.no=true});if(!go&&!v.paused)v.pause()}
+  if(v.readyState>1&&(!r.last||!v.seeking&&Math.abs(r.now-u)<.35)){r.seen=true;r.last=null}
+  // which picture of the film is there now. The page stays until the ink is on it, even if the film comes late
+  const pic=(r.frame<=v.currentTime+.1?r.frame:v.currentTime-.034)-r.wait,m=t>=OPEN&&(held||(r.seen?(r.shown||t>1||pic>=OPEN+.014&&!v.seeking)&&v:r.last)),at=part(u,m===v||m===held?r.tall:!r.tall);
+  if(m===v&&!r.shown){r.shown=true;if(live&&t-r.now>.08&&t-r.now<.8){r.late=t-r.now;END=LEN+r.late}}
   if(t<PUSH[2]-PUSH[1]){const p=reading(t+I-H,!!m);at[2]=p.S;at.push(p.x,p.y)}
-  Object.assign(U,m?{show:m,land:1,vig:darkAt(t),at}:{land:0})}
-// a film needs a moment to get going. So it starts a little earlier, nearly standing still, and has its speed when it is needed
-function early(){const r=reel,v=r?.v;if(APPLE||frozen!=null||T<I-.500||T>=I||!v||!r.ok||r.no||v.readyState<2||!v.paused)return;v.playbackRate=.0625;v.play().catch(e=>{if(e.name==='NotAllowedError')r.no=true})}
+  Object.assign(U,m?{show:m,land:1,vig:darkAt(u),at}:{land:0})}
+// the three still seconds: the film starts, and is put right until it is with the clock. Nobody sees that. lead: how long a jump takes on this machine, learned from the last one
+function early(){const r=reel,v=r?.v,t=T-I;if(frozen!=null||!v||!r.ok||r.no||r.last||t>=0||v.readyState<2||t<-r.wait)return;
+  if(v.paused){if(Math.abs(r.now-t)>.05&&!v.seeking)v.currentTime=t+AHEAD+r.wait;v.play().catch(e=>{if(e.name==='NotAllowedError')r.no=true});r.put??=t;r.from=v.currentTime;return}
+  if(v.playbackRate!==1)v.playbackRate=1;if(v.seeking||r.put!=null&&t-r.put<.300||v.currentTime-r.from<.100)return;const off=r.now-t-AHEAD;if(!r.read){r.read=true;r.lead=cl(r.lead-off,0,.6)}
+  if(!r.warm&&t>-1.200)warm(r);
+  if(Math.abs(off)>.020&&t<-.350-r.lead){r.put=t;r.read=false;v.currentTime=r.from=t+AHEAD+r.lead+r.wait}}
+// the first picture of a film costs a graphics card three times as much as a later one, and much more on a phone. So it gets one early, in the very moment in which one shot changes to the next, where nobody can see that it takes longer; and not when the ink falls. A minute later the card has forgotten it again: so at every one of the last cuts
+const CUTS=[F,G,H,H+1.900,H+6.800],warm=r=>{r.warm++;L?.warm?.(r.v)},cut=d=>{const r=reel;if(r?.v&&r.ok&&r.v.readyState>1&&CUTS.some(c=>T>=c&&T-d<c))warm(r)};
 const SHOTS=[[A,zero],[B,fromAbove],[C,seasons],[D,paperRain],[E,quickly],[F,flight],[G,gone],[H,book],[I,rise]];
 const PLAIN={paper:'#f3e7cb',mist:'#efe6d0',ink:'#1d3038',top:'#cfd6c8',low:'#f0dfb8',sunc:'#f2b56a',ringc:'#141a20',glowc:'#ffbf52',cam:[0,0,1],sun:[0,0,.1,0],peak:[0,0,1,0],tall:.5,sea:0,gold:0,far:0,haze:.8,day:1,rays:0,land:1,open_:0,fore:0,rain:0,bleed:1,vig:.35,grain:.045,mute:0,glow:0,halo:0,heart:[0,.4],ring:[0,.5,.27,0],rim:[0,0,0,3],veil:[0,0,0,0],wob:2.200,over:0,wipe:0};
 function scene(t){U={...PLAIN,T:t};cam={x:0,y:0,z:1};let i=SHOTS.length-1;while(i&&t<SHOTS[i][0])i--;const[a,f]=SHOTS[i];f(t-a);if(i===0&&t>B-.1)U.ring[3]=1}
@@ -8913,7 +8929,7 @@ function open(){front?.now();box=document.createElement('section');box.id='prolo
 const key=e=>{e.stopPropagation();const d=box?.querySelector('.gate:not(.is-gone)');if(d){if((e.key==='Enter'||e.key===' ')&&e.target.id!=='psnd'){e.preventDefault();d.click()}}else if(e.key==='Escape'){e.preventDefault();close()}};
 // the film is over (soft): its last picture stays in front, with the title on it, until the page behind it is painted, and only then does it thin out. So nobody ever sees an empty sheet between the two. Whoever skips goes on at once
 let front=null;
-function close(soft){if(!box)return;const b=box,l=L;reel?.drop();turned?.drop();reel=turned=null;cancelAnimationFrame(raf);score()?.stop(T>END-1?END===LEN?3:1.500:.4);watch.disconnect();removeEventListener('keydown',key,true);M.hush(false);box=null;frozen=null;S={};document.body.classList.remove('telling');
+function close(soft){if(!box)return;const b=box,l=L,own=reel?.gave!=null;reel?.drop();turned?.drop();reel=turned=null;cancelAnimationFrame(raf);score()?.stop(T>END-1?own?1.500:3:.4);watch.disconnect();removeEventListener('keydown',key,true);M.hush(false);box=null;frozen=null;S={};document.body.classList.remove('telling');
   if(soft===true){L=null;let gone=0;b.inert=true;b.setAttribute('aria-hidden','true');b.querySelector('.acts').remove();b.style.pointerEvents='none';const end=()=>{l?.end();b.remove();if(front===f)front=null},go=()=>{if(gone++)return;b.style.transition='opacity .9s';b.style.opacity=0;setTimeout(end,950)},f=front={go,now(){gone=1;end()}};setTimeout(go,1500)}else{l?.end();b.remove()}
   const d=done;done=null;d?.();
   // where no picture is painted behind it (the map, or straight on into chapter one) there is nothing to wait for
@@ -8929,7 +8945,7 @@ async function play(o={}){if(box)return;uncover();if(J.loud())J.audio()?.resume?
   M.hush(true);let last=0,slow=0,n=0;const tick=now=>{if(!box)return;const d=last?Math.min(.100,(now-last)/1000):0;
     // a slow machine gets a coarser picture, and not a slower film
     if(last&&frozen==null&&++n>12&&now-last<400){slow=mix(slow,now-last,.06);if(slow>42&&fine>.45&&n>30&&!document.hidden){fine*=.8;L?.slower();size();n=0;slow=0}}
-    last=now;if(frozen==null){if(T<I-3.300&&T+d>=I-3.300&&!(L&&reel?.ok))score()?.spare?.();T+=d;score()?.tick(T)}else T=frozen;draw(T);if(T>=END)return close(true);raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return over}
+    last=now;if(frozen==null){if(T<I-3.300&&T+d>=I-3.300&&!(L&&reel?.ok))score()?.spare?.();T+=d;cut(d);score()?.tick(T)}else T=frozen;draw(T);if(T>=END)return close(true);raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return over}
 /* ---- the cover: the last picture, alive, behind the title. lit: how many of the eight lights are on. Whoever wants less motion gets it once ---- */
 let vista=null,want=0;
 async function cover(lit=0){if(box)return;if(vista){vista.lit=lit;vista.once?.();return}const mine=vista={n:10,lit};const id=++want;await fonts();if(id!==want||vista!==mine)return;
@@ -54163,19 +54179,19 @@ const bench=()=>`<svg viewBox="0 0 ${XW} ${XH}" aria-hidden="true"><defs><linear
 const benchInk=g=>{g.lineJoin=g.lineCap='round';const q=g.createLinearGradient(0,0,XW,60);q.addColorStop(0,'#8a5c34');q.addColorStop(.5,'#54351f');q.addColorStop(1,'#38241a');for(const[d,f,s,w]of BENCH){const p=new Path2D(d);if(f){g.fillStyle=f==='@'?q:f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=w*1.2;g.stroke(p)}}};
 // OLD: a yard one no longer reaches from the last leaf of a chapter, but from inside another one. What was written there is kept, too
 const OLD=[{id:'cliff'}];
-const LIST={0:{id:'loom',page:'yard/loom.html?v=b5f5ef1d3c',name:'A loom of your own',text:'Mother Qiu\'s loom stands behind the inn. Your page of code is woven here: every character it says is one stitch, and nobody minds a crooked cloth.',go:'Sit down at the loom',pic:loom,ink:loomInk,size:[LW,LH],
+const LIST={0:{id:'loom',page:'yard/loom.html?v=a8772f7f66',name:'A loom of your own',text:'Mother Qiu\'s loom stands behind the inn. Your page of code is woven here: every character it says is one stitch, and nobody minds a crooked cloth.',go:'Sit down at the loom',pic:loom,ink:loomInk,size:[LW,LH],
   spot:{x:706,y:322,at:644,label:'Try your own page',top:128,pole:449}},
-1:{id:'cave',page:'yard/cave.html?v=6462987f98',name:'A cave of your own',text:'Here is the cave, cut open from the side. Every call opens one more room below the last. Master Quickbrush has to go down there himself.',go:'Send him down',pic:cave,ink:caveInk,size:[VW,VH],
+1:{id:'cave',page:'yard/cave.html?v=3dd7dbd687',name:'A cave of your own',text:'Here is the cave, cut open from the side. Every call opens one more room below the last. Master Quickbrush has to go down there himself.',go:'Send him down',pic:cave,ink:caveInk,size:[VW,VH],
   spot:{x:5515,y:322,at:5450,label:'Try your own page',top:128,pole:449}},
-2:{id:'house',page:'yard/house.html?v=be971e6cd4',name:'A theater of your own',text:'At night, Granny Wan hangs up a cloth and lights a lamp behind it. Your page is the script, and Master Quickbrush has to do every line of it on the stage.',go:'Light the lamp',pic:house,ink:houseInk,size:[TW,TH],
+2:{id:'house',page:'yard/house.html?v=ece681b411',name:'A theater of your own',text:'At night, Granny Wan hangs up a cloth and lights a lamp behind it. Your page is the script, and Master Quickbrush has to do every line of it on the stage.',go:'Light the lamp',pic:house,ink:houseInk,size:[TW,TH],
   spot:{x:9396,y:254,at:9340,label:'Try your own page',top:198}},
-3:{id:'garden',page:'yard/garden.html?v=8e6662f4a2',name:'A garden of your own',text:'What if the garden were yours? Lay out the paths, and send your own page through it.',go:'Lay out a garden',pic:garden,ink:gardenInk,size:[maze.w,maze.h],
+3:{id:'garden',page:'yard/garden.html?v=6a0ff0deca',name:'A garden of your own',text:'What if the garden were yours? Lay out the paths, and send your own page through it.',go:'Lay out a garden',pic:garden,ink:gardenInk,size:[maze.w,maze.h],
   spot:{x:11196,y:319,at:11142,label:'Try your own page',top:128}},
-4:{id:'plain',page:'yard/plain.html?v=b0fc13af7d',name:'A line of your own',text:'Ten people with lanterns are waiting. The line does what your page says, and every question drops a pebble.',go:'Line them up',pic:plain,ink:plainInk,size:[FW,FH],
+4:{id:'plain',page:'yard/plain.html?v=5a1cb077b9',name:'A line of your own',text:'Ten people with lanterns are waiting. The line does what your page says, and every question drops a pebble.',go:'Line them up',pic:plain,ink:plainInk,size:[FW,FH],
   spot:{x:15188,y:322,at:15094,label:'Try your own page',top:128,pole:449}},
-5:{id:'box',page:'yard/box.html?v=17c103e0e1',name:'A bench of your own',text:'Master Ban has cleared his bench for you. Every box on it comes from your page. Press its buttons, open its doors, and change what is behind them.',go:'Sit down at the bench',pic:bench,ink:benchInk,size:[XW,XH],
+5:{id:'box',page:'yard/box.html?v=9fb808b9c6',name:'A bench of your own',text:'Master Ban has cleared his bench for you. Every box on it comes from your page. Press its buttons, open its doors, and change what is behind them.',go:'Sit down at the bench',pic:bench,ink:benchInk,size:[XW,XH],
   spot:{x:18352,y:322,at:18290,label:'Try your own page',top:128,pole:449}},
-6:{id:'gorge',page:'yard/gorge.html?v=6efe794a63',name:'A chain of your own',text:'High above the clouds, every link holds the next one, and nobody else does. Master Quickbrush hangs them up, turns them around and lets them go, just as your page says.',go:'Out to the gorge',pic:gorge,ink:gorgeInk,size:[GW,GH],
+6:{id:'gorge',page:'yard/gorge.html?v=bd502accc1',name:'A chain of your own',text:'High above the clouds, every link holds the next one, and nobody else does. Master Quickbrush hangs them up, turns them around and lets them go, just as your page says.',go:'Out to the gorge',pic:gorge,ink:gorgeInk,size:[GW,GH],
   spot:{x:19850,y:302,at:19796,label:'Try your own page',top:152}}};
 /* ---- what one has kept in there. The yard writes it, the story only counts it and packs it into the save file ---- */
 const key=(id,who)=>KEY+(id==='garden'?'':'-'+id)+(who?':'+who:'');
