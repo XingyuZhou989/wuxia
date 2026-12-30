@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<script>if(location.protocol==="http:"&&location.hostname==="xingyuzhou.org")location.replace("https:"+location.href.slice(5))</script>
+<base href="../">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>无字秘笈：从蝴蝶到片尾</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Ma+Shan+Zheng&family=Yuji+Boku&family=EB+Garamond:ital@0;1&display=swap">
+<link rel="stylesheet" href="style.css?v=5b3a01686e">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#efe6d0}
+main{position:fixed;inset:0;z-index:2;pointer-events:none}main>*{pointer-events:auto}
+.waiting #prologue{opacity:0;pointer-events:none}
+#start{position:fixed;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:20px;color:#141a22;text-align:center;background:radial-gradient(ellipse at 50% 45%,#f8f1df 0,#efe6d0 60%,#ddd0b2 100%)}
+#start h1{margin:0;font:400 clamp(52px,11vmin,96px)/1.1 "Ma Shan Zheng","Kaiti SC",serif;letter-spacing:.04em}
+#start p{margin:0;font:400 18px/1.6 "Songti SC","Noto Serif SC",serif;color:#3a4248}
+#start button{all:unset;box-sizing:border-box;min-width:176px;padding:13px 30px;background:#c4311f;color:#fff6e2;border-radius:4px;font:500 20px/1.3 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em;text-align:center;cursor:pointer;transition:background .2s}
+#start button:hover{background:#a4231a}#start button:focus-visible{outline:3px solid #141a22;outline-offset:3px}#start button[disabled]{background:#8b8371;cursor:default}
+#start small{font:400 15px/1.5 "Songti SC","Noto Serif SC",serif;color:#5a5f5e}
+</style></head>
+<body><div id="start"><h1>无字秘笈</h1><p>从蝴蝶飞出来，到片尾</p><button id="go">播放</button><small id="note">约 25 秒，请打开声音</small><small id="more" style="font:13px/1.4 ui-monospace,Menlo,monospace;min-height:1.4em;user-select:text;-webkit-user-select:text"></small></div>
+<main></main>
+<script src="try/watch.js?v=6e6cce533d"></script>
+<script>
+{const b=$('go'),n=$('note'),s=$('start');let first=true;
+b.onclick=async()=>{if(first&&!J.loud())J.toggle();first=false;J.audio()?.resume?.();b.disabled=true;b.textContent='正在载入';n.textContent='影片约 20 MB，第一次要等一下';GO=false;ASKED=performance.now();document.body.classList.add('waiting');
+ const seen=setInterval(()=>{if(GO){clearInterval(seen);s.inert=true}},50);
+ await Prologue.play({});GO=true;clearInterval(seen);document.body.classList.remove('waiting');s.inert=false;b.disabled=false;b.textContent='再看一遍';n.textContent=SAW.n==null?'请打开声音':SAW.gave!=null?`3D 影片没有放成，第 ${SAW.gave.toFixed(1)} 秒换成了手画的山`:`3D 影片放了 ${SAW.n} 幅${SAW.own?'（自己解的画面）':'（浏览器放的）'}，最长停顿 ${(SAW.stop/1000).toFixed(2)} 秒${SAW.jogs?`，中途重新接上 ${SAW.jogs} 次`:''}`;
+ const u=navigator.userAgent,w=(u.match(/(CriOS|Version|Chrome)[/][0-9.]+/)||['?'])[0];$('more').textContent=[SAW.own?'解':'播','n'+SAW.n,'s'+Math.round(SAW.stop||0),'j'+SAW.jogs,'g'+(SAW.gave==null?'-':SAW.gave.toFixed(2)),'m'+(SAW.made??'-'),'f'+(SAW.first??'-'),SAW.bad?'BAD':'',SAW.lost?'LOST':'','VD'+ +(typeof VideoDecoder==='function'),innerWidth+'x'+innerHeight,w,'t'+navigator.maxTouchPoints].filter(Boolean).join(' ')};}
+</script></body></html>
