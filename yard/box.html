@@ -1165,18 +1165,20 @@ function light(cv,comp=COMP,more=[]){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){const m=gl.getShaderInfoLog(o);console.error('Film: '+m);throw Error(m)}return o};
   const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const at={},c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<c;i++){const u=gl.getActiveUniform(p,i);at[u.name]=[gl.getUniformLocation(p,u.name),u.type]}return{p,at}};
   // the graphics card may take everything away again (too many pages, a sleeping computer). Then all of this is made once more
-  let A,C,D,pt,pb,pw=0,ph=0,nt,bt,ft,st,shown,fb,mt,was,bw=0,bh=0,scale=.62,lost=false;
+  let A,C,D,pt,pb,pw=0,ph=0,nt,bt,ft,st,tf,shown,fb,mt,was,bw=0,bh=0,scale=.62,lost=false;
   const make=()=>{A=prog(LAND);C=prog(comp);D=C.at.P&&prog(PAPER);bw=bh=pw=ph=0;was={};
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const tex=(wrap,min)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t};
   nt=tex(gl.REPEAT,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,noise());
-  bt=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);ft=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);st=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);shown=null;fb=gl.createFramebuffer();if(D){pt=tex(gl.CLAMP_TO_EDGE,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);pb=gl.createFramebuffer()}mt=more.map(()=>tex(gl.CLAMP_TO_EDGE,gl.LINEAR))};
+  bt=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);ft=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);st=tex(gl.CLAMP_TO_EDGE,gl.LINEAR);shown=null;tf=null;fb=gl.createFramebuffer();if(D){pt=tex(gl.CLAMP_TO_EDGE,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);pb=gl.createFramebuffer()}mt=more.map(()=>tex(gl.CLAMP_TO_EDGE,gl.LINEAR))};
   try{make()}catch{return null}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=performance.now()||1});cv.addEventListener('webglcontextrestored',()=>{try{make();lost=false}catch(e){}});
   const set=(P,u)=>{gl.useProgram(P.p);for(const k in P.at){const[l,t]=P.at[k];let x=u[k];if(t===gl.SAMPLER_2D){gl.uniform1i(l,{N:0,B:1,F:2,P:3+more.length}[k]??3+more.indexOf(k));continue}if(x==null)x=0;if(typeof x==='string')x=rgb(x);t===gl.FLOAT?gl.uniform1f(l,+x):t===gl.FLOAT_VEC2?gl.uniform2f(l,x[0]||0,x[1]||0):t===gl.FLOAT_VEC3?gl.uniform3f(l,x[0]||0,x[1]||0,x[2]||0):gl.uniform4f(l,x[0]||0,x[1]||0,x[2]||0,x[3]||0)}};
   return{get lost(){return lost},slower(){scale=Math.max(.3,scale*.72);bw=0},quicker(){scale=Math.min(.62,scale/.72);bw=0},
     // the first picture of a film costs a graphics card more than all the later ones: so it can be handed over before it is needed
     warm(m){if(lost)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);shown=null},
+    // five small spots of the film's picture that lies on the card now, as a word: to see whether it is really another one than before
+    taste(m){if(lost||!m.videoWidth)return null;gl.bindFramebuffer(gl.FRAMEBUFFER,tf||=gl.createFramebuffer());gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,st,0);let s=null;if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){const a=new Uint8Array(256);s='';for(let k=1;k<6;k++){gl.readPixels(m.videoWidth*k/6|0,m.videoHeight*(.2+.12*k)|0,8,8,gl.RGBA,gl.UNSIGNED_BYTE,a);s+=a.join()}}gl.bindFramebuffer(gl.FRAMEBUFFER,null);return s},
     draw(people,u){if(lost)return;const W=cv.width,H=cv.height;
       const w=Math.max(2,W*scale|0),h=Math.max(2,H*scale|0);if(w!==bw||h!==bh){bw=w;bh=h;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,bt,0)}
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nt);
@@ -2187,12 +2189,14 @@ function film3d(){if(!reel||reel.tall!==high()&&!(T>=I-1&&frozen==null)){reel?.d
 // somebody turns the phone in the middle of the shot: the other film is fetched meanwhile, and takes over at the same second. Never two at once, some phones cannot. Until it runs, the last picture of the first one stays
 function turn(t){const q=high();if(reel.tall===q){turned?.drop();turned=null;return}if(turned?.tall!==q){turned?.drop();turned=fetched(q,true)}if(!turned.here||!turned.v.readyState||!reel.seen||reel.v.readyState<2)return;
   const c=document.createElement('canvas'),o=reel.v;c.width=o.videoWidth;c.height=o.videoHeight;c.getContext('2d').drawImage(o,0,0);reel.drop();reel=turned;turned=null;Object.assign(reel,{ok:true,last:c,at:-1,since:t});reel.v.currentTime=t+.1+reel.wait;reel.v.play().catch(e=>{if(e.name==='NotAllowedError')reel&&(reel.no=true)})}
-function fetched(tall,later){const name=REELS[+tall],r={tall,ok:false,seen:false,frame:9,last:null,gave:null,at:-1,since:0,lead:.045,put:null,from:0,late:0,shown:false,read:true,v:null,pic:null,warm:0,drop(){},get wait(){const d=this.v.duration;return d>BARE?Math.round((d-BARE)*60)/60:0},get now(){return this.v.currentTime-this.wait}};
+function fetched(tall,later){const name=REELS[+tall],r={tall,ok:false,seen:false,frame:9,last:null,gave:null,at:-1,since:0,lead:.045,put:null,from:0,late:0,shown:false,read:true,had:null,fresh:0,n:0,jogs:0,taste:null,tasted:0,v:null,pic:null,warm:0,drop(){},get wait(){const d=this.v.duration;return d>BARE?Math.round((d-BARE)*60)/60:0},get now(){return this.v.currentTime-this.wait}};
   if(still){r.pic=got(name+'.jpg',()=>{if(box&&T>=I)draw(T)});return r}
   const v=r.v=document.createElement('video'),halt=new AbortController();let url='';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onseeked=v.onloadeddata=()=>{if(box&&T>=I&&frozen!=null)draw(T)};
+  // Safari hands on the pictures of a film for certain only while the film is part of the page. So it lies there, two dots wide, and nobody sees it
+  if(APPLE&&box){v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';box.append(v)}
   // which picture is really there: the clock of a film runs a little ahead of it
   const look=(_,m)=>{r.frame=m.mediaTime;v.requestVideoFrameCallback(look)};v.requestVideoFrameCallback?.(look);
-  r.drop=()=>{halt.abort();v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url)};
+  r.drop=()=>{halt.abort();v.pause();v.removeAttribute('src');v.load();v.remove();if(url)URL.revokeObjectURL(url)};
   const from=src=>{if(halt.signal.aborted)return;v.src=src;v.load();r.here=true;if(later)return;v.play().then(()=>{
     // the trial. Safari does not stop a film that has not shown its first picture yet: so wait for the picture, stop, and only then go back to the start
     if(halt.signal.aborted)return;if(T>=I-r.wait-1){r.ok=true;return}
@@ -2211,13 +2215,19 @@ function instead(t,q){const late=!L||t-q>1.100;if(late||q>1.600){leave(q);const 
 function part(t,q){const b=w/h,k=ease(on(t,11,12.700)),a=q?2/3:2,x=Math.min(1,b/a),y=Math.min(1,a/b),to=(v,lo)=>v<1?cl((lo+v/2-.5)/((1-v)/2),-1,1):0;
   return[!q&&x<1?k*to(x,Math.min(.5-x/2,.115)):0,y<1?k*to(y,Math.max(.5-y/2,(q?.975:.960)-y)):0,1]}
 // the ink of the film is there from its fifth picture on (before that a round drop falls); until then the moth sits on the page
-const OPEN=.067,LATE=11.800;
+const OPEN=.067,LATE=11.800,
+// on a real iPad the clock of the film ran on to the end, and its picture stood still (2026-12-29). So the pictures count, and not the clock. idle: for how many seconds no new one has come, although the film runs. jog: a jump to where it should be, which makes the browser begin anew with the pictures. If that does not help either, the painted mountain comes.
+idle=(r,t)=>{const v=r.v;if(!v.requestVideoFrameCallback||v.paused||v.seeking||v.readyState<2||r.had!==r.frame){if(r.jogs&&r.had!==r.frame&&t-r.put>3)r.jogs=0;r.had=r.frame;r.fresh=t;r.n=0;return 0}return ++r.n>10?t-r.fresh:0},
+jog=(r,t)=>{r.jogs++;r.put=t;r.fresh=t;r.n=0;r.v.currentTime=r.from=Math.min(t+r.lead+r.wait,r.v.duration-.02)},
+// and it may even say that new pictures come while the card always gets the old one. So three times the card is asked
+TASTES=[.450,2.500,5.500],stale=(r,t)=>{if(!APPLE||!r.shown||!(t>TASTES[r.tasted]))return false;r.tasted++;const s=L?.taste?.(r.v),old=r.taste;r.taste=s;return s!=null&&s===old};
 function rise(t){film3d();if(frozen==null&&reel.v&&reel.gave==null&&reel.ok&&t<LEN-I-1)turn(t);const r=reel,v=r.v;
   if(!v){if(r.pic.naturalWidth)Object.assign(U,{show:r.pic,vig:darkAt(t),at:part(t,r.tall)});else leave(10.400);return}
   const live=frozen==null,go=live&&t<END-I-.050,held=typeof REEL==='function'?REEL(t):null;
   if(live&&r.gave==null&&!held){if(v.currentTime!==r.at){r.at=v.currentTime;r.since=t}
+    const q=go?idle(r,t):0,dead=r.jogs>0&&q>(t<2?.4:.8)||stale(r,t);if(!dead&&!r.jogs&&q>(t<2?.35:.7))jog(r,t-r.late);
     // it has not begun after .4 s (so long the drop is still small), or its music has not come, or the browser refuses it now, or it stands still for a second before the title is there
-    if(!L||t>(r.ok?.400:OPEN)&&t<LATE&&!(r.ok&&(r.seen||r.last||v.readyState>1))||t<.5&&score()?.ready===false||r.no&&t<LATE||t-r.since>(r.last&&!r.seen?2:1)&&t<LATE){r.gave=t;END=I+t+PAINTED;v.pause();score()?.painted?.(I+t)}}
+    if(!L||t>(r.ok?.400:OPEN)&&t<LATE&&!(r.ok&&(r.seen||r.last||v.readyState>1))||t<.5&&score()?.ready===false||(r.no||dead)&&t<LATE||t-r.since>(r.last&&!r.seen?2:1)&&t<LATE){r.gave=t;END=I+t+PAINTED;v.pause();score()?.painted?.(I+t)}}
   if(r.gave!=null)return instead(t,t-r.gave);
   // a little early or late: a little slower or faster, which nobody sees. A jump only if it is far off
   // u: the second of the film. A film that lags behind is not chased: every jump would stop the picture. Only if it is more than .8 s late, or far ahead because somebody looked at another page meanwhile
@@ -2234,11 +2244,12 @@ function rise(t){film3d();if(frozen==null&&reel.v&&reel.gave==null&&reel.ok&&t<L
 // the three still seconds: the film starts, and is put right until it is with the clock. Nobody sees that. lead: how long a jump takes on this machine, learned from the last one
 function early(){const r=reel,v=r?.v,t=T-I;if(frozen!=null||!v||!r.ok||r.no||r.last||t>=0||v.readyState<2||t<-r.wait)return;
   if(v.paused){if(Math.abs(r.now-t)>.05&&!v.seeking)v.currentTime=t+AHEAD+r.wait;v.play().catch(e=>{if(e.name==='NotAllowedError')r.no=true});r.put??=t;r.from=v.currentTime;return}
+  if(idle(r,t)>.6&&!r.jogs&&t<-.6){r.read=true;return jog(r,t+AHEAD)}
   if(v.playbackRate!==1)v.playbackRate=1;if(v.seeking||r.put!=null&&t-r.put<.300||v.currentTime-r.from<.100)return;const off=r.now-t-AHEAD;if(!r.read){r.read=true;r.lead=cl(r.lead-off,0,.6)}
   if(!r.warm&&t>-1.200)warm(r);
   if(Math.abs(off)>.020&&t<-.350-r.lead){r.put=t;r.read=false;v.currentTime=r.from=t+AHEAD+r.lead+r.wait}}
 // the first picture of a film costs a graphics card three times as much as a later one, and much more on a phone. So it gets one early, in the very moment in which one shot changes to the next, where nobody can see that it takes longer; and not when the ink falls. A minute later the card has forgotten it again: so at every one of the last cuts
-const CUTS=[F,G,H,H+1.900,H+6.800,H+SEE],warm=r=>{r.warm++;L?.warm?.(r.v)},cut=d=>{const r=reel;if(r?.v&&r.ok&&r.v.readyState>1&&CUTS.some(c=>T>=c&&T-d<c))warm(r)};
+const CUTS=[F,G,H,H+1.900,H+6.800,H+SEE],warm=r=>{r.warm++;L?.warm?.(r.v);if(APPLE)r.taste=L?.taste?.(r.v)},cut=d=>{const r=reel;if(r?.v&&r.ok&&r.v.readyState>1&&CUTS.some(c=>T>=c&&T-d<c))warm(r)};
 const SHOTS=[[A,zero],[B,fromAbove],[C,seasons],[D,paperRain],[E,quickly],[F,flight],[G,gone],[H,book],[I,rise]];
 const PLAIN={paper:'#f3e7cb',mist:'#efe6d0',ink:'#1d3038',top:'#cfd6c8',low:'#f0dfb8',sunc:'#f2b56a',ringc:'#141a20',glowc:'#ffbf52',cam:[0,0,1],sun:[0,0,.1,0],peak:[0,0,1,0],tall:.5,sea:0,gold:0,far:0,haze:.8,day:1,rays:0,land:1,open_:0,fore:0,rain:0,bleed:1,vig:.35,grain:.045,mute:0,glow:0,halo:0,heart:[0,.4],ring:[0,.5,.27,0],rim:[0,0,0,3],veil:[0,0,0,0],wob:2.200,over:0,wipe:0};
 function scene(t){U={...PLAIN,T:t};cam={x:0,y:0,z:1};let i=SHOTS.length-1;while(i&&t<SHOTS[i][0])i--;const[a,f]=SHOTS[i];f(t-a);if(i===0&&t>B-.1)U.ring[3]=1}
